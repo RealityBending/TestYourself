@@ -27,7 +27,7 @@ there, and the `#` after a chapter's number copies that link.
 | `build_slides.py` | **Writes the Content table and `items.js`** out of the app's own questions |
 | `figures/` | The pictures, shared with the deck |
 | `presentation/` | **The slide deck this page grew out of, kept whole** — see below |
-| `colab/` | **The page sent to possible collaborators**: the mark, what the page asks and participants' comments on the first window, then what the Abyss is, what using it involves, what the lab gains, who to write to. Written by hand; it links to the two rows of mechanisms on this page (`index.html#motivation`, `#psychometrics`), and uses `docs.css` and `docs.js` from this folder and adds `colab.css` and `colab.js` |
+| `collab/` | **The page sent to possible collaborators**: the mark, what the page asks and participants' comments on the first window, then what the Abyss is, what using it involves, what the lab gains, who to write to. Written by hand; it links to the two rows of mechanisms on this page (`index.html#motivation`, `#psychometrics`), and uses `docs.css` and `docs.js` from this folder and adds `collab.css` and `collab.js` |
 
 ## The slide deck under `presentation/`
 

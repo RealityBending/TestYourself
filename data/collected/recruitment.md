@@ -304,12 +304,12 @@ https://realitybendinglab.com/TestYourself/start/archetypes/?s=r1
 
 ## Collaborators
 
-`docs/colab/` is the page sent to researchers who might run a study of their own in the Abyss. Its "Try it
-yourself" and "Try the test" buttons carry `source=colab` and name no project, so they walk `all`: a run under that
+`docs/collab/` is the page sent to researchers who might run a study of their own in the Abyss. Its "Try it
+yourself" and "Try the test" buttons carry `source=collab` and name no project, so they walk `all`: a run under that
 source is a colleague having a look, not a participant.
 
 ```
-https://realitybendinglab.com/TestYourself/docs/colab/
+https://realitybendinglab.com/TestYourself/docs/collab/
 ```
 
 ## Log
