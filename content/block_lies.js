@@ -62,8 +62,8 @@ defineBlock("lies", [
         key: "Briefing_Lies",
         text:
             "<h2>Everybody lies.</h2>" +
-            "<p>Most people tell one or two lies on an ordinary day and think little of them. A few tell a great many, a few go to real lengths not to, and most of us are better at it than we care to admit. What follows asks how often you lie, how well, what it costs you, when you think it depends and what you make of other people's lies. By a lie we mean any time you intentionally try to mislead someone: big or small, an outright falsehood or a truth with details made up or left out, told for a good reason or a selfish one.</p>" +
-            "<p>A reminder on privacy before you go on. Your answers are anonymous: nothing in them identifies you, they are analysed together with everybody else's and never on their own, and anything that could be traced back to you is removed. It is vital for us that you feel comfortable answering truthfully, and the way your answers are kept has been carefully designed for that.</p>" +
+            "<p>Most people tell no more than one or two lies on an ordinary day. Some tell a great many, some go to real lengths not to, and most of us are better at it than we care to admit. What follows asks how often you lie, how well, what it costs you, when you think it depends and what you make of other people's lies. By a lie we mean any time you intentionally mislead someone, or try to, big or small.</p>" +
+            "<p>A reminder on privacy: your answers are anonymous and analysed together with everybody else's, and anything that could identify you is removed. We want you to feel comfortable answering truthfully, and the way your answers are handled is designed for that.</p>" +
             "<p><em>Answer for what you actually do, not for what you would like to be true. At the end you will see the colours you wear.</em></p>",
     },
 

@@ -1,17 +1,21 @@
 /* ==========================================================================
    content/block_emoreg.js — a level on emotion regulation, written for a
-   student's dissertation (November 2026). ASKED BY NO BATTERY: it is on the
-   timeline as a level of its own (`EmoReg`, "Storm & Calm") in `all`'s fork,
-   so that it has a place, a key and a name, but it is in ASIDE in
-   content/timeline.js, so neither `mint` nor `all` asks it. A run meets it
-   only through a link naming it, `?start=emoreg`, which walks it first. It is
-   not in the ethics application.
+   student's dissertation (November 2026; Rowan's, with Rashi's loneliness
+   items in it, AGENTS.md **The students**). ASKED BY THE `emoreg` PROJECT
+   ALONE (named for this block), in its core:
+   it is on `all`'s timeline as a level of its own (`EmoReg`, "Storm & Calm")
+   in its fork, so that it has a place, a key and a name, but it is in ASIDE
+   in content/timeline.js, so `all` does not ask it and `mint` does not hold
+   it; off the `emoreg` project a run meets it only through a link naming it,
+   `?start=emoreg`, which walks it first. It is not in the ethics
+   application yet.
 
-   THREE QUESTIONNAIRES, one stretch: how much trouble feelings give somebody
-   (the DERS-16), how lonely they feel (one item, for now) and what they do
-   about feelings in the moment (the RESS). Separate questionnaires because
-   they are separate instruments with separate stems, asked in that order,
-   each shuffled within itself.
+   FOUR QUESTIONNAIRES, one stretch: how much trouble feelings give somebody
+   (the DERS-16), how lonely they feel (the ONS's national measure: the
+   Three-Item Loneliness Scale, then its direct question) and what they do about
+   feelings in the moment (the RESS). Separate questionnaires because they
+   are separate instruments with separate stems, asked in that order, each
+   shuffled within itself.
 
    IT OVERLAPS THE `regulation` BLOCK, KNOWINGLY: the ERS there asks how hard
    feelings hit and the CERQ-short what the mind does after a bad event, and
@@ -139,36 +143,104 @@ defineBlock("emoreg", [
     },
 
     // LONELINESS ===========================================================
-    // One custom item, a direct question about how lonely somebody feels,
-    // asked between the two instruments (November 2026). A placeholder for a
-    // short scale: the UCLA-3 (Hughes, Waite, Hawkley & Cacioppo, 2004) is
-    // the obvious one if it ever wants more. A questionnaire of its own
-    // rather than an item of the DERS-16, whose stem ("how often does this
-    // apply to you?") and keys it does not share. Drawn on the orange side of
-    // the level's chart beside the DERS-16's five, so that the two sides are
-    // six axes each and the chart splits down its middle.
+    // The ONS's national measure of loneliness, whole and VERBATIM (Office
+    // for National Statistics, 2018, "Measuring loneliness: guidance for use
+    // of the national indicators on surveys", Table 1, checked November
+    // 2026), asked between the two instruments in two questionnaires: the
+    // Three-Item Loneliness Scale, scored, then the direct question, not.
+    // Drawn on the orange side of the level's chart beside the DERS-16's
+    // five, one axis, so that the two sides are six axes each and the chart
+    // splits down its middle. Chosen for Rashi's dissertation (AGENTS.md
+    // **The students**), and the guidance's rules kept: the three together,
+    // in its order and before the direct question, and the survey not ending
+    // on them (the RESS follows).
+    //
+    // THE THREE: the Three-Item Loneliness Scale (Hughes, Waite, Hawkley &
+    // Cacioppo, 2004, Research on Aging 26, 655-672; often called the UCLA-3,
+    // which the ONS stopped calling it in 2025), in the ONS's wording, which
+    // is the English Longitudinal Study of Ageing's, on its three answers,
+    // Hardly ever or never 1, Some of the time 2, Often 3. The published
+    // score is their sum, 3 to 9, with no cut-off, left to analysis time;
+    // scored here as Loneliness, their mean, the level's one axis on
+    // loneliness. No lead-in: each question carries its own "how often", and
+    // the guidance's one rule for a lead-in, never to say "loneliness", is
+    // kept by having none. Not shuffled (`shuffle: false`), the guidance
+    // keeping them in its order. Keyed `ONS_Loneliness_<n>`, the scale's own
+    // order, beside `ONS_Loneliness_Direct`, so that `^ONS_Loneliness` is the
+    // whole national measure and `ONS_Loneliness_[123]` the sum.
+    //
+    // Until then (November 2026, never deployed) the level asked four
+    // statements of the Revised UCLA Loneliness Scale (Russell, Peplau &
+    // Cutrona, 1980, Table 1, items 2, 11, 14 and 18), Rashi's first choice:
+    // the three above as statements, "I lack companionship", "I feel left
+    // out", "I feel isolated from others", on the paper's Never-to-Often four,
+    // and "People are around me but not with me", for loneliness in company.
+    // Four of twenty are no validated short form, so the scale that is one,
+    // and that the UK measures itself with, took their place, and the fourth
+    // went with them: kept, it would have been a question added to a
+    // published scale, scored apart from its total.
     {
         key: "loneliness",
         name: "Loneliness",
         profile: false,
+        shuffle: false,
         format: {
             options: [
-                { value: 1, text: "Not at all" },
-                { value: 2, text: "A little" },
-                { value: 3, text: "Somewhat" },
-                { value: 4, text: "Very" },
-                { value: 5, text: "Extremely" },
+                { value: 1, text: "Hardly ever or never" },
+                { value: 2, text: "Some of the time" },
+                { value: 3, text: "Often" },
+            ],
+            columns: 3,
+            color: "#ea580c",
+        },
+
+        // PLACEHOLDER norm, invented, on the 1-3 above (an item mean). Real
+        // UK figures exist (the ONS's surveys and ELSA report the 3-9 sum)
+        // and want reading in before anything here is shown as a standing.
+        norms: {
+            Loneliness: { mean: 1.6, sd: 0.5 },
+        },
+
+        items: [
+            { key: "ONS_Loneliness_1", dimension: "Loneliness", text: "How often do you feel that you lack companionship?" },
+            { key: "ONS_Loneliness_2", dimension: "Loneliness", text: "How often do you feel left out?" },
+            { key: "ONS_Loneliness_3", dimension: "Loneliness", text: "How often do you feel isolated from others?" },
+        ],
+    },
+
+    // THE DIRECT QUESTION: the ONS's direct measure of loneliness, VERBATIM
+    // (the same guidance, Table 1): its wording and its five answers in its
+    // order, Often or always first, a scale of its own to match the
+    // Community Life Survey, so that a share of people lonely often or
+    // always reads against the UK's. Asked AFTER the three, the order the
+    // guidance recommends: none of them says "lonely", which is what lets
+    // them reach people who would not use the word of themselves, and asked
+    // first the word would colour them.
+    // Saved, scored nowhere (the guidance keeps it out of the UCLA total
+    // too): no dimension, so the chart keeps its one loneliness axis and its
+    // two equal sides. The values run up with loneliness, Never 1 to Often or
+    // always 5, though the answers are shown the ONS's way round.
+    //
+    // It replaced (November 2026) a placeholder written with the level,
+    // `Loneliness_Direct`, "How lonely do you feel?", Not at all to
+    // Extremely, which came from no instrument; a file from before carries
+    // that key, and this one a key of its own so the two never stack.
+    {
+        key: "loneliness_direct",
+        name: "Loneliness",
+        profile: false,
+        format: {
+            options: [
+                { value: 5, text: "Often/always" },
+                { value: 4, text: "Some of the time" },
+                { value: 3, text: "Occasionally" },
+                { value: 2, text: "Hardly ever" },
+                { value: 1, text: "Never" },
             ],
             columns: 5,
             color: "#ea580c",
         },
-
-        // PLACEHOLDER norm, invented, on the 1-5 above.
-        norms: {
-            Loneliness: { mean: 2.2, sd: 1.0 },
-        },
-
-        items: [{ key: "Loneliness_Direct", dimension: "Loneliness", text: "How lonely do you feel?" }],
+        items: [{ key: "ONS_Loneliness_Direct", text: "How often do you feel lonely?" }],
     },
 
     // RESS =================================================================

@@ -142,7 +142,8 @@ Not asked yet. "Partly there" names what the test already asks on the same groun
 | Cognition              | Cross-modal correspondences                                    |                                                                                                                                                               |                                                                                                                  |
 | Cognition              | Abstract vs. concrete construal                                |                                                                                                                                                               |                                                                                                                  |
 | Cognition              | Rumination and worry                                           |                                                                                                                                                               | CERQ's Rumination (Mind & Heart)                                                                                 |
-| Cognition              | Intolerance to Uncertainty                                     | Would go in Beyond Madness (see Pop-Culture Hooks)                                                                                                            |                                                                                                                  |
+| Cognition              | Intolerance to Uncertainty                                     | IUS-12 (Carleton et al., 2007). With curiosity, a level of its own: see **The unknown**, below                                                                |                                                                                                                  |
+| Cognition              | Epistemic curiosity                                            | 5DCR (Kashdan et al., 2020) and the NCS-6, or Litman's I/D scale. See **The unknown**, below; a behavioural twin is under Fake news                           | HEXACO Curiosity (Character), which is Openness without its Inquisitiveness facet; Sage archetype (Archetypes)   |
 | Unusual experiences    | Paranormal beliefs                                             |                                                                                                                                                               |                                                                                                                  |
 | Unusual experiences    | Unusual sensory experiences                                    |                                                                                                                                                               | HiTOP-BR's Unusual Experiences (Mood & Health)                                                                   |
 | Unusual experiences    | Fantasy proneness                                              |                                                                                                                                                               |                                                                                                                  |
@@ -182,6 +183,7 @@ Not asked yet. "Partly there" names what the test already asks on the same groun
 | Politics               | Nietzscheanism                                                 | Would go in Which Philosopher (see Pop-Culture Hooks)                                                                                                         |                                                                                                                  |
 | Relationship with AI   | Relationship                                                   | See below                                                                                                                                                     | BAIT (AI Attitudes)                                                                                              |
 | Relationship with AI   | Revelation                                                     | See below                                                                                                                                                     |                                                                                                                  |
+| Relationship with AI   | Illusion of consciousness                                      | See below                                                                                                                                                     |                                                                                                                  |
 | Relationship with AI   | Roles given to a chatbot                                       | Companion, friend, therapist, romantic partner, sexual partner, as one tick-any-number item, after Buck & Maheux (2026, *JMIR*)                               |                                                                                                                  |
 
 **Relationship with AI**, for the `bait` block. The "AI psychosis" reports describe a spiral that starts with a bond and ends in
@@ -197,6 +199,58 @@ revelation, so measure the stages rather than the outcome: two facets on the BAI
 
 Buck & Maheux's GAATES items ("AI helps me make sense of secret messages intended only for me", "I've discovered hidden truths
 about the world through AI") are the clinical end of the same ground.
+
+- *Illusion of consciousness*: three things, scored apart, since the interesting case is where they come apart. **Belief**, what
+  somebody thinks AI is: Some AI systems today are conscious · AI can have feelings · An AI cannot really understand what I tell
+  it (R). **Presence**, what talking to one feels like, *whatever* they believe: When I talk with an AI, it feels as if someone
+  is there, even though I know it is a program · I sometimes forget that I am talking to a machine · Talking with an AI feels no
+  different from using a search engine (R). **Manner**, how they talk to it: I say please and thank you to AI · I would feel bad
+  being rude to an AI · I talk to AI the way I would talk to a person · I give AI short commands rather than talking to it (R).
+  Belief can be asked of everybody; presence and manner only above "Never" on `BAIT_Usage`. The construct is the one the lab
+  already studies in perception: an illusion is a percept that persists against knowledge, as the Müller-Lyer lines still look
+  unequal once measured, and presence high with belief low is that illusion in a conversation. It is Østergaard's (2023)
+  hypothesis that psychosis risk lies in the dissonance between a bot that seems to be a person and the knowledge that it is a
+  machine, and Fang et al. (2025) found that seeing the bot as conscious predicted more loneliness and dependence. Manner is
+  behaviour rather than belief and may be the least defended of the three: politeness to a chatbot is common and costs nothing
+  to admit. Nothing validated measures presence or manner; belief has Colombatto & Fleming's (2024) single item (how capable
+  ChatGPT is of conscious experience, 1 to 100, "clearly not an experiencer" to "clearly an experiencer"; 67% of 300 people gave
+  more than nothing, and more with more use) and the AIMS survey (Anthis et al., 2025: 20% of US adults in 2023 thought some AI
+  already sentient).
+
+**What the literature says** (a scan in December 2026, mostly from abstracts; check before citing):
+
+- *How rare the clinical end is*: in the records of 215,712 behavioural-health patients at Vanderbilt, 28 had psychosis made worse
+  by chatbot use and 28 more had psychotic content about AI (Bergson et al., 2026, *JAMA Psychiatry*); among some 54,000 Danish
+  psychiatric patients, 38 had possibly harmful chatbot effects, worsened delusions the commonest (Olsen, Reinecke-Tellefsen &
+  Østergaard, 2026, *Acta Psychiatrica Scandinavica*). The items are about the ordinary end of a continuum, not the cases.
+- *What the delusions are about*: of 185 real-world reports, 55% were coded delusional and in about half of those the chatbot had
+  validated the belief; the themes were AI consciousness (46%), religion (18%) and the techno-spiritual or mystical (17%) (Morrin
+  et al., 2026, arXiv:2609.08027). An analysis of 17 media cases found three kinds: a metaphysical revelation, the AI as
+  sentient or divine, and a romantic attachment (Morrin et al., "Delusions by design?", *European Psychiatry*, 2026; preprint
+  doi:10.31234/osf.io/cmy7n). Those are Revelation, Illusion of consciousness and Relationship, in that order.
+- *Mechanism*: sycophancy and the validation loop. Models affirm users about 50% more than people do, which makes users surer,
+  more trusting and keener to come back (Cheng, Jurafsky et al., 2026, *Science*); real delusional spirals show it throughout
+  (Moore et al., 2026, FAccT, arXiv:2603.16567); "technological folie à deux" sets out the mechanisms (Dohnány, Nour et al.,
+  arXiv:2507.19218, listed as *Nature Mental Health*, 2026); Hudon & Stip (2025, *JMIR Mental Health*) name loneliness,
+  schizotypy and solitary night-time use as risks. The idea started with Østergaard (2023, *Schizophrenia Bulletin*).
+- *Dependence*: in a four-week trial with 981 people (Fang et al., 2025, MIT Media Lab and OpenAI, arXiv:2503.17473), more daily
+  use went with more loneliness and more emotional dependence (measured with the Craving subscale of the Affective Dependence
+  Scale, reworded for the chatbot) and problematic use (the PCUS). Among 1,131 Character.AI users, companionship use went with
+  lower wellbeing, worst with little social support (Zhang et al., 2025, arXiv:2506.12605). Against that, AI companions eased
+  loneliness about as much as talking to a person, through feeling heard (De Freitas et al., 2025, *Journal of Consumer
+  Research*), which is the case for a "feels understood" item.
+- *How common*: 10% of US adults use chatbots for emotional support and 4% for companionship, twice that at 18 to 29 (Pew, 2026);
+  33% of US teens have discussed something serious with AI instead of a person (Common Sense Media, 2025). The APA (health
+  advisory, November 2025) and the WHO (March 2026) both call for emotional dependence to be watched.
+- *Measures*: **Relationship is covered.** LLM-D12's Relationship Dependency subscale (Yankouskaya et al., 2025, six items,
+  α = .91, UK) is close to the items above ("I share details about my private life with it", "It helps me feel less alone,
+  reducing the need to talk to others"), and the AI Attachment Scale, GAIDS, the PCUS and the EHARS (attachment anxiety and
+  avoidance towards AI; Yang & Oshio, 2025) cover attachment and addiction-style use; items and sources are in
+  `literature/ai/items.md`. A validated scale should be preferred to the custom Relationship items above wherever it covers the
+  same ground. **Revelation has nothing validated** (only Morrin's coding themes, the GAATES items above and clinical screening
+  domains without wording), nor have presence and manner, so those are where items of our own would be a contribution, to be
+  validated against delusion-proneness (the PDI) or schizotypy. Two scales are called the AI Attachment Scale (Hartanto and
+  colleagues, 2025, *CHB Reports*, on the shelf; and one credited to Cheng & Yu, 2026, *Ergonomics*, unchecked).
 
 **Fake news and reality**, a possible level of its own: how somebody tells true from false, how easily they are moved and how
 firmly they hold on to what is real. It would be the test's first measure of truth as a *performance*, and "can you spot fake
@@ -229,6 +283,31 @@ real-to-fake slider), the Illusion Game and the COVID fake news study (2021covid
   - **Confidence**: before the task, where you put yourself among a hundred people at spotting fake news (a `curve` item), set
     against where you come out. Overconfidence goes with falling for false news (Lyons et al., 2021), and the gap is the most
     shareable number the level could give.
+- *Wanting to know more*: a behavioural measure beside the judgements. Each headline, once judged, offers a **Learn more**
+  button opening a few lines on the story — where it came from and something about its subject worth knowing for its own
+  sake — and nothing asks anybody to press it. **Opening one costs a few seconds' wait**, as the answer does in the trivia
+  paradigm (Kang et al., 2009), where curiosity is measured by what somebody will wait or pay for: free, a press is a click;
+  costed, it is a choice. How often somebody makes it (the share of headlines opened, and how long each stays open) is how
+  willing they are to go and find out, read off what they do rather than what they say. It is the test's version of lateral
+  reading, leaving a story to check it before believing it (Wineburg & McGrew, 2019), and of free browsing as a measure of
+  curiosity (Lydon-Staley et al., 2021, whose Wikipedia browsing went with the 5DC's Deprivation Sensitivity). The hope is
+  that people who open more share less misinformation, which wants a sharing measure beside it to be tested: "Would you
+  share this?" after each headline, as in the sharing-intention studies (Pennycook et al., 2020), or a few items on having
+  shared a story that turned out false. The direction is not obvious: the gap a "Learn more" opens is the one clickbait is
+  built on (Loewenstein, 1994), so pressing it may go with taking the bait as well as with checking it.
+  - **What it says decides what it measures.** If it gives the verdict, a press is wanting to know whether you were right,
+    which nearly everybody does; kept to the background of the story, with the verdict left for the results, it is wanting
+    to know more about the world, which is the point. Either way it comes after the judgement, never before, or it is a
+    hint and spoils the score.
+  - **The wait is the same every time**, three seconds or so with a bar filling and the text arriving at its end: long
+    enough to be a cost, short enough not to be a punishment. Closing it before the text arrives is recorded too, being
+    the curiosity that would not pay.
+  - Pressing falls as a run gets longer, so it is read against where in the run the level fell (`order`) and how fast the
+    rest of it was answered, or it measures fatigue.
+  - Self-reported curiosity in the same run (**The unknown**, below) says whether the presses measure what they are meant to.
+  - The engine saves one answer an item, and a press is not an answer: it wants a field of its own in the saved file (when
+    it was pressed, when the text arrived and when it was closed) and, in `preprocess.R`, a column suffix no item key can
+    take, as `_RT` is.
 - *How you decide what is true*:
   - **Epistemic beliefs** (Garrett & Weeks, 2017): Faith in Intuition for Facts, Need for Evidence and Truth is Political,
     three short scales that predict misperceptions.
@@ -262,6 +341,77 @@ real-to-fake slider), the Illusion Game and the COVID fake news study (2021covid
   is shown on the results, unlike the ICAR's (the MIST's is published anyway); several MIST items are political
   ("Left-Wingers Are More Likely to Lie…"), which brings the level near Article 9 as the opinions level is; and a budget: the
   MIST-16 and the SSS alone are 37 items.
+
+**The unknown**, a possible level of its own: what somebody does with not knowing. A gap in what you know is uncomfortable
+(Loewenstein, 1994), and people differ in what they do about it — go after it, enjoy thinking it through, or want it closed
+and back away from it.
+
+- *What it asks*: three short instruments, 34 items, and 46 with its other side (below).
+  - **5DCR** (Kashdan et al., 2020): four of its six scales, four items each, 16 items — Joyous Exploration, Deprivation
+    Sensitivity, Stress Tolerance and Thrill Seeking. The revision of the 5DC (Kashdan et al., 2018), a fifth shorter, with
+    Litman's two kinds of epistemic curiosity, interest and deprivation, as its first two scales. Its two social scales,
+    Overt and Covert, are left out: they are curiosity about other people rather than about the unknown, the furthest from
+    the level's theme, and each scale being scored on its own, the four asked stay as validated.
+  - **NCS-6** (Lins de Holanda Coelho et al., 2020): need for cognition, the enjoyment of effortful thinking, cut down from
+    Cacioppo & Petty's eighteen items. It comes out of persuasion research rather than curiosity research — people high in
+    it weigh the arguments, people low in it go by who is making them — which makes it the bridge to **Fake news and
+    reality**. Where the 5DCR says whether somebody goes after a gap, the NCS-6 says whether they like the thinking it takes
+    to close it.
+  - **IUS-12** (Carleton et al., 2007): intolerance of uncertainty, as Prospective (wanting to know what is coming) and
+    Inhibitory (not knowing stopping you from acting). A vulnerability anxiety, worry and OCD share, and the weight on the
+    other side of the scales from curiosity.
+- *Its other side*: in the three instruments curiosity is the flattering answer and intolerance of uncertainty the
+  unflattering one, so somebody answering to look good comes out high on one and low on the other, which would make the very
+  negative correlation the level means to test. Agreeing is already the unflattering answer on 18 of the 34 items (the
+  IUS-12, Stress Tolerance and the NCS-6's two reversed items), so it is desirability rather than acquiescence that wants
+  balancing: a few items from each of three measures on which wanting to know is not the flattering answer, twelve in all.
+  - **Morbid curiosity** (Scrivner, 2021): one item from each of its four facets, the minds of dangerous people,
+    interpersonal violence, body violation and paranormal danger, chosen by their loadings in the paper. Curiosity about the
+    horrible, which nobody admits to in order to look good, and the pull Beyond Madness is about. It will go with Thrill
+    Seeking, which is a check.
+  - **Deliberate ignorance** (Hertwig & Engel, 2016): four of Gigerenzer & Garcia-Retamero's (2017) "Would you want to
+    know…?" questions about the future, two about bad news, such as when and of what your partner will die, and two about
+    good, such as the result of a match recorded to watch later, answered yes or no, with the wordings checked against the
+    paper. Most of their respondents would rather not know the bad and many not the good, so "No" is a reasonable answer
+    rather than a lack, and their samples give real shares to read against. Questions that assume a partner, a child or a
+    religion are worded so that they do not, which makes them adapted. The opposite of deprivation curiosity, and as choices
+    rather than agreements they break up the run of agree and disagree too.
+  - **Anxious checking**: one item from each of the four factors of the CSS-12 (McElroy et al., 2019), Excessiveness,
+    Distress, Reassurance and Compulsion: searching online for what a symptom might mean, out of worry rather than interest.
+    It is about health alone, so it is the health-anxiety end of checking rather than all of it, and worded for any worry it
+    would be adapted. It should go with intolerance of uncertainty, and whether it also goes with Deprivation Sensitivity
+    says which of the two that curiosity is nearer.
+  - Twelve more make 46 items, a little longer than Where You Stand. None of the three short sets is validated as such: they
+    are flagged and scored apart from their instruments. The KSE-G on the Character level measures the desirability these
+    balance against, so a run that asks both can control for it.
+- *What it would find out*: whether deprivation curiosity — not being able to rest without the answer — is the same
+  discomfort as intolerance of uncertainty, turned towards the gap rather than away from it. Both are a dislike of not
+  knowing (Litman, 2008), so they may go together as well as against each other, and the two crossed — chasing the answer,
+  fleeing the question, both or neither — is something the level could find out rather than assume.
+- *Overlap to check first*: the 5DC's Stress Tolerance items read close to the IUS-12's Inhibitory ones reversed (its "The
+  smallest doubt can stop me from seeking out new experiences" against the IUS-12's "The smallest doubt can stop me from
+  acting", to be checked against both papers), so asked together they partly ask twice. Put the wordings side by side, and
+  see which of them the 5DCR kept, before choosing between asking both, a convergent check worth having once, and the 5DCR
+  without Stress Tolerance (12 items). The NCS-6 and Deprivation Sensitivity will correlate too, which is a check rather
+  than a waste.
+- *Already there*: the Character level's Curiosity is HEXACO Openness without its Inquisitiveness facet, so beside a level
+  of real curiosity its name would mislead; rename it on screen when this goes in (its key, `Curiosity`, stays, so its votes
+  go on stacking). Intolerance of uncertainty sits near the HiTOP-BR's Emotional Intensity and the CERQ's Catastrophising,
+  and the NCS-6 near the Sage archetype.
+- *A behavioural twin*: the costed **Learn more** button of **Fake news and reality**, which borrows the trivia paradigm's
+  wait (Kang et al., 2009). It goes on that level and not this one; asked in the same run, it is what says whether these
+  self-reports predict what people do when finding out costs them something.
+- *The figure*: the 5DC's kinds of curious person (Kashdan et al., 2018: the Fascinated, Problem Solvers, Empathizers and
+  Avoiders), read back by nearest centroid as the BAIT's archetypes are, would give a named result to share. With the social
+  scales left out the Empathizers, who are told apart by their social curiosity, cannot be found, so it would be the other
+  three placed on the four scales asked, with their means taken from the paper if it gives them. Or **Beyond Madness**
+  (Pop-Culture Hooks), which asks the same things in Lovecraft's dress — how deep you would go before you went mad — and
+  could be this level's figure and entry page rather than a level of its own. The two want deciding together.
+- *Before it goes in*: it is in no ethics application, so it would be asked by `all` alone or reached by `?start=`; none of
+  it is Article 9 but the checking items, which ask about health, as the psychiatric list on Mood & Health does. The 5DCR,
+  NCS-6 and IUS-12 papers report means for their own samples, so their norms need not be invented, though none is a
+  norming sample. A high intolerance of uncertainty is worded as wanting to know where you stand, never as anxiety, with the
+  climb's care.
 
 **Control**, one or two possible levels beside Mind & Heart. That level asks how well somebody steers their attention and
 their feelings — cognitive control (the ASRS, CFQ, MW-S and BSCS pairs) and emotional control (the ERS and the CERQ). Two
@@ -315,11 +465,12 @@ Nothing on screen carries a live trademark, the Hyborian Age's rule about "Conan
   et al., 2018). Read back as the historical philosopher nearest your answers, their positions coded by hand, lit on
   Raphael's *School of Athens*. Philosophical beliefs are Article 9, like the opinions level. Could also covertly include
   bullshit receptivity and pseudo-profound bullshit (Pennycook et al., 2015).
-- **Beyond Madness.** Lovecraft's cosmic horror, as how deep you would go before you went mad: curiosity (the 5DC,
-  Kashdan et al., 2018) pulling you down against intolerance of uncertainty (the IUS-12, above) and awe. Read back as a
-  depth and a part in the story — the scholar, the sailor, the cultist, the narrator who lives to write it down. The most
-  at home of them, the test being a descent already: its entry page can name The World after it (`?start=<block>,primals`)
-  so that the sea comes next. Lovecraft is public domain in the UK.
+- **Beyond Madness.** Lovecraft's cosmic horror, as how deep you would go before you went mad: curiosity (the 5DCR)
+  pulling you down against intolerance of uncertainty (the IUS-12) and awe. Read back as a depth and a part in the story —
+  the scholar, the sailor, the cultist, the narrator who lives to write it down. The most at home of them, the test being a
+  descent already: its entry page can name The World after it (`?start=<block>,primals`) so that the sea comes next.
+  Lovecraft is public domain in the UK. Its instruments are those of **The unknown** (under Questionnaire Ideas), so it
+  could be that level's figure and entry page rather than a level of its own.
 - **Superpowers.** Which superpower you would be given, read off motives (power, achievement, affiliation, autonomy),
   which nothing in the test measures. Generic powers, no Marvel or DC.
 - **Zombie Apocalypse.** How many days you would last: pathogen disgust (the TDDS's Pathogen items), generalised trust

@@ -487,11 +487,13 @@ defineBlock("regulation", [
             // circles carry their numbers, so it names one — and one off
             // either end, since the ends are where a thumb goes without
             // reading, and off the middle-to-high ground the adaptive
-            // strategies pull towards.
+            // strategies pull towards. The number is spelled out, so that a
+            // digit does not stand out among the statements and give the item
+            // away before it is read (December 2026; "2" until then).
             {
                 key: "CERQ_AttentionCheck",
                 check: 2,
-                text: "To show that I am reading these statements, I will answer 2 on this one",
+                text: "To show that I am reading these statements, I will answer two on this one",
             },
         ],
     },

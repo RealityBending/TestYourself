@@ -201,7 +201,7 @@ function shuffle(arr) {
 // `key` never changes, being a column of the saved file; `name` is prose and
 // may. `minutes` is how long a level is said to take on the way to it,
 // written by hand: the third of the way up the finished runs' times in
-// `data/collected/overview.qmd`, rounded. As of 27 September 2026 they stand
+// `data/collected/cleaning.qmd`, rounded. As of 27 September 2026 they stand
 // on one to five runs a level; rewrite them when there is more data.
 //
 // FORKS. Levels written `fork: n` one after another are a fork: at the end of
@@ -237,6 +237,42 @@ const TIMELINE_MINT = [
     // The end of the main part of the study: asked after the last core level's
     // results, its last screen the choice of what comes next. Somebody who
     // stops here has given the study all it needs.
+    { interlude: true, blocks: ["interim"] },
+    shuffle([
+        { key: "Character", name: "Character", blocks: ["hexaco"], fork: 3, minutes: 5 },
+        { key: "Archetypes", name: "Archetypes", blocks: ["archetypes"], fork: 3, minutes: 4 },
+        { key: "World", name: "The World", blocks: ["primals"], fork: 3, minutes: 6 },
+        { key: "Regulation", name: "Mind & Heart", blocks: ["regulation"], fork: 3, minutes: 7 },
+        { key: "Opinions", name: "Where You Stand", blocks: ["opinions"], fork: 3, minutes: 5 },
+    ]),
+    { key: "Closing", name: "Closing", blocks: ["closing"] },
+].flat()
+
+// `emoreg`, the dissertations of 2026-27 (`?project=emoreg`; AGENTS.md, **The
+// students**): `mint` with two levels more in its core — Storm & Calm for
+// Rowan, with Rashi's loneliness items in it, and Truth & Lies for Emily — so
+// that everybody who finishes the core has answered all five, and the rest as
+// on `mint`. Named for Storm & Calm's block, though it asks the lying too: the
+// project is the current core + emoreg + lies (December 2026; called `27`,
+// for the cohort, until then, before any run was saved under it). A project
+// and a block may share a name, the one picked by `?project=` and the other
+// by `?start=`. Both are in ASIDE, which
+// keeps them off `all`; a timeline written for a study asks what it writes.
+// NOT IN ANY ETHICS APPLICATION YET, and nothing about it is live. The
+// consent form's paragraph on the core is `mint`'s on purpose: 30 minutes
+// and the same credit, which `mint`'s core (about 15 minutes on SONA)
+// overpays and this one, two levels longer, comes nearer. The interim's
+// debrief and its SONA credit link are `mint`'s too, and are not right for
+// this run: they want the students' application before anybody is sent here.
+const TIMELINE_EMOREG = [
+    { key: "General", name: "General", blocks: ["fipi", "singles"], minutes: 3 },
+    shuffle([
+        { key: "BrainBody", name: "Brain-Body Axis", blocks: ["mint"], fork: 2, minutes: 8 },
+        { key: "AIExpertise", name: "AI Attitudes", blocks: ["bait"], fork: 2, minutes: 3 },
+        { key: "MoodHealth", name: "Mood & Health", blocks: [shuffle(["mood", "health"]), "hitop"].flat(), fork: 2, minutes: 8 },
+        { key: "EmoReg", name: "Storm & Calm", blocks: ["emoreg"], fork: 2, minutes: 6 },
+        { key: "Lies", name: "Truth & Lies", blocks: ["lies"], fork: 2, minutes: 3 },
+    ]),
     { interlude: true, blocks: ["interim"] },
     shuffle([
         { key: "Character", name: "Character", blocks: ["hexaco"], fork: 3, minutes: 5 },
@@ -292,11 +328,14 @@ const TIMELINE_ALL = [
 
 // `?project=<name>` picks a timeline, and a link naming none, or one that is
 // not here, walks `all`, so a link for the MINT study has to say
-// `?project=mint`. ASIDE is asked by no battery: `?start=<block>` brings one
-// in, walked first, whatever the battery says, and the hub's dashboard never
-// offers one (app.js, `SUBTESTS`). `?only=`, `?skip=` and `?start=` are under
-// **Batteries** in AGENTS.md.
-const BATTERIES = { mint: TIMELINE_MINT, all: TIMELINE_ALL }
+// `?project=mint`. ASIDE is what `all` holds and does not ask: a level kept
+// there for its place, key and name, which `?start=<block>` brings in,
+// walked first, whatever the battery says, and the hub's dashboard never
+// offers (app.js, `SUBTESTS`). It is taken off `all` alone, so a study's
+// timeline that writes one of them asks it (the `emoreg` project asks the
+// `lies` and `emoreg` blocks).
+// `?only=`, `?skip=` and `?start=` are under **Batteries** in AGENTS.md.
+const BATTERIES = { mint: TIMELINE_MINT, emoreg: TIMELINE_EMOREG, all: TIMELINE_ALL }
 const ASIDE = ["hyborian", "dark", "lies", "deeds", "wronged", "sex", "emoreg"]
 
 // The demographics open the run's first three levels, one apiece and in this

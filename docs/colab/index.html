@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>The Abyss · For collaborators</title>
+        <meta
+            name="description"
+            content="Run your questionnaire study in the Abyss: you send the questionnaires, we build them into levels with results participants want to see, and you get a link and the data."
+        />
+        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 10h22' stroke='%2322d3ee'/%3E%3Cpath d='M7 18h18' stroke='%237c5cff'/%3E%3Cpath d='M10 26h12' stroke='%23d9a441'/%3E%3C/g%3E%3C/svg%3E" />
+
+        <!-- =================================================================
+             The page sent to people who might run a study of their own in
+             the Abyss: what participants have said of it, on the hero and
+             with nothing said about them, then what it is, what using it
+             involves, what the lab gets out of it, and who to write to.
+             Written by hand throughout, so it wants reading again when what
+             it says changes: the comments and the figure in "For us"
+             are out of `data/collected/cleaning.html` (December 2026), and
+             the steps restate how a project is made (a timeline of its own
+             in `content/timeline.js`, asked by `?project=`). How the Abyss
+             works is not said here: the two things it draws on are links
+             into the documentation's second chapter (`../index.html
+             #motivation`, `#psychometrics`).
+
+             It is the documentation page's own kind of page and borrows its
+             stylesheet and script from one folder up (`../docs.css`,
+             `../docs.js`: the hero, the nav, the chapters, the tiles, what
+             comes up on scrolling), so a change to the look there is a
+             change here. `colab.css` is only what this page has that the
+             documentation has not, and `colab.js` only the clip.
+
+             The pictures are the app's own, two folders up: the three logos,
+             the README's pictures of four levels' results
+             (`assets/readme/`) and the recruitment clip
+             (`assets/recruitment/`). The way into the test carries
+             `?source=colab`, so that a run begun from here says so.
+             ================================================================= -->
+
+        <link rel="stylesheet" href="../docs.css" />
+        <link rel="stylesheet" href="colab.css" />
+    </head>
+
+    <body>
+        <nav class="nav" aria-label="Chapters">
+            <a class="nav__brand" href="#top"><i>The </i>Abyss <span>· For collaborators</span></a>
+            <ul class="nav__list">
+                <li><a href="#abyss" data-chapter="abyss">The Abyss</a></li>
+                <li><a href="#you" data-chapter="you">For you</a></li>
+                <li><a href="#us" data-chapter="us">For us</a></li>
+                <li><a href="#contact" data-chapter="contact">Contact</a></li>
+            </ul>
+            <div class="nav__through" id="through" aria-hidden="true"></div>
+        </nav>
+
+        <!-- The first window: the app's own mark, smaller than on its landing
+             page and near the top, the wheel behind it; what this page asks
+             of whoever reads it; and five comments out of the optional boxes
+             at the end of the core and of the run (`Interim_Comments`,
+             `Closing_Comments`), read on the cleaning page's Comments table.
+             They are the participants' own words: never reworded, spelling
+             included, and nothing on the page says where they are from.
+             Wide, they stand in three columns, the longest in the middle;
+             narrow, they follow one another in one place (`--i` is the
+             order). -->
+        <header class="hero hero--voiced" id="top">
+            <div class="hero__logos">
+                <img src="../../assets/logo_sussex.svg" alt="University of Sussex" />
+                <img src="../../assets/logo_researchplus.png" alt="ResearchPlus" />
+                <img src="../../assets/logo_rebel.png" alt="Reality Bending Lab" />
+            </div>
+
+            <div class="hero__mark">
+                <div class="hero__iris" aria-hidden="true">
+                    <svg class="hero__web" viewBox="-102 -102 204 204">
+                        <defs>
+                            <radialGradient id="hero-hole" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100">
+                                <stop offset="0" stop-color="#020308" stop-opacity="0.660" />
+                                <stop offset="0.125" stop-color="#020308" stop-opacity="0.632" />
+                                <stop offset="0.25" stop-color="#020308" stop-opacity="0.557" />
+                                <stop offset="0.375" stop-color="#020308" stop-opacity="0.451" />
+                                <stop offset="0.5" stop-color="#020308" stop-opacity="0.330" />
+                                <stop offset="0.625" stop-color="#020308" stop-opacity="0.209" />
+                                <stop offset="0.75" stop-color="#020308" stop-opacity="0.103" />
+                                <stop offset="0.875" stop-color="#020308" stop-opacity="0.028" />
+                                <stop offset="1" stop-color="#020308" stop-opacity="0.000" />
+                            </radialGradient>
+                        </defs>
+                        <circle class="web__ring" r="33.3" />
+                        <circle class="web__ring" r="66.7" />
+                        <circle class="web__ring" r="100.0" />
+                        <path class="web__petal" style="--petal: #5b3fd6; --i: 0" d="M0 0L-14.4 -64.4A66.0 66.0 0 0 1 14.4 -64.4Z" />
+                        <path class="web__petal" style="--petal: #a58bff; --i: 1" d="M0 0L26.3 -84.0A88.0 88.0 0 0 1 59.6 -64.8Z" />
+                        <path class="web__petal" style="--petal: #6d4be0; --i: 2" d="M0 0L38.3 -35.2A52.0 52.0 0 0 1 49.6 -15.6Z" />
+                        <path class="web__petal" style="--petal: #c3a8ff; --i: 3" d="M0 0L72.2 -16.1A74.0 74.0 0 0 1 72.2 16.1Z" />
+                        <path class="web__petal" style="--petal: #7c5cff; --i: 4" d="M0 0L91.6 28.7A96.0 96.0 0 0 1 70.7 65.0Z" />
+                        <path class="web__petal" style="--petal: #9d7bf0; --i: 5" d="M0 0L40.6 44.2A60.0 60.0 0 0 1 17.9 57.3Z" />
+                        <path class="web__petal" style="--petal: #6a3fc2; --i: 6" d="M0 0L17.9 80.0A82.0 82.0 0 0 1 -17.9 80.0Z" />
+                        <path class="web__petal" style="--petal: #b89cff; --i: 7" d="M0 0L-14.4 45.8A48.0 48.0 0 0 1 -32.5 35.3Z" />
+                        <path class="web__petal" style="--petal: #8455e8; --i: 8" d="M0 0L-51.5 47.4A70.0 70.0 0 0 1 -66.8 20.9Z" />
+                        <path class="web__petal" style="--petal: #a07ae8; --i: 9" d="M0 0L-87.8 19.6A90.0 90.0 0 0 1 -87.8 -19.6Z" />
+                        <path class="web__petal" style="--petal: #7448d1; --i: 10" d="M0 0L-53.4 -16.7A56.0 56.0 0 0 1 -41.2 -37.9Z" />
+                        <path class="web__petal" style="--petal: #8a6cff; --i: 11" d="M0 0L-52.8 -57.4A78.0 78.0 0 0 1 -23.3 -74.4Z" />
+                        <circle class="web__hole" r="100" fill="url(#hero-hole)" />
+                    </svg>
+                </div>
+                <p class="hero__the">The</p>
+                <h1 class="hero__title">Abyss</h1>
+                <p class="hero__sub">The Science-based Assessment of Deep Personality</p>
+                <p class="hero__meta">
+                    Research-grade measures <i aria-hidden="true">·</i> immediate results <i aria-hidden="true">·</i> entirely anonymous
+                </p>
+            </div>
+
+            <p class="hero__pitch">Use the Abyss for your study and collaborate with us</p>
+
+            <div class="voices">
+                <div class="voices__col">
+                    <blockquote class="voice" style="--i: 1">
+                        This is the coolest experiment/test I have every completed the lay out is super engaging
+                    </blockquote>
+                    <blockquote class="voice" style="--i: 2">
+                        just like to say what a great study, this interface or website whatever it is, is brilliant, thoroughly enjoyed it
+                    </blockquote>
+                </div>
+                <div class="voices__col">
+                    <blockquote class="voice" style="--i: 0">
+                        This was amazing i loved every second. The UI and design, the format and little things pertinent to me. Well done
+                        with this truly. I love the abyss quote. What is that nietszche? lovely stuff im buzzing
+                    </blockquote>
+                </div>
+                <div class="voices__col">
+                    <blockquote class="voice" style="--i: 3">i love the way this was designed its so much more pretty and engageing!!</blockquote>
+                    <blockquote class="voice" style="--i: 4">
+                        good formatting easier to be open about questions and easy to read didnt feel like a chore
+                    </blockquote>
+                </div>
+            </div>
+
+            <a class="hero__cue" href="#abyss"><span>Scroll to read</span><i aria-hidden="true"></i></a>
+        </header>
+
+        <main>
+            <!-- What the Abyss is ----------------------------------------- -->
+            <!-- A few lines and the clip. How it works is the documentation's
+                 to say: the two things it draws on are links to the two rows
+                 of mechanisms there. -->
+            <section class="chapter" id="abyss">
+                <div class="part" data-reveal>
+                    <div class="part__said">
+                        <h2>What is the Abyss?</h2>
+                        <p class="part__claim">A platform that makes psychological studies fun.</p>
+                        <p>
+                            The Abyss is a web app for <b>questionnaire-based studies</b>, built to make them engaging to take to
+                            <b>maximize data quality</b>.
+                        </p>
+                        <p>
+                            The questionnaires are ordinary ones, asked as written. What is around them draws on
+                            <a href="../index.html#motivation">gamification and motivation science</a> and on
+                            <a href="../index.html#psychometrics">psychometric best practice</a>.
+                        </p>
+                        <p class="part__links">
+                            <a class="button button--ghost" href="../../?source=colab">Try it yourself</a>
+                            <a class="button button--ghost" href="../index.html">Read the documentation</a>
+                        </p>
+                    </div>
+                    <!-- The clip the archetypes level is advertised with: the
+                         real app walked on a phone-sized screen. -->
+                    <figure class="part__seen part__seen--phone">
+                        <div class="phone">
+                            <video
+                                id="clip"
+                                src="../../assets/recruitment/archetypes.mp4"
+                                poster="../../assets/recruitment/archetypes.jpg"
+                                muted
+                                loop
+                                playsinline
+                                preload="metadata"
+                                aria-label="The test on a phone: the landing page, two statements answered, and the results of a level opening"
+                            ></video>
+                        </div>
+                    </figure>
+                </div>
+            </section>
+
+            <!-- What using it involves ------------------------------------- -->
+            <!-- Who does what, a step each (`data-who`, which colours the step
+                 and labels it: theirs, ours, or both of us together), then
+                 four of the results screens there are. A step is its name;
+                 what it involves comes out under it when it is pointed at or
+                 focused, and is simply written under it where there is no
+                 pointer or the steps are stacked.
+                 The pictures are the README's, drawn at stand-in scores. -->
+            <section class="chapter" id="you">
+                <div class="study__head" data-reveal>
+                    <h2>What it means for you to use the Abyss</h2>
+                    <p class="study__lede">
+                        You bring the questionnaires, we design the study together and we do the building. In practice it is
+                        <b>a free alternative to Qualtrics</b>, with results your participants will want to see.
+                    </p>
+                </div>
+
+                <ol class="steps" data-reveal>
+                    <li class="step" tabindex="0" data-who="you" style="--i: 0">
+                        <span class="step__more" aria-hidden="true">+</span>
+                        <h3>Send us your questionnaires</h3>
+                        <p>A list of items, their scales and how they are scored. Published instruments or your own.</p>
+                    </li>
+                    <li class="step" tabindex="0" data-who="together" style="--i: 1">
+                        <span class="step__more" aria-hidden="true">+</span>
+                        <h3>We co-design it</h3>
+                        <p>With you, we work out how your items become thematic levels and what results each level ends on. Some examples are below.</p>
+                    </li>
+                    <li class="step" tabindex="0" data-who="we" style="--i: 2">
+                        <span class="step__more" aria-hidden="true">+</span>
+                        <h3>We implement it</h3>
+                        <p>We build the levels and their results screens into the Abyss, with an introduction and an attention check each.</p>
+                    </li>
+                    <li class="step" tabindex="0" data-who="you" style="--i: 3">
+                        <span class="step__more" aria-hidden="true">+</span>
+                        <h3>Send your link</h3>
+                        <p>It asks the levels you want and only those. Share it on SONA, Prolific or anywhere else.</p>
+                    </li>
+                    <li class="step" tabindex="0" data-who="you" style="--i: 4">
+                        <span class="step__more" aria-hidden="true">+</span>
+                        <h3>Get your data</h3>
+                        <p>One de-identified file: every answer and its response time, with careless responding already flagged.</p>
+                    </li>
+                </ol>
+
+                <div class="shots__head" data-reveal>
+                    <h3>Examples of existing feedback screens</h3>
+                    <p>What a participant sees at the end of a level, drawn here from made-up answers.</p>
+                </div>
+                <div class="shots" data-reveal>
+                    <figure class="shot" style="--i: 0">
+                        <a href="../../assets/readme/brainbody.jpg"><img src="../../assets/readme/brainbody.jpg" alt="A brain, its nerves and the organs they reach, beside three scores each set against the people who have answered" loading="lazy" /></a>
+                        <figcaption>Interoception <span>· MINT</span></figcaption>
+                    </figure>
+                    <figure class="shot" style="--i: 1">
+                        <a href="../../assets/readme/moodhealth.jpg"><img src="../../assets/readme/moodhealth.jpg" alt="Four walkers at the foot of a hill under a clearing sky, over four bars" loading="lazy" /></a>
+                        <figcaption>Mental health <span>· HiTOP-BR, PHQ-4</span></figcaption>
+                    </figure>
+                    <figure class="shot" style="--i: 2">
+                        <a href="../../assets/readme/world.jpg"><img src="../../assets/readme/world.jpg" alt="Fish in the beam of a torch at the bottom of the sea, over three bars" loading="lazy" /></a>
+                        <figcaption>World beliefs <span>· PI-18</span></figcaption>
+                    </figure>
+                    <figure class="shot" style="--i: 3">
+                        <a href="../../assets/readme/archetypes.jpg"><img src="../../assets/readme/archetypes.jpg" alt="A wheel of twelve coloured petals of different lengths, the longest named underneath" loading="lazy" /></a>
+                        <figcaption>Archetypes <span>· OSAI-PM</span></figcaption>
+                    </figure>
+                </div>
+            </section>
+
+            <!-- What the lab gets out of it -------------------------------- -->
+            <!-- The run of a project, drawn: the collaborator's levels, the
+                 credit, then the optional levels. The figure is the cleaning
+                 page's, over the runs kept in December 2026: 126 finished the
+                 core and 27 of them went on past it. -->
+            <section class="chapter" id="us">
+                <div class="study__head" data-reveal>
+                    <h2>What do we gain from that?</h2>
+                    <p class="study__lede">
+                        Once participants have finished your study and been credited for it, the test offers them <b>more levels, all
+                        optional</b>, each with results of its own. Whoever carries on is answering our questionnaires, and that is what we
+                        gain: more data, at no cost to your study.
+                    </p>
+                </div>
+
+                <div class="flow" aria-label="The run of a study" data-reveal>
+                    <div class="flow__part flow__part--yours">
+                        <ol class="flow__levels">
+                            <li style="--i: 0">Your level</li>
+                            <li style="--i: 1">Your level</li>
+                            <li style="--i: 2">Your level</li>
+                        </ol>
+                        <div class="brace" aria-hidden="true"><i></i><span></span><i></i><span></span><i></i></div>
+                        <p class="run__said"><b>Your study</b> · every participant</p>
+                    </div>
+
+                    <p class="flow__gate" style="--i: 3"><b>✓</b>Done and credited</p>
+
+                    <div class="flow__part flow__part--ours">
+                        <ol class="flow__levels">
+                            <li style="--i: 4">Character</li>
+                            <li style="--i: 5">Archetypes</li>
+                            <li style="--i: 6">The World</li>
+                            <li style="--i: 7">Mind &amp; Heart</li>
+                            <li style="--i: 8">…</li>
+                        </ol>
+                        <div class="brace" aria-hidden="true"><i></i><span></span><i></i><span></span><i></i></div>
+                        <p class="run__said"><b>Optional</b> · the participant's choice</p>
+                    </div>
+                </div>
+
+                <div class="stats" data-reveal>
+                    <p class="stat"><b>1 in 5</b>participants carry on past the part they were asked to do</p>
+                </div>
+            </section>
+
+            <!-- Who to write to -------------------------------------------- -->
+            <section class="chapter chapter--ask" id="contact">
+                <div class="ask" data-reveal>
+                    <h2>Interested?</h2>
+                    <p>
+                        Tell us what you would like to measure and in whom. If there is no level for it yet, we can add one.
+                    </p>
+                    <p class="ask__ways">
+                        <a class="button" href="mailto:D.Makowski@sussex.ac.uk?subject=Running%20a%20study%20in%20the%20Abyss">Write to us</a>
+                        <a class="button button--ghost" href="../../?source=colab">Try the test</a>
+                        <a class="button button--ghost" href="../index.html">Documentation</a>
+                    </p>
+                    <p class="ask__who">
+                        Dominique Makowski · Reality Bending Lab, University of Sussex ·
+                        <a href="mailto:D.Makowski@sussex.ac.uk">D.Makowski@sussex.ac.uk</a>
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <script src="../docs.js"></script>
+        <script src="colab.js"></script>
+    </body>
+</html>

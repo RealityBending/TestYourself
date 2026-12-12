@@ -67,13 +67,25 @@ data/norms/bks/
 # the tables preprocess.R makes of them. Real participant data: it lives on this
 # machine and in the deposit, never here.
 data/collected/raw/
-data/collected/clean/
+data/collected/preprocessed/
+# What cleaning.qmd writes, one file a project: **only a project whose ethics
+# approval covers publishing its de-identified data is let through**, by name.
+# Everything else in clean/ stays here, including the old data.csv of the days
+# when clean/ was what preprocessed/ is now. A project is published by adding a
+# line `!data/collected/clean/<project>.csv`, and by nothing else.
+data/collected/clean/*
+!data/collected/clean/mint.csv
 # ...and the ledger preprocess.R numbers participants out of: it maps each
 # number back to a platform's id, so it goes when raw/ goes.
 data/collected/ids.csv
-# ...and the overview rendered out of them: aggregates, but of a handful of people.
-data/collected/overview.html
-data/collected/overview_files/
+# ...and the participants of a platform preprocess.R asks somebody to check
+# (several runs under one SONA or Prolific id): it holds the platform's ids too.
+data/collected/issues.csv
+# ...and the page cleaning.qmd renders out of them, the cleaning and the
+# dashboard: it lists runs by number, and its aggregates are of a handful of
+# people.
+data/collected/cleaning.html
+data/collected/cleaning_files/
 
 # The old pictures level 1's two figures are cut from: public domain, sixteen
 # megabytes between them, and fetched again from Wikimedia Commons by

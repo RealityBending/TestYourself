@@ -261,7 +261,7 @@ const ITEMS = {
         "I feel most fulfilled when I am taking care of someone who needs my support",
         "I feel responsible for easing other people's suffering",
         "When I see someone struggling, I step in to help before they have to ask",
-        "To show that I am reading these statements, I will answer 2 on this one [attention check]"
+        "To show that I am reading these statements, I will answer two on this one [attention check]"
     ],
     "r24": [
         "In life, there's way more beauty than ugliness",
@@ -349,7 +349,7 @@ const ITEMS = {
         "I continually think how horrible the situation has been",
         "I feel that others are responsible for what has happened",
         "I feel that basically the cause lies with others",
-        "To show that I am reading these statements, I will answer 2 on this one [attention check]"
+        "To show that I am reading these statements, I will answer two on this one [attention check]"
     ],
     "r31": [
         "In politics people sometimes talk of \"left\" and \"right\". Where would you place yourself on this scale, where 0 means the left and 10 means the right?"
@@ -407,10 +407,12 @@ const ITEMS = {
     ],
     "r39": [
         "Did you take the test seriously so far? (This won't impact your results, but will help us improve the test.)",
+        "Compared with other online surveys you have taken, how carefully have you answered this test so far?",
         "Is there anything you would like to share so far? Any feedback or thoughts about the test, or about what it has told you, are very welcome. Please note that whatever you write here may be made publicly available (for instance as part of the published data), so do not include anything that could identify you or anybody else unless you are happy for it to be public."
     ],
     "r40": [
         "One last thing. Did you take the test seriously? (This won't impact your results, but will help us improve the test.)",
+        "Compared with other online surveys you have taken, how carefully did you answer this test?",
         "Is there anything you would like to share? Any feedback or thoughts about the test, or about what it told you, are very welcome. Please note that whatever you write here may be made publicly available (for instance as part of the published data), so do not include anything that could identify you or anybody else unless you are happy for it to be public."
     ]
 }

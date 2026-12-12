@@ -264,15 +264,16 @@ defineBlock("sex", [
     // in the run it falls, so the level can move. Its privacy paragraph
     // (October 2026) is the dark level's word for word (Briefing_Dark in
     // block_dark.js, where why it says what it says — and why it does not
-    // yet say the committee has approved it — is written); a change to one
-    // wants making in the other.
+    // yet say the committee has approved it — is written), and Truth & Lies
+    // carries it too (Briefing_Lies in block_lies.js); a change to one wants
+    // making in all three.
     {
         type: "briefing",
         key: "Briefing_Sexuality",
         text:
             "<h2>Sexuality.</h2>" +
             "<p>Few things matter as much to a life and have been studied as little as sexuality. Where psychology has looked at sexuality at all, it has mostly looked at it as a problem: as deviance, dysfunction or addiction. For nearly everybody it is none of these. It is a normal, natural and important part of being alive, and it deserves to be measured as such.</p>" +
-            "<p>A reminder on privacy before you go on. Your answers are anonymous: nothing in them identifies you, they are analysed together with everybody else's and never on their own, and anything that could be traced back to you is removed. It is vital for us that you feel comfortable answering truthfully, and the way your answers are kept has been carefully designed for that.</p>" +
+            "<p>A reminder on privacy: your answers are anonymous and analysed together with everybody else's, and anything that could identify you is removed. We want you to feel comfortable answering truthfully, and the way your answers are handled is designed for that.</p>" +
             "<p><em>There are no right answers, and nothing here is judged. Answer as honestly as you can.</em></p>",
     },
 
@@ -1637,7 +1638,7 @@ const SOIR_OFTEN = {
 // spray comes out, the second answer's reaction time (which includes the
 // first) and data/synthetic/, which would have to mirror the grouping. Worth
 // it if Role is written as paired items too, if the pilot's minutes
-// (data/collected/overview.qmd) show this level dragging, or if consistent
+// (data/collected/cleaning.qmd) show this level dragging, or if consistent
 // answers are decided to be an acceptable price.
 //
 // After the BKS's categories (the one named beside each), reworded as

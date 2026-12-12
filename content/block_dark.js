@@ -1,9 +1,13 @@
 /* ==========================================================================
    content/block_dark.js — a level on the dark side of personality, IN
-   PROGRESS (October 2026). ASKED BY NO BATTERY: it is on the timeline, as a
+   PROGRESS (October 2026) AND PARKED (26 November 2026): the dissertation
+   it was started for settled on deception and Truth & Lies alone (AGENTS.md,
+   **The students**), and the level waits for another use. ASKED BY NO
+   BATTERY: it is on the timeline, as a
    level of its own (`Dark`, "Light & Dark") in `all`'s second fork, so that
    it has a place, a key and a name, but it is in ASIDE in
-   content/timeline.js, so neither `mint` nor `all` asks it. A run meets it
+   content/timeline.js, so no battery asks it (`emoreg`, the dissertations',
+   does not hold it). A run meets it
    only through a link naming it — `?start=dark`, which asks a block whatever
    the battery says and walks that level first, ahead of General. It is not
    in the ethics application.
@@ -11,11 +15,10 @@
    WHAT IS ASKED SO FAR: a briefing; the SD4 (`sd4`, the Super-Short Dark
    Tetrad's sixteen, item 27, four TriPM Meanness items, the GP-5's five
    guilt-proneness items made statements, and an attention check, all
-   shuffled together), beside the briefing in this file; the LPQ whole
-   (`lpq`, sixteen sliders; on a level of its own since) — the SD4,
-   the GP-5 and the lying all November 2026 and shown nowhere yet — then
-   `deeds`, twenty-four grids, and `wronged`, the receiving end (THE FOURTH
-   BLOCK), nineteen screens shown nowhere yet. The deeds are twelve
+   shuffled together, November 2026 and shown nowhere yet), beside the
+   briefing in this file; then `deeds`, twenty-four grids, and `wronged`,
+   the receiving end (THE RECEIVING END), nineteen screens shown nowhere
+   yet. Seventy-one screens in all. The deeds are twelve
    ordinary wrongs and twelve good deeds, shuffled in among one another. They
    are the level's two sides (October 2026), Dark Side (the share of the
    wrongs done) and Light Side (the share of the good deeds done), so the
@@ -23,21 +26,25 @@
    closes on the balance (RESULTS, below). Their crowds are invented until
    the app has one of its own — see SCORING in content/block_deeds.js.
 
-   FOUR BLOCKS, FOUR FILES (November 2026): `dark`, this one, the briefing,
-   the SD4, the GP-5 and the level's notes; `lies` (content/block_lies.js),
-   the LPQ; `deeds` (content/block_deeds.js), the grids and
-   what they are scored and weighed by; and `wronged`
-   (content/block_wronged.js), the receiving end. The SD4, with the GP-5
-   dealt in, is asked straight after the briefing, being in its block; the
-   lies and the deeds come after it in an order drawn for each run (`shuffle()` in
-   content/timeline.js), so that neither is always met fresh and neither
-   always after the other, and the saved file's `levels` says which came
-   first; `wronged` comes last. The four are held together (HELD_TOGETHER),
-   since `?start=dark` names the briefing's block alone. Each file keeps the
-   notes about what it asks beside it, the way block_sex.js keeps its NOTES
-   beside the block they are about rather than in a conversation nobody can
-   find again; this header is THE PLAN and the rest of the level's thinking,
-   and the other three refer to its sections by their names in capitals.
+   THREE BLOCKS, THREE FILES (November 2026), asked in this order: `dark`,
+   this one, the briefing, the SD4, the GP-5 and the level's notes; `deeds`
+   (content/block_deeds.js), the grids and what they are scored and weighed
+   by; and `wronged` (content/block_wronged.js), the receiving end. The
+   three are held together (HELD_TOGETHER), since `?start=dark` names the
+   briefing's block alone. Each file keeps the notes about what it asks
+   beside it, the way block_sex.js keeps its NOTES beside the block they are
+   about rather than in a conversation nobody can find again; this header is
+   THE PLAN and the rest of the level's thinking, and the other two refer to
+   its sections by their names in capitals.
+
+   THE LYING WAS A FOURTH BLOCK until November 2026, `lies`
+   (content/block_lies.js), drawn against the deeds so that neither was
+   always met first. At 89 screens the level was twice its planned length,
+   and only the deeds were read back, so the lying became a level of its
+   own, Truth & Lies (`?start=lies`), closing on the chameleon; a study that
+   wants both says `?start=dark,lies`. Its planning stays here (THE PLAN,
+   lying; THE ITEMS), and what this header calls the mask is drawn there as
+   the chameleon.
 
    ==========================================================================
    THE PLAN
@@ -49,10 +56,11 @@
    already holds (HEXACO Honesty-Humility on Character; Dominance and
    Disinhibition on the HiTOP-BR; the KSE-G's social desirability, which dark
    items need more than any; the CMQ's Suspicion; the SINS single), and
-   handed back as something people will share. It is being written for two
-   dissertation students in forensic psychology, who want data on exactly
-   this, and the level is theirs to extend in a battery of their own (WHERE
-   IT GOES).
+   handed back as something people will share. It was started for a
+   dissertation (Emily's, 2026-27, on deception and antagonistic traits
+   beside interoception), planned as a battery of its own (WHERE IT GOES);
+   she has since taken Truth & Lies alone, on the `emoreg` timeline, and the
+   level is parked until a student or a study wants it.
 
    THE FRAME: a light side and a dark side — first after the Force in Star
    Wars, a theme dropped with the cards it was for (RESULTS) — and the frame
@@ -180,7 +188,9 @@
                         Psychology, online 2021 — the lab's own; analogue
                         scale): Ability, Frequency, Negativity and
                         Contextuality, four items each — ASKED (November
-                        2026, `lpq`, in block_lies.js). Serota's lie count,
+                        2026, `lpq`, in block_lies.js), and since then ON A
+                        LEVEL OF ITS OWN, Truth & Lies, not on this one
+                        (the head of this file). Serota's lie count,
                         "In the past 24 hours, how many times have you lied?"
                         (Serota, Levine & Docan-Morgan, 2021, after Serota,
                         Levine & Boster, 2010), a typed number, was asked
@@ -199,22 +209,23 @@
                         Light Triad's place on the light side (WHAT WAS CUT).
 
      wronged            ASKED (November 2026, content/block_wronged.js, held
-                        after the lies-and-deeds draw): a fourth block beside
-                        `dark`, `lies` and `deeds`, held together with them,
-                        on the receiving end — what was done to you, how
+                        after the deeds): a third block beside `dark` and
+                        `deeds`, held together with them, on the receiving
+                        end — what was done to you, how
                         wronged you feel and the trait that turns the one
                         into the other: a briefing, the wrongs' mirrors as
                         Wrongs Received (`victim`), perceived victimhood as
                         Grievance (`victimhood`), and four HSNS items of
                         vulnerable narcissism as Thin Skin (`hsns`). Nineteen
-                        screens. THE FOURTH BLOCK, below.
+                        screens. THE RECEIVING END, below.
 
      Attention check    1, in `sd4`, asking for a circle off either end —
                         ASKED (November 2026, `SD4_AttentionCheck`, 2 of 5).
 
    Total about 64 screens with the deeds as grids, as planned: 16 + 4 + 17 +
-   24 + 1 + 1 + the briefing. As asked (November 2026), 89: the briefing,
-   27 in `sd4`, up to 18 of lying, 24 deeds and 19 in `wronged`. Expected reliabilities: SD4 facets .65-.80 at four items
+   24 + 1 + 1 + the briefing. As asked (November 2026), 71: the briefing,
+   27 in `sd4`, 24 deeds and 19 in `wronged` — 89 until the lying's 18 left
+   for Truth & Lies. Expected reliabilities: SD4 facets .65-.80 at four items
    with Machiavellianism lowest everywhere it has been tried; Boldness about
    .70 at four; LPQ ability above .80. A count of deeds is an index and not
    a scale, and is not judged by an alpha. Items are listed under THE ITEMS,
@@ -318,21 +329,17 @@
    Keys: `SD4_Mach_02`, `SD4_Narc_08`, `SD4_Psych_18`, `SD4_Sadism_28` (the
    published item number, padded to two digits, since Pride's run from 8 to
    13), `TriPM_Bold_1`, `TriPM_Mean_1`, `GP5_1` (the GP-5's own number,
-   one to five), `Lie_Ability_1` (and
-   `Lie_Frequency_1`, `Lie_Negativity_1`, `Lie_Contextuality_1`, and the
-   custom `Lie_Detection_1` and `Lie_Prevalence_1` dealt in among them),
-   `Deed_<Name>` and `GoodDeed_<Name>` (below),
-   `SD4_AttentionCheck`; and, in the fourth block, `Victim_<Name>` (pairing
+   one to five), `Deed_<Name>` and `GoodDeed_<Name>` (below),
+   `SD4_AttentionCheck`; and, in `wronged`, `Victim_<Name>` (pairing
    with the `Deed_<Name>` it mirrors), `Victimhood_<Face>_<Word>` and
-   `HSNS_VulnerableNarcissism_<published number>` (THE FOURTH BLOCK).
+   `HSNS_VulnerableNarcissism_<published number>` (THE RECEIVING END).
    Dimensions carry the plain
    names (Cunning, Pride, Recklessness, Cruelty; Coldness; Boldness;
-   Scruples, for guilt-proneness; Lying
-   Ability, Lying Frequency, Lying Negativity, Lying Contextuality, Lie
-   Detection, Lie Prevalence; Wrongs
-   Received, Grievance, Thin Skin),
+   Scruples, for guilt-proneness; Wrongs Received, Grievance, Thin Skin),
    documented against the construct here, the two registers' rule. None is a
-   name already on the run.
+   name already on the run. The lying's keys (`Lie_Ability_1` and the rest)
+   and its dimensions (Lying Ability and the rest) are Truth & Lies' now,
+   written up in block_lies.js.
 
    --------------------------------------------------------------------------
    WHAT WAS CUT, AND WHY — the long list, kept for the student battery
@@ -432,8 +439,8 @@
      LPQ, the other 12     BACK (November 2026): Frequency, Negativity and
                            Contextuality are asked beside Ability in `lpq`.
      Vulnerable narcissism BACK (November 2026): four HSNS items as Thin
-                           Skin, `hsns` in block_wronged.js — THE FOURTH
-                           BLOCK, below. Was the most
+                           Skin, `hsns` in block_wronged.js — THE RECEIVING
+                           END, below. Was the most
                            interesting omission: the only thing on
                            the list the run has nowhere (neuroticism ×
                            antagonism), and the fiction's tragic figure, the
@@ -587,9 +594,10 @@
    thought that side stood (THE PLAN, Self-ratings); the SD4's
    facets as positions out of ten under the dark pan (rubies, the
    Hyborian's), never standings — "more sadistic than 90% of people" must
-   not appear on a screen read over a shoulder; and Boldness, the mask (the
-   LPQ's ability against its frequency) and Conscience (the deeds' remorse, a
-   reach) as lines under those. NOTHING ON IT SAYS WHICH DEEDS. Locked: the scales from
+   not appear on a screen read over a shoulder; and Boldness and Conscience
+   (the deeds' remorse, a reach) as lines under those. The mask, the LPQ's
+   ability against its frequency, was planned as a third line and went with
+   the lying: it is Truth & Lies' chameleon now. NOTHING ON IT SAYS WHICH DEEDS. Locked: the scales from
    the stand-ins, blurred, the two sides named. Badge: the heavier pan and
    the crowd in it.
 
@@ -689,7 +697,8 @@
    `all`'s timeline in ASIDE, reached by `?start=dark` — DONE for the deeds —
    with, still to do, a `start/dark/` entry page and a card of its own in
    assets/preview/, so a result posted in the fandom is the way into the rest
-   of the test. For the students, a battery of their own, `TIMELINE_DARK`:
+   of the test. For the students, a battery of their own, `TIMELINE_DARK`
+   (NOT BUILT, and parked with the level, November 2026):
    the demographics, this level, `hexaco` (for H and the KSE-G) and `mood` +
    `hitop` (for the externalising spectra), under their own ethics
    application, which the new items need anyway — `mint` is the committee's
@@ -715,11 +724,14 @@
    `hexaco`.
 
    --------------------------------------------------------------------------
-   THE FOURTH BLOCK: `wronged` — content/block_wronged.js (November 2026)
+   THE RECEIVING END: `wronged` — content/block_wronged.js (November 2026)
    --------------------------------------------------------------------------
 
-   WHY A BLOCK OF ITS OWN. The three blocks ask what you are like and what
-   you have done. This one asks what was done to you, how wronged you feel
+   (Called THE FOURTH BLOCK until the lying left the level, November 2026;
+   it is the third now.)
+
+   WHY A BLOCK OF ITS OWN. The other two blocks ask what you are like and
+   what you have done. This one asks what was done to you, how wronged you feel
    and the trait that turns the one into the other — the receiving end,
    which the dark literature keeps finding on the other side of the same
    people: the victim-offender overlap (those who are hit, hit; Jennings,
@@ -727,11 +739,11 @@
    review), the victim's licence (people reminded of a wrong done to them
    take more for themselves afterwards; Zitek, Jordan, Monin & Leach, 2010,
    JPSP 98), and vulnerable narcissism as the disposition sitting between
-   being hurt and feeling owed. A block beside the other three, in ASIDE and
+   being hurt and feeling owed. A block beside the other two, in ASIDE and
    HELD_TOGETHER, with a briefing of its own (`Briefing_Wronged`) turning
-   from what you do to what is done to you, held after the lies-and-deeds
-   draw so that the deeds have been asked when it turns (whether it should
-   join the draw instead is OPEN). Three layers, in this order, so that the
+   from what you do to what is done to you, held after the deeds so that
+   they have been asked when it turns (whether it should be drawn against
+   them instead is OPEN). Three layers, in this order, so that the
    events are reported before any statement about being wronged can colour
    the recall:
 
@@ -848,8 +860,8 @@
    OPEN
    --------------------------------------------------------------------------
 
-     - THE FOURTH BLOCK is held after the lies-and-deeds draw. Whether it
-       should join the draw instead — the wrongs received before the wrongs
+     - THE RECEIVING END is held after the deeds. Whether it should be
+       drawn against them instead — the wrongs received before the wrongs
        done, for half the runs, which would say whether recalling being hit
        changes what is admitted — is open, and so is being bullied at school
        as a seventh wrong received.
@@ -900,14 +912,12 @@
    ========================================================================== */
 
 defineBlock("dark", [
-    // For now the briefing introduces the SD4, the lies and the deeds; when
-    // the rest of the level is written it becomes the level's (THE PLAN,
-    // Briefing_Dark). It says that statements about yourself come first (the
-    // SD4, with the TriPM and the GP-5 dealt in, below, in this block) and
-    // that then the screens ask about lying and
-    // name deeds, in no order, since those two come in an order drawn for each
-    // run (`lies` and `deeds`, content/timeline.js); what the deed screens
-    // hold, that the list runs from the common to the rare,
+    // For now the briefing introduces the SD4 and the deeds (`wronged` has a
+    // briefing of its own); when the rest of the level is written it becomes
+    // the level's (THE PLAN, Briefing_Dark). It says that statements about
+    // yourself come first (the SD4, with the TriPM and the GP-5 dealt in,
+    // below, in this block) and that then the screens name deeds; what the
+    // deed screens hold, that the list runs from the common to the rare,
     // what the two steps ask, that there is always a way out, and that the
     // answers are weighed at the end — which way the person's scales tip
     // (js/figures/balance.js), and nothing about which deeds. Like every
@@ -915,14 +925,16 @@ defineBlock("dark", [
     //
     // THE PRIVACY PARAGRAPH (October 2026) says again, on the level that most
     // needs it, what the consent form said once: that the answers identify
-    // nobody, are analysed in the pool and never alone, and that anything
-    // traceable is taken out before the data are shared — the point being
+    // nobody and are analysed in the pool, and that anything traceable is
+    // taken out before the data are shared (shortened December 2026) — the
+    // point being
     // that honest answers want a person who feels safe giving them. The same
     // paragraph opens the sexuality level (Briefing_Sexuality in
-    // block_sex.js); a change to one wants making in the other. IT DOES NOT
+    // block_sex.js) and Truth & Lies (Briefing_Lies in block_lies.js); a
+    // change to one wants making in all three. IT DOES NOT
     // SAY THE COMMITTEE HAS APPROVED THIS, because it has not: this level is
     // not in the ethics application (see the header). Once it is, the
-    // sentence to add is "…and the way your answers are kept has been
+    // sentence to add is "…and the way your answers are handled has been
     // approved by the University's research ethics committee." Every claim in
     // it has to stay true of what the code does: see AGENTS.md, **Where it
     // goes** and **BirthDay**, for what is removed and when.
@@ -932,13 +944,12 @@ defineBlock("dark", [
         text:
             "<h2>Good turns and bad.</h2>" +
             "<p>Some statements about yourself come first. Then screens that name things people do: a dozen ordinary wrongs and as many good turns, from the ones nearly everybody has done to the ones few have. At the end you will see which way your own scales tip, and you can pass on any of the deeds.</p>" +
-            "<p>A reminder on privacy before you go on. Your answers are anonymous: nothing in them identifies you, they are analysed together with everybody else's and never on their own, and anything that could be traced back to you is removed. It is vital for us that you feel comfortable answering truthfully, and the way your answers are kept has been carefully designed for that.</p>" +
+            "<p>A reminder on privacy: your answers are anonymous and analysed together with everybody else's, and anything that could identify you is removed. We want you to feel comfortable answering truthfully, and the way your answers are handled is designed for that.</p>" +
             "<p><em>For each deed, say with one press whether you have done it — or would — and how you feel about doing it.</em></p>",
     },
 
-    // THE SD4, straight after the briefing and before the lies and the deeds
-    // whichever of those comes first (November 2026; whether it joins their
-    // draw is for later). The sixteen of the Super-Short Dark Tetrad (SSD4;
+    // THE SD4, straight after the briefing and before the deeds (November
+    // 2026). The sixteen of the Super-Short Dark Tetrad (SSD4;
     // Meng, Li, Liu & Xu, 2022, Personality and Individual Differences 188,
     // 111459, Table 1, read November 2026): four of the Short Dark Tetrad's
     // seven a facet (SD4; Paulhus, Buckels, Trapnell & Jones, 2021, European

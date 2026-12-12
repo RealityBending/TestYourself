@@ -1,11 +1,12 @@
 /* ==========================================================================
    content/block_deeds.js — the deeds of the Light & Dark level: twelve
    wrongs and twelve good deeds, each a grid, which are the balance's two
-   pans (js/figures/balance.js). One of the level's three blocks, with `dark`
-   (the briefing, and the level's notes at the head of content/block_dark.js)
-   and `lies` (content/block_lies.js). This one and the lies are asked in an
-   order drawn for each run (content/timeline.js), and the three come and go
-   together (HELD_TOGETHER). A name in capitals in brackets — THE PLAN,
+   pans (js/figures/balance.js). One of the level's three blocks, asked
+   between `dark` (the briefing and the SD4, and the level's notes at the
+   head of content/block_dark.js) and `wronged` (content/block_wronged.js,
+   the receiving end), and the three come and go together (HELD_TOGETHER).
+   Until November 2026 the lying (`lies`, now Truth & Lies, a level of its
+   own) was drawn against this block. A name in capitals in brackets — THE PLAN,
    RESULTS, WHAT WAS CUT, ETHICS, OPEN — is a section of the head of
    content/block_dark.js; THE DEEDS, SCORING, THE LADDER and THE GOOD DEEDS
    are here.

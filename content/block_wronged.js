@@ -1,17 +1,17 @@
 /* ==========================================================================
    content/block_wronged.js — the receiving end of the Light & Dark level
    (November 2026): what was done to you, how wronged you feel and the trait
-   that turns the one into the other. The fourth of the level's blocks, with
-   `dark` (the briefing, the SD4 and the level's notes at the head of
-   content/block_dark.js), `lies` (content/block_lies.js) and `deeds`
-   (content/block_deeds.js); held after the lies-and-deeds draw on the
-   timeline, so that the deeds have been asked by the time its briefing turns
-   from what you do to what is done to you, and the four come and go together
-   (HELD_TOGETHER). The thinking behind it — why a block of its own, the
-   three layers and what each is written from, the three things the grievance
-   items hold to, what it gives the students — is THE FOURTH BLOCK in the
-   head of content/block_dark.js; a name in capitals in brackets is a section
-   of that head.
+   that turns the one into the other. The last of the level's three blocks,
+   after `dark` (the briefing, the SD4 and the level's notes at the head of
+   content/block_dark.js) and `deeds` (content/block_deeds.js), so that the
+   deeds have been asked by the time its briefing turns from what you do to
+   what is done to you; the three come and go together (HELD_TOGETHER). It
+   was the fourth until November 2026, when the lying (`lies`) left the
+   level for one of its own, Truth & Lies. The thinking behind it — why a
+   block of its own, the three layers and what each is written from, the
+   three things the grievance items hold to, what it gives the students — is
+   THE RECEIVING END in the head of content/block_dark.js; a name in
+   capitals in brackets is a section of that head.
 
    Three questionnaires in a fixed order, the events before any statement
    about being wronged can colour the recall: `victim`, the wrongs' mirrors
@@ -81,7 +81,7 @@ defineBlock("wronged", [
     // some point, as its deed does, and the theft item names the thief as
     // somebody close, which is what makes it the mirror of
     // `Deed_StolenClose` rather than of being robbed. Being bullied at
-    // school was weighed and left out (THE FOURTH BLOCK): it reaches the
+    // school was weighed and left out (THE RECEIVING END): it reaches the
     // best-known childhood correlate of later cruelty, but not inside an
     // "ever" question about adult life.
     //
@@ -126,7 +126,7 @@ defineBlock("wronged", [
     // says the faces are two, which an analysis can split off the keys'
     // second word.
     //
-    // THREE THINGS EVERY ITEM HOLDS TO (THE FOURTH BLOCK). It is about ME and
+    // THREE THINGS EVERY ITEM HOLDS TO (THE RECEIVING END). It is about ME and
     // MY LOT, never the world in general — "the world is unjust" is the
     // primals' ground and "they are hiding things from us" the CMQ's, both
     // asked elsewhere in the run — so every statement names the person's own

@@ -5,7 +5,7 @@ read by scrolling down it.
 
 Open `index.html`. Nothing to install, nothing to build, no server needed.
 A hero and four chapters — the trouble with surveys, what the Abyss is, the
-MINT follow-up project, and the Content table — each coming up as it is
+Content table, and the MINT follow-up project — each coming up as it is
 scrolled into view, with a nav along the top for jumping between them.
 **Click a row of the Content table** to see what that instrument asks — the
 same row again, or Escape, puts it away. On the project chapter, a card's
@@ -27,6 +27,7 @@ there, and the `#` after a chapter's number copies that link.
 | `build_slides.py` | **Writes the Content table and `items.js`** out of the app's own questions |
 | `figures/` | The pictures, shared with the deck |
 | `presentation/` | **The slide deck this page grew out of, kept whole** — see below |
+| `colab/` | **The page sent to possible collaborators**: the mark, what the page asks and participants' comments on the first window, then what the Abyss is, what using it involves, what the lab gains, who to write to. Written by hand; it links to the two rows of mechanisms on this page (`index.html#motivation`, `#psychometrics`), and uses `docs.css` and `docs.js` from this folder and adds `colab.css` and `colab.js` |
 
 ## The slide deck under `presentation/`
 

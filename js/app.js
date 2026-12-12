@@ -23,7 +23,7 @@
 
     // Saved into every response file, so a data export can always be matched
     // back to the code that produced it. Logged in CHANGELOG.md.
-    const APP_VERSION = "1.0.0"
+    const APP_VERSION = "1.1.0"
 
     const $ = (id) => document.getElementById(id)
     const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -164,7 +164,10 @@
         })
     }
 
-    const asked = new Set(named.filter((name) => ASIDE.indexOf(name) === -1))
+    // ASIDE is taken off `all` alone, which holds those levels for their
+    // place, key and name and asks them only when a link names one; a
+    // timeline written for a study asks what it writes (`emoreg`).
+    const asked = new Set(battery === "all" ? named.filter((name) => ASIDE.indexOf(name) === -1) : named)
     const only = blocksIn("only")
     if (only.length) {
         asked.clear()
@@ -710,6 +713,13 @@
     // When the run was carried on after being left, if it was: a gap in the
     // times, and a second session in the deposit, that the file owns up to.
     const timeResumed = RESUMED ? RESUMED.timeResumed.concat(new Date().toISOString()) : []
+    // Every moment a platform's credit link (a link in a briefing written
+    // `data-credit`: the SONA credit, on the interim's last screen) was
+    // pressed. The platform knows whether a credit was granted and nothing
+    // here can ask it, so this is the file's one word on whether the link was
+    // used — and one left unpressed by somebody shown it may say the screen
+    // was not read. Empty for a run that never pressed it.
+    const timeCredit = RESUMED && RESUMED.timeCredit ? RESUMED.timeCredit.slice() : []
     // Every fork choice as the two places it swapped, in order, which is what
     // a run carried on replays to stand its levels where they stood.
     const swaps = []
@@ -1023,6 +1033,7 @@
             questionnaires: RUN.slice(),
             timeStart: timeStart,
             timeResumed: timeResumed.slice(),
+            timeCredit: timeCredit.slice(),
         }
 
         for (const level of levels) file["timeLevel" + level] = levelTimes[level] || null
@@ -1412,8 +1423,9 @@
         // tiles of the same size.
         wrap.classList.toggle("options--pictures", pictured)
         // Labelled options given a column each are a Likert scale set in a row
-        // rather than a list, and read centred like the circles do.
-        wrap.classList.toggle("options--row", labelled && !pictured && question.columns === options.length)
+        // rather than a list, and read centred like the circles do. Counted
+        // over the points, so a way out under the row leaves it a row.
+        wrap.classList.toggle("options--row", labelled && !pictured && question.columns === points.length)
         wrap.classList.toggle("options--wide", !labelled && points.length > 7)
         // Labelled options stack unless the item asks for columns; circles
         // always get one column each.
@@ -3666,6 +3678,7 @@
             participant: participant,
             timeStart: timeStart,
             timeResumed: timeResumed,
+            timeCredit: timeCredit,
             screenLayout: display.screenLayout,
             screenLayouts: display.screenLayouts,
             // What the landing page says when it offers the run back.
@@ -4225,9 +4238,11 @@
     }
 
     // The form describes the run this link asks: `mint` has a core and a
-    // debrief after it, `all` neither, so a part written for one timeline
-    // (`data-project`) is shown on its runs alone.
-    for (const part of document.querySelectorAll("#consent [data-project]")) part.hidden = part.dataset.project !== battery
+    // debrief after it, `all` neither, so a part written for some timelines
+    // (`data-project`, their names with a space between) is shown on their
+    // runs alone.
+    for (const part of document.querySelectorAll("#consent [data-project]"))
+        part.hidden = part.dataset.project.split(" ").indexOf(battery) === -1
     // And a part written for a block (`data-block`) on the runs that ask it,
     // which for a block no battery asks is the runs a link brought it into.
     for (const part of document.querySelectorAll("#consent [data-block]"))
@@ -4418,6 +4433,21 @@
             trapHistory() // from here on the back button means the previous item
         })
     })
+
+    // A press of a credit link (`data-credit`), by a click, a middle click or
+    // the keyboard (Enter on a link is a click), noted and staged at once: it
+    // opens the platform in a new tab, and the tab this is in is as often as
+    // not closed straight after. The link itself goes where it goes; this only
+    // says when. Opening it from the right-click menu is not seen.
+    function pressedCredit(e) {
+        if (!e.target.closest || !e.target.closest("[data-credit]")) return
+        if (e.type === "auxclick" && e.button !== 1) return
+        timeCredit.push(new Date().toISOString())
+        keep()
+        stageFrame()
+    }
+    $("briefing-body").addEventListener("click", pressedCredit)
+    $("briefing-body").addEventListener("auxclick", pressedCredit)
 
     $("back").addEventListener("click", goBack)
     $("briefing-go").addEventListener("click", passBriefing)

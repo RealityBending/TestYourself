@@ -720,6 +720,20 @@ h2 {
     gap: 14px;
 }
 
+/* A row of six is two lines of three, which is the last chapter's three
+   columns twice over. Written before the narrow layout below, which it must
+   not outweigh. */
+.tiles__row--six ul {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* A row linked to from elsewhere (`#motivation`, `#psychometrics`) stops
+   short of the nav. */
+.tiles__row[id] {
+    scroll-margin-top: calc(var(--nav) + 24px);
+}
+
 /* The label points into its row with an arrow rather than being edged like
    one more box. The arrow is a mask filled with the row's ink, so one shape
    serves both colours, and it turns downwards when the label stands over the
@@ -808,6 +822,23 @@ h2 {
     font-size: 14px;
     line-height: 1.5;
     color: var(--muted);
+}
+
+/* What a mechanism leans on, or what it guards against: one quiet line at
+   the foot of its tile, whatever the words above it come to. */
+.tiles__row--six .tile {
+    display: flex;
+    flex-direction: column;
+}
+
+.tile p.tile__why {
+    margin-top: auto;
+    padding-top: 10px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--dim);
 }
 
 .tiles__foot {
@@ -933,7 +964,7 @@ h2 {
 }
 
 .instrument__items::after {
-    content: " ↓";
+    content: " ↑";
 }
 
 .instrument__items:hover,
@@ -1219,7 +1250,7 @@ h2 {
 }
 
 .run__card-go::after {
-    content: " ↓";
+    content: " ↑";
 }
 
 @media (hover: hover) {

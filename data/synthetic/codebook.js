@@ -37,13 +37,18 @@ if (!files.length) throw new Error("no content scripts found in index.html")
 const source = files.map((file) => fs.readFileSync(path.join(ROOT, file), "utf8")).join("\n;\n")
 const content = new Function(source + "\nreturn { QUESTIONNAIRES, BLOCKS, BATTERIES, ASIDE, DEMOGRAPHICS, WATER_SHARE, formatMint }")()
 
-// The `mint` timeline, which is what a link naming no battery walks, and what
-// this describes — the deck's Content table, a synthetic run — is the test as
-// it is sent to people. Anything ASIDE is taken off it, as app.js takes it
-// off, and a level left with no block is dropped, so the numbering stays that
-// of a `mint` run.
-const written = content.BATTERIES.mint
-    .map((entry, at) => Object.assign({}, entry, { blocks: entry.blocks.filter((name) => content.ASIDE.indexOf(name) === -1), written: at }))
+// The `mint` timeline by default, which is what this describes for the deck's
+// Content table and a synthetic run: the test as it is sent to people. Another
+// is named as the one argument (`bun data/synthetic/codebook.js 27`), which is
+// how `data/collected/cleaning.qmd` learns which items a project asks. ASIDE
+// is taken off `all` alone, as app.js takes it off (a study's timeline that
+// writes one of those levels asks it), and a level left with no block is
+// dropped, so the numbering stays that of a run of that battery.
+const battery = process.argv[2] || "mint"
+if (!content.BATTERIES[battery]) throw new Error("no such battery: " + battery + " (" + Object.keys(content.BATTERIES).join(", ") + ")")
+const asideOff = (name) => battery !== "all" || content.ASIDE.indexOf(name) === -1
+const written = content.BATTERIES[battery]
+    .map((entry, at) => Object.assign({}, entry, { blocks: entry.blocks.filter(asideOff), written: at }))
     .filter((entry) => entry.blocks.length)
 const timeline = written.filter((entry) => !entry.interlude)
 
@@ -255,7 +260,7 @@ for (const entry of Object.values(content.BATTERIES).flat()) {
 
 process.stdout.write(
     JSON.stringify(
-        { version: version, formatMint: content.formatMint, levels: levels, run: run, questionnaires: questionnaires, items: items, aside: aside },
+        { version: version, battery: battery, formatMint: content.formatMint, levels: levels, run: run, questionnaires: questionnaires, items: items, aside: aside },
         null,
         2,
     ),

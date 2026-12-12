@@ -22,6 +22,14 @@ defineBlock("closing", [
                 key: "Demographics_SurveyAccuracy",
                 text: "One last thing. Did you take the test seriously?<br /><small>(This won't impact your results, but will help us improve the test.)</small>",
             },
+            // Asked of whoever said yes, as at the interim, under a key of its
+            // own (the format and why it is asked are in content/block_interim.js).
+            {
+                key: "Closing_SurveyComparison",
+                text: "Compared with other online surveys you have taken, how carefully did you answer this test?",
+                showIf: { key: "Demographics_SurveyAccuracy", is: 1 },
+                format: SURVEY_COMPARISON,
+            },
             // The very last item: a box for anything the person wants to say,
             // in their own words, which nothing scores and nothing reads back.
             // It may be left blank — "Skip" is an answer — and what is written

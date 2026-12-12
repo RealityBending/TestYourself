@@ -1,12 +1,25 @@
 # Turns what `download.py` has pulled off Zenodo into tables an analysis can
 # read, and says whether the files are what they claim to be.
 #
-#   Rscript data/collected/preprocess.R                 # raw/ -> clean/
+#   Rscript data/collected/preprocess.R                 # raw/ -> preprocessed/
 #   Rscript data/collected/preprocess.R --check         # check only, write nothing
 #   Rscript data/collected/preprocess.R --include-test  # keep the test runs in
-#   Rscript data/collected/preprocess.R --include-pilot # keep the runs before 1.0 in
-#   Rscript data/collected/preprocess.R --long          # the long table as well
 #   Rscript data/collected/preprocess.R --from data/synthetic/out
+#
+# THE FIRST OF THREE STEPS, and the one that decides nothing:
+#
+#   download.py    Zenodo -> raw/                 (the deposit's files, private)
+#   preprocess.R   raw/ -> preprocessed/          (this: put together, de-identified,
+#                                                  every run kept; private)
+#   cleaning.qmd   preprocessed/ -> clean/        (which runs count, and why;
+#                                                  one file a project, public)
+#
+# **Nothing here is an exclusion.** The pilots, somebody who pressed Start and
+# went, a speeder: all are rows of `preprocessed/`, and which of them a study
+# counts is `cleaning.qmd`'s to say, in one place, where the reasons are written
+# down beside the rules. The one thing dropped here is what is not data at all,
+# a test or synthetic run (`--include-test` keeps them), and a copy of a run
+# that another file holds whole (see below).
 #
 # {jsonlite} and nothing else: the rest is base R, the way `data/norms/` is.
 # Nothing in the app reaches for this file — this folder is a workbench.
@@ -27,11 +40,19 @@
 # *filename*, because nothing inside a partial says it is one — which is the
 # first of the notes at the foot of this file.
 #
-# WHAT IS WRITTEN, into `clean/`: **one file, one row a run.**
+# WHAT IS WRITTEN, into `preprocessed/`: **one file, one row a run**, and the
+# same answers one row an item.
 # Anything that is not data — what was read, what looked wrong — is **said and
 # not filed**: a `checks.csv` that is empty nine times out of ten is a file
 # somebody has to open to learn nothing. The complaints go to the terminal, where
 # whoever ran the script is already looking.
+#
+# **One thing is filed all the same, beside this script and not among the
+# tables**: `issues.csv`, the participants of a platform (SONA, Prolific) that
+# somebody should look at to make sure they are compensated, and once — so far,
+# one platform id on several runs. It is said at the end of the script as NEW
+# the first time and as open every time after, until its `resolved` column has
+# something in it. See **Somebody to check**, below.
 #
 #   data.csv     **the master file**: everything the saved run says, across
 #                roughly 720 columns, one row a run. Nothing is left
@@ -51,7 +72,8 @@
 #
 #                  the run       participant, file, completed, version,
 #                                test_mode, synthetic, battery, source,
-#                                format_mint, time_start, time_resumed
+#                                format_mint, time_start, time_resumed,
+#                                time_credit
 #                  sequences     levels_walked, order_walked (see below)
 #                  Feedback_*    one a reading: agree, disagree or nothing
 #                  Rating_*      one a level: the stars its results were given
@@ -93,14 +115,17 @@
 # lost, and the alternative (a column per item saying where it fell) would have
 # doubled an already wide file for something most analyses never look at.
 #
-# One flag adds a second file:
+# And beside it:
 #
-#   --long        also writes responses.csv, the same answers one row an item
-#                 of a run (`participant` and `file` on each, as in data.csv),
-#                 which is the shape a mixed model or a per-item plot wants.
-#                 Anything `clean/` holds that a run did not write is removed,
-#                 so a `responses.csv` from an earlier `--long` cannot sit
-#                 beside a newer `data.csv` looking current
+#   responses.csv the same answers one row an item of a run (`participant` and
+#                 `file` on each, as in data.csv), which is the shape a mixed
+#                 model or a per-item plot wants, and the only place the times
+#                 an item was shown are kept. Written every time (it was a
+#                 `--long` flag until December 2026; the flag is still read,
+#                 and does nothing). Anything `preprocessed/` holds that this
+#                 did not write is removed — `cleaning.qmd`'s `screened.csv`
+#                 among them — so nothing made from an older table can sit
+#                 beside a newer one looking current
 #
 # **NA IS NOT THE EMPTY STRING HERE.** An item that was never put on screen —
 # a branch that did not open for this person, or a question they stopped before
@@ -118,28 +143,23 @@
 #
 # WHAT IT REFUSES TO DO. It does not score anything, and it does not turn the
 # words back into the numbers they were answered on — see the notes at the
-# foot. It also keeps test and synthetic runs out of `clean/` unless asked
-# (`--include-test`), since neither is data, and the pilots' runs, written by
-# a version before the first release, unless asked (`--include-pilot`).
+# foot. It also keeps test and synthetic runs out of `preprocessed/` unless
+# asked (`--include-test`), since neither is data. The pilots' runs, written by
+# a version before the first release, are kept: `cleaning.qmd` sets them aside
+# (until December 2026 they were dropped here, and `--include-pilot` kept them).
 
 SEP <- " | "  # what a multi-answer's choices are joined with in a cell
-
-# The study and its pilots share one deposit, by choice, and the version each
-# file carries is what tells them apart: everything before the first release
-# asked other things in other ways, and is not the study's data.
-FIRST_RELEASE <- "1.0.0"
 
 args <- commandArgs(trailingOnly = TRUE)
 check_only <- "--check" %in% args
 include_test <- "--include-test" %in% args
-include_pilot <- "--include-pilot" %in% args
-also_long <- "--long" %in% args
+if ("--include-pilot" %in% args) cat("  --include-pilot does nothing now: the pilots are always kept here, and set aside by cleaning.qmd\n")
 from_at <- match("--from", args)
 here <- tryCatch(dirname(normalizePath(sys.frame(1)$ofile)), error = function(e) "data/collected")
 if (!dir.exists(here)) here <- "data/collected"
 
 raw_dir <- if (!is.na(from_at) && length(args) > from_at) args[from_at + 1] else file.path(here, "raw")
-clean_dir <- file.path(here, "clean")
+out_dir <- file.path(here, "preprocessed")
 
 if (!requireNamespace("jsonlite", quietly = TRUE)) {
   stop("This wants {jsonlite}: install.packages(\"jsonlite\")", call. = FALSE)
@@ -303,6 +323,10 @@ run_row <- function(run, file, completed) {
     # joined the way the sequence columns are; empty for a run taken in one go,
     # NA in files from before it could be.
     time_resumed = if (is.null(run$timeResumed)) NA_character_ else paste(unlist(run$timeResumed), collapse = SEP),
+    # When a platform's credit link was pressed, joined the same way: empty for
+    # a run that never pressed it (or was never shown it), NA in files from
+    # before it was recorded (December 2026).
+    time_credit = if (is.null(run$timeCredit)) NA_character_ else paste(unlist(run$timeCredit), collapse = SEP),
     stringsAsFactors = FALSE
   )
 }
@@ -499,28 +523,8 @@ if (length(runs) == 0) {
   cat("Nothing left once the test runs were dropped.\n")
 }
 
-# A pilot's run, by the version that wrote it. A file with no version, or one
-# that does not read as one, is older than the field and goes with them. A
-# synthetic run is not a pilot, whatever codebook it was written from.
-before_release <- function(run) {
-  if (!is.null(run$synthetic)) return(FALSE)
-  version <- tryCatch(numeric_version(as.character(run$version %||% "")), error = function(e) NULL)
-  is.null(version) || version < numeric_version(FIRST_RELEASE)
-}
-is_pilot <- vapply(runs, function(one) before_release(one$run), logical(1))
-if (!include_pilot && any(is_pilot)) {
-  cat(sprintf("  %d pilot run(s) from before %s left out (--include-pilot keeps them)\n", sum(is_pilot), FIRST_RELEASE))
-  runs <- runs[!is_pilot]
-}
-if (length(runs) == 0) {
-  cat("Nothing left once the pilot runs were dropped.\n")
-}
-
-versions <- unique(vapply(runs, function(one) as.character(one$run$version %||% NA), character(1)))
-if (length(versions) > 1) {
-  cat(sprintf("  NOTE: %d app versions here (%s) — read the changelog before pooling them\n",
-              length(versions), paste(versions, collapse = ", ")))
-}
+# The pilots are kept, and so are their versions: which versions a study pools
+# is `cleaning.qmd`'s to decide, so the list is not said here.
 
 # ---------------------------------------------------------------------------
 # Who it was, taken out
@@ -551,7 +555,7 @@ if (length(versions) > 1) {
 # **A number once given is never moved.** Somebody new gets the next one, in
 # the order their runs started, so a file that arrives late (one Zenodo would
 # not serve until the next download) or a flag that keeps more runs
-# (`--include-pilot`) adds numbers at the end instead of shifting the ones a
+# (`--include-test`) adds numbers at the end instead of shifting the ones a
 # table already holds: "S000012" means the same person next month. A number
 # taken by a run that is no longer kept is a gap, and harms nothing. The ledger
 # is git-ignored and lives in Dropbox with the raw files, so every machine reads
@@ -564,7 +568,8 @@ if (length(versions) > 1) {
 # The free text (`*_Comments`, the "Other" and "in your own words" fields) is
 # left as it was typed. The application promises it is *read*, and edited where
 # it could identify anybody, before anything is published; no script can do the
-# reading, so whatever publishes a file leaves those columns out or reviews them.
+# reading, so `cleaning.qmd`, which writes what is published, leaves those
+# columns out.
 
 ledger_file <- if (is.na(from_at)) file.path(here, "ids.csv") else NA_character_
 ledger <- if (!is.na(ledger_file) && file.exists(ledger_file)) {
@@ -651,6 +656,40 @@ deidentify <- function(one, code) {
 started <- vapply(runs, function(one) as.character(one$run$timeStart %||% NA), character(1))
 runs <- runs[order(started, names(runs), na.last = TRUE)]
 numbers <- vapply(runs, function(one) number(one$run, one$file), character(1))
+
+# What each run looked like going past, under the id it came in with: read here,
+# before the id is taken out of it, for the report on a platform's participants
+# at the end (**Somebody to check**). Nothing of it is written into any table.
+answered_in <- function(run) {
+  sum(vapply(run$items %||% list(), function(item) {
+    !is.null(item$response) && !grepl("^Level_", as.character(item$key %||% ""))
+  }, logical(1)))
+}
+# The core ends on the interim, whose last question stands just before the
+# screen a SONA credit is claimed on: once it is answered (or skipped, which is
+# saved as ""), that screen was reached.
+core_done_in <- function(run) {
+  any(vapply(run$items %||% list(), function(item) {
+    key <- as.character(item$key %||% "")
+    (key == "Interim_Comments" && !is.null(item$response)) ||
+      (key == "Briefing_Onward" && (!is.null(item$timeOnset) || !is.null(item$response)))
+  }, logical(1)))
+}
+came_as <- data.frame(
+  id = vapply(runs, function(one) as.character(one$run$participant %||% NA), character(1)),
+  participant = numbers,
+  source = vapply(runs, function(one) as.character(one$run$source %||% NA), character(1)),
+  started = vapply(runs, function(one) as.character(one$run$timeStart %||% NA), character(1)),
+  completed = vapply(runs, function(one) one$completed, logical(1)),
+  answers = vapply(runs, function(one) answered_in(one$run), numeric(1)),
+  core = vapply(runs, function(one) core_done_in(one$run), logical(1)),
+  # Whether the credit link was pressed: NA in a file from before the app
+  # could say (`timeCredit`, December 2026).
+  credit = vapply(runs, function(one) if (is.null(one$run$timeCredit)) NA else length(one$run$timeCredit) > 0, logical(1)),
+  file = names(runs),
+  stringsAsFactors = FALSE, row.names = NULL
+)
+
 runs <- Map(deidentify, runs, numbers)
 
 # `file` is the row's key, so no two runs may share one: it would take two runs
@@ -822,6 +861,98 @@ if (!is.null(responses)) {
 
 wide <- as.data.frame(wide, stringsAsFactors = FALSE, check.names = FALSE)
 
+# ---------------------------------------------------------------------------
+# Somebody to check
+# ---------------------------------------------------------------------------
+
+# **A platform's participant is owed something** (SONA credits, Prolific's
+# payment), and a run that went wrong for them shows here before it shows
+# anywhere else: in November 2026 one SONA participant left three runs under
+# one id, having had trouble with their credit, and was credited by hand. So
+# every run that came in under a platform's own id is looked at, and anything
+# odd about one of its people is **said at the end of this script, loudly,
+# under the id the platform knows them by** (which is why it is done here: this
+# is the last place that id exists) and **kept in `issues.csv`** beside the
+# ledger, so that it is said as NEW once and as still open until somebody
+# writes what was done about it.
+#
+# What is looked for, so far, is one thing:
+#
+#   several runs under one id   the same platform id on more than one run kept
+#                               (a partial of a finished run, or of a run
+#                               carried on, is not a second run and was dropped
+#                               above). `cleaning.qmd` keeps the first and
+#                               excludes the rest as repeats; whether the
+#                               person was credited, and once, is for a human.
+#
+# `issues.csv` is a row an issue: `platform`, `id` (the platform's), the
+# ledger's `participant`, the `issue`, how many `runs` it was seen at, their raw
+# `files`, the day it was `first_seen`, and **`resolved`, which is the one
+# column a person writes in**: anything at all there ("credited by hand, 3
+# Dec") and the issue is no longer said. One more run under the same id is a
+# new row, said as NEW again with what the earlier row was resolved as, since
+# whatever was done then was done before it. Like the ledger it holds the
+# platform's ids: git-ignored, in Dropbox with `raw/`, and deleted with it.
+# `--from` another folder keeps none, and `--check` reports without writing.
+# `cleaning.qmd` shows the open ones at the head of its page, by ledger number.
+#
+# A new kind of issue is a block here that adds rows to `found`.
+PLATFORMS <- c(SONA = "^sona", Prolific = "^prolific")
+platform_of <- function(source) {
+  vapply(source, function(one) {
+    # A link shared out of somebody's results carries their source with
+    # `_shared<N>` after it, and its code is one the app drew, not a platform's.
+    if (is.na(one) || grepl("_shared[0-9]*$", one)) return(NA_character_)
+    hit <- names(PLATFORMS)[vapply(PLATFORMS, grepl, logical(1), x = one, ignore.case = TRUE)]
+    if (length(hit)) hit[1] else NA_character_
+  }, character(1), USE.NAMES = FALSE)
+}
+ISSUE_COLUMNS <- c("platform", "id", "participant", "issue", "runs", "files", "first_seen", "resolved")
+issues_file <- if (is.na(from_at)) file.path(here, "issues.csv") else NA_character_
+issues <- if (!is.na(issues_file) && file.exists(issues_file)) {
+  # Text throughout, the ledger's reason, and a file saved out of Excel may
+  # open on a byte order mark.
+  utils::read.csv(issues_file, colClasses = "character", na.strings = character(0), fileEncoding = "UTF-8-BOM")
+} else {
+  as.data.frame(setNames(rep(list(character(0)), length(ISSUE_COLUMNS)), ISSUE_COLUMNS), stringsAsFactors = FALSE)
+}
+for (column in setdiff(ISSUE_COLUMNS, names(issues))) issues[[column]] <- rep("", nrow(issues))
+issues <- issues[, ISSUE_COLUMNS, drop = FALSE]
+
+came_as$platform <- platform_of(came_as$source)
+platformed <- came_as[!is.na(came_as$platform) & !is.na(came_as$id), ]
+found <- issues[0, ]
+for (mine in split(platformed, paste(platformed$platform, platformed$id), drop = TRUE)) {
+  if (nrow(mine) < 2) next
+  found[nrow(found) + 1, ] <- list(mine$platform[1], mine$id[1], mine$participant[1], "several runs under one id",
+                                   as.character(nrow(mine)), paste(mine$file, collapse = SEP), as.character(Sys.Date()), "")
+}
+
+# NEW is what the log has not seen at this many runs; open is the latest row of
+# an issue, seen before, that nobody has written anything against.
+issue_key <- function(table) paste(table$platform, table$id, table$issue)
+fresh <- found[!paste(issue_key(found), found$runs) %in% paste(issue_key(issues), issues$runs), , drop = FALSE]
+latest <- !duplicated(issue_key(issues), fromLast = TRUE)
+still_open <- issues[latest & !nzchar(trimws(issues$resolved)) & !issue_key(issues) %in% issue_key(fresh), , drop = FALSE]
+issues <- rbind(issues, fresh)
+
+say_issue <- function(one, label) {
+  cat(sprintf("    %-5s %s %s (%s): %s, %s runs%s\n", label, one$platform, one$id, one$participant, one$issue, one$runs,
+              if (label == "open") sprintf(", first seen %s", one$first_seen) else ""))
+  theirs <- platformed[platformed$platform == one$platform & platformed$id == one$id, ]
+  for (n in seq_len(nrow(theirs))) {
+    cat(sprintf("            %s  %-16s %4.0f answers  %s\n", substr(gsub("T", " ", theirs$started[n]), 1, 16),
+                if (theirs$completed[n]) "finished" else "stopped partway", theirs$answers[n],
+                if (!theirs$core[n]) "core not finished" else
+                  paste0("core done, credit screen reached",
+                         if (is.na(theirs$credit[n])) "" else if (theirs$credit[n]) ", link pressed" else ", link not pressed")))
+  }
+  before <- issues[issue_key(issues) == issue_key(one) & issues$runs != one$runs & nzchar(trimws(issues$resolved)), ]
+  if (label == "NEW" && nrow(before)) {
+    cat(sprintf("            (at %s runs this was resolved as: %s)\n", before$runs[nrow(before)], before$resolved[nrow(before)]))
+  }
+}
+
 checks <- if (length(complaints) > 0) do.call(rbind, complaints) else
   data.frame(file = character(0), check = character(0), detail = character(0), stringsAsFactors = FALSE)
 
@@ -862,10 +993,21 @@ if (nrow(checks) > 0) {
   cat("\n  Every file was what it claimed to be.\n")
 }
 
+if (nrow(fresh) + nrow(still_open) > 0) {
+  cat(sprintf("\n  !! %d participant(s) to check, %d NEW: are they compensated, and once?\n",
+              nrow(fresh) + nrow(still_open), nrow(fresh)))
+  for (n in seq_len(nrow(fresh))) say_issue(fresh[n, ], "NEW")
+  for (n in seq_len(nrow(still_open))) say_issue(still_open[n, ], "open")
+  cat(sprintf("     Once dealt with, write what was done in the `resolved` column of %s%s.\n", issues_file %||% "issues.csv",
+              if (check_only || is.na(issues_file)) " (not kept this time)" else ""))
+} else if (nrow(platformed)) {
+  cat(sprintf("\n  No platform participant to check (%d run(s) under a SONA or Prolific id).\n", nrow(platformed)))
+}
+
 if (check_only) {
   cat("\n--check: nothing written.\n")
 } else {
-  dir.create(clean_dir, showWarnings = FALSE, recursive = TRUE)
+  dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
   written <- c()
   # **`NA` and `""` are written differently, on purpose.** An item that was never
   # put on screen — a branch that did not open for this person — is NA; an
@@ -874,28 +1016,27 @@ if (check_only) {
   # question nobody was asked look like one somebody declined to answer.
   put <- function(table, name) {
     if (is.null(table)) return(invisible(NULL))
-    path <- file.path(clean_dir, name)
+    path <- file.path(out_dir, name)
     utils::write.csv(table, path, row.names = FALSE)
     written <<- c(written, sprintf("%s (%d rows)", name, nrow(table)))
   }
   put(wide, "data.csv")
   # The long form is the same answers one row an item, which is what a mixed
   # model or a per-item plot wants and what `data.csv` folds into cells.
-  if (also_long) put(responses, "responses.csv")
+  put(responses, "responses.csv")
 
   # Anything this run did not write is from an older one and no longer agrees
-  # with what is beside it — a `responses.csv` left over from a `--long` run is
-  # a table of a different set of participants sitting next to `data.csv`
-  # looking current. It goes.
+  # with what is beside it — `cleaning.qmd`'s `screened.csv`, made from the
+  # last table, is a list of a different set of runs sitting next to this one
+  # looking current. It goes, and cleaning is run again.
   ours <- vapply(strsplit(written, " ", fixed = TRUE), function(bits) bits[1], character(1))
-  there <- list.files(clean_dir)
+  there <- list.files(out_dir)
   stale <- setdiff(there[endsWith(there, ".csv")], ours)
   for (name in stale) {
-    unlink(file.path(clean_dir, name))
-    cat(sprintf("  removed %s, left over from an earlier run
-", name))
+    unlink(file.path(out_dir, name))
+    cat(sprintf("  removed %s, left over from an earlier run\n", name))
   }
-  cat("\nWritten to ", clean_dir, ":\n", sep = "")
+  cat("\nWritten to ", out_dir, ":\n", sep = "")
   for (line in written) cat("  ", line, "\n", sep = "")
 
   # Written last, and only with something new in it: a number given to a run
@@ -906,7 +1047,12 @@ if (check_only) {
     cat(sprintf("\n%s: %d new id(s), kept with the raw files and never to be committed.\n",
                 ledger_file, nrow(ledger) - ledgered))
   }
-  cat("\nParticipant data: not to be committed.\n")
+  # The same for the issues: the platform's ids are in it.
+  if (!is.na(issues_file) && nrow(fresh) > 0) {
+    utils::write.csv(issues, issues_file, row.names = FALSE)
+    cat(sprintf("%s: %d new issue(s), kept with the raw files and never to be committed.\n", issues_file, nrow(fresh)))
+  }
+  cat("\nParticipant data: not to be committed. Next: quarto render data/collected/cleaning.qmd\n")
 }
 
 # ---------------------------------------------------------------------------
@@ -938,8 +1084,8 @@ if (check_only) {
 #    The wide table's column order is the median of it — a convenience, not a
 #    canonical order, which lives in `content/`.
 #
-# 5. `clean/` IS DE-IDENTIFIED BUT FOR THE FREE TEXT. The platform's id and the
-#    day of birth are taken out here (see **Who it was, taken out**); the free
-#    text is not, since the ethics application promises it is read before it
-#    is published and a script cannot read. Whatever publishes a file made out
-#    of this one leaves the free-text columns out, or publishes them reviewed.
+# 5. `preprocessed/` IS DE-IDENTIFIED BUT FOR THE FREE TEXT. The platform's id
+#    and the day of birth are taken out here (see **Who it was, taken out**);
+#    the free text is not, since the ethics application promises it is read
+#    before it is published and a script cannot read. `cleaning.qmd`, which
+#    writes what is published, leaves the free-text columns out.

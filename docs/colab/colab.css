@@ -1,0 +1,692 @@
+/* =========================================================================
+   What the collaborators' page has that the documentation page has not. The
+   rest of its look — the tokens, the hero, the nav, a chapter, the tiles,
+   the brace, what comes up on scrolling — is `../docs.css`, loaded before
+   this, so nothing here restates it.
+   ========================================================================= */
+
+/* ------------------------------ the first window --------------------------- */
+
+/* The app's mark, smaller than on its landing page and at the head of the
+   window, since here it is the letterhead and not the invitation: under it
+   come what the page asks and what participants have said. Every size gives
+   way to the window's height as well as its width, so that the three fit in
+   one window where they can. The hero keeps clear of the way down at its
+   foot. */
+.hero--voiced {
+    gap: clamp(16px, 3.4vh, 38px);
+    padding-top: calc(var(--logos-top) + var(--logo) + clamp(16px, 4vh, 44px));
+    padding-bottom: clamp(104px, 15vh, 150px);
+}
+
+.hero--voiced .hero__the {
+    margin-bottom: 0.7em;
+    font-size: clamp(11px, 1.1vw, 14px);
+}
+
+.hero--voiced .hero__title {
+    font-size: clamp(52px, min(9vw, 15vh), 124px);
+}
+
+.hero--voiced .hero__sub {
+    margin-top: clamp(8px, 1.8vh, 18px);
+    font-size: clamp(14px, 1.5vw, 18px);
+}
+
+.hero--voiced .hero__meta {
+    margin-top: 8px;
+    font-size: clamp(10px, 1vw, 11.5px);
+}
+
+/* The wheel is behind the name wherever the name stands, so it is inside the
+   mark here rather than in the middle of the window, and as much smaller as
+   the name is. */
+.hero--voiced .hero__iris {
+    z-index: -1;
+    top: 40%;
+    width: min(62vmin, 500px);
+}
+
+/* What the page asks, in a sentence: the second thing read. */
+.hero__pitch {
+    position: relative;
+    margin: 0;
+    max-width: 21em;
+    font-family: var(--serif);
+    font-size: clamp(25px, min(3.4vw, 5.6vh), 46px);
+    line-height: 1.14;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+    color: var(--gold-pale);
+    text-shadow: 0 0 50px rgba(246, 230, 196, 0.2);
+    animation: surface 1.4s 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* --------------------------------- a button ------------------------------- */
+
+/* A way out of the page: gold for writing to us, which is what the page is
+   for, and an outline for the rest. */
+.button {
+    display: inline-block;
+    padding: 10px 22px;
+    border: 1px solid var(--gold);
+    border-radius: 999px;
+    background: var(--gold);
+    color: #05070d;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition:
+        background 0.2s,
+        color 0.2s,
+        border-color 0.2s,
+        translate 0.2s;
+}
+
+.button:hover,
+.button:focus-visible {
+    outline: none;
+    background: var(--gold-pale);
+    border-color: var(--gold-pale);
+    translate: 0 -1px;
+}
+
+.button--ghost {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(4, 10, 20, 0.4);
+    color: var(--text);
+}
+
+.button--ghost:hover,
+.button--ghost:focus-visible {
+    border-color: var(--text);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* The line a section comes down to breaks evenly, not onto a word alone. */
+.part p.part__claim {
+    text-wrap: balance;
+}
+
+.part p.part__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+/* ------------------------------- the comments ----------------------------- */
+
+/* What participants typed, under the line and with nothing said about it:
+   three columns, the longest alone in the middle and two either side of it,
+   coming up one after another once the line has. Each is set in the serif
+   italic of the line under the name, behind an opening mark in gold. */
+.voices {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(20px, 3vw, 46px);
+    width: 100%;
+    max-width: 1060px;
+    text-align: left;
+}
+
+.voices__col {
+    display: grid;
+    gap: clamp(12px, 2.2vh, 22px);
+}
+
+.voice {
+    position: relative;
+    margin: 0;
+    padding-left: 26px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(14.5px, 1.15vw, 16.5px);
+    line-height: 1.5;
+    color: #c8cfe4;
+    animation: surface 1.4s calc(1s + var(--i) * 0.25s) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.voice::before {
+    content: "\201C";
+    position: absolute;
+    top: -0.12em;
+    left: 0;
+    font-style: normal;
+    font-size: 2.3em;
+    line-height: 1;
+    color: var(--gold);
+    opacity: 0.85;
+}
+
+/* Narrow, three columns are too thin to read: the five stand in one place
+   and follow one another, each up for a few seconds (`say`, a fifth of the
+   round each, started `--i` fifths in). The place is as tall as the longest
+   of them. */
+@media (max-width: 820px) {
+    .voices {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        max-width: 34em;
+    }
+
+    .voices__col {
+        display: contents;
+    }
+
+    .voice {
+        grid-area: 1 / 1;
+        align-self: center;
+        padding: 30px 0 0;
+        text-align: center;
+        font-size: clamp(15px, 2.2vw, 18px);
+        animation: say 30s calc(var(--i) * 6s) infinite both;
+    }
+
+    .voice::before {
+        top: 0;
+        left: 50%;
+        translate: -50% 0;
+        font-size: 2.6em;
+    }
+}
+
+@keyframes say {
+    0% {
+        opacity: 0;
+        translate: 0 10px;
+    }
+    3%,
+    17% {
+        opacity: 1;
+        translate: 0 0;
+    }
+    20%,
+    100% {
+        opacity: 0;
+        translate: 0 -6px;
+    }
+}
+
+/* Reduced motion: nothing arrives and nothing takes turns. Narrow, the five
+   stand one under the other. */
+@media (prefers-reduced-motion: reduce) {
+    .hero__pitch,
+    .voice {
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 820px) {
+    .voices {
+        gap: 18px;
+    }
+
+    .voice {
+        grid-area: auto;
+    }
+}
+
+/* --------------------------------- the clip ------------------------------- */
+
+/* The test on a phone, in the outline of one. */
+.part__seen--phone {
+    display: grid;
+    justify-items: center;
+}
+
+.phone {
+    width: min(100%, 236px);
+    aspect-ratio: 9 / 16;
+    padding: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 30px;
+    background: #0a0e1a;
+    box-shadow:
+        0 0 0 1px #000,
+        0 30px 60px -30px #000,
+        0 0 80px -30px rgba(124, 92, 255, 0.6);
+}
+
+.phone video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 23px;
+    object-fit: cover;
+    background: #05070d;
+}
+
+@media (max-width: 900px) {
+    .phone {
+        width: 190px;
+    }
+}
+
+/* -------------------------------- the steps ------------------------------- */
+
+/* Who does what, in order: a tile a step, numbered, and labelled and coloured
+   by whose it is — gold for the collaborator's, the page's blue for ours and
+   cyan for what is done together — so that how little is asked of them is
+   seen before it is read. */
+.steps {
+    --ink: var(--pick);
+    counter-reset: step;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
+    counter-increment: step;
+    position: relative;
+    padding: 16px 18px 18px;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--ink);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(4, 10, 20, 0.35) 80%);
+}
+
+.step[data-who="you"] {
+    --ink: var(--gold);
+}
+
+/* What is done together is neither's colour. */
+.step[data-who="together"] {
+    --ink: var(--accent-2);
+}
+
+.step::before {
+    content: counter(step) " · " attr(data-who);
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+}
+
+/* The way from one step to the next, in the gap between them. */
+.step + .step::after {
+    content: "";
+    position: absolute;
+    top: 21px;
+    left: -12px;
+    width: 9px;
+    height: 9px;
+    border: solid var(--dim);
+    border-width: 2px 2px 0 0;
+    rotate: 45deg;
+    opacity: 0.7;
+}
+
+.step h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+.step p {
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+/* The mark that there is more to a step, which only means something where
+   pointing at one brings it out (below). */
+.step__more {
+    display: none;
+}
+
+/* Where there is a pointer and the steps are in their row, a step is its
+   name alone, and what it involves comes out under it as a drawer when it is
+   pointed at or focused: the box's lower edge opens and the words hang from
+   it, over whatever is below, so nothing on the page moves. The list is
+   lifted over what follows it, which comes up on scrolling and would
+   otherwise be painted over the drawer. */
+@media (hover: hover) and (min-width: 981px) {
+    .steps {
+        position: relative;
+        z-index: 2;
+    }
+
+    .step {
+        padding-bottom: 15px;
+        outline: none;
+    }
+
+    .step h3 {
+        margin: 0;
+        padding-right: 14px;
+    }
+
+    .step__more {
+        display: block;
+        position: absolute;
+        top: 11px;
+        right: 14px;
+        font-size: 17px;
+        line-height: 1;
+        color: var(--dim);
+        transition:
+            rotate 0.2s,
+            color 0.2s;
+    }
+
+    .step p {
+        position: absolute;
+        z-index: 1;
+        top: 100%;
+        left: -1px;
+        right: -1px;
+        margin: 0;
+        padding: 0 18px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-top: 0;
+        border-radius: 0 0 12px 12px;
+        background: #0b101c;
+        box-shadow: 0 26px 40px -22px #000;
+        opacity: 0;
+        visibility: hidden;
+        translate: 0 -6px;
+        transition:
+            opacity 0.18s,
+            translate 0.18s,
+            visibility 0.18s;
+    }
+
+    .step:hover,
+    .step:focus-visible {
+        z-index: 3;
+        border-color: rgba(255, 255, 255, 0.22);
+        border-top-color: var(--ink);
+        border-bottom-color: transparent;
+        border-radius: 12px 12px 0 0;
+        background: #0b101c;
+    }
+
+    .step:hover p,
+    .step:focus-visible p {
+        opacity: 1;
+        visibility: visible;
+        translate: 0 0;
+    }
+
+    .step:hover .step__more,
+    .step:focus-visible .step__more {
+        rotate: 45deg;
+        color: var(--ink);
+    }
+}
+
+@media (max-width: 980px) {
+    .steps {
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    }
+
+    .step + .step::after {
+        display: none;
+    }
+}
+
+/* ------------------------------ results screens --------------------------- */
+
+/* Four of the screens a level closes on, each the top of the README's picture
+   of it (they are cut off and faded at their foot already), and opening whole
+   when pressed. */
+.shots__head {
+    margin: clamp(30px, 6vh, 56px) 0 16px;
+}
+
+.shots__head h3 {
+    margin: 0 0 4px;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(21px, 2.3vw, 28px);
+    color: var(--gold-pale);
+}
+
+.shots__head p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--dim);
+}
+
+.shots {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.shot {
+    margin: 0;
+}
+
+.shot a {
+    display: block;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    background: #05070d;
+    transition:
+        border-color 0.2s,
+        translate 0.2s,
+        box-shadow 0.2s;
+}
+
+.shot a:hover,
+.shot a:focus-visible {
+    outline: none;
+    border-color: var(--pick);
+    translate: 0 -3px;
+    box-shadow: 0 22px 44px -28px var(--pick);
+}
+
+.shot img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 8;
+    object-fit: cover;
+    object-position: top;
+}
+
+.shot figcaption {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+.shot figcaption span {
+    color: var(--dim);
+}
+
+@media (max-width: 900px) {
+    .shots {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ---------------------------------- the run ------------------------------- */
+
+/* A study from end to end: the collaborator's levels, the moment they are
+   done with, and the optional levels after it. The documentation's run, with
+   nothing on it to press: its brace and the words under one are borrowed. */
+.flow {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) auto minmax(0, 5fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.flow__levels {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.flow__levels li {
+    display: grid;
+    place-items: center;
+    min-height: 56px;
+    padding: 8px 6px;
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    background: rgba(217, 164, 65, 0.13);
+    box-shadow: 0 0 22px -10px var(--gold);
+    font-size: clamp(11px, 1.05vw, 13px);
+    line-height: 1.25;
+    text-align: center;
+    color: var(--text);
+}
+
+.flow__part--ours .flow__levels li {
+    border: 1px dashed rgba(255, 255, 255, 0.24);
+    background: rgba(4, 10, 20, 0.3);
+    box-shadow: none;
+    color: var(--muted);
+}
+
+.flow__part--ours .brace {
+    color: var(--dim);
+}
+
+.flow__part--ours .run__said b {
+    color: var(--text);
+}
+
+/* Where the study ends and what is optional begins: as tall as a level, with
+   a rule either side of it joining the two parts. */
+.flow__gate {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1px;
+    min-height: 56px;
+    margin: 0;
+    padding: 0 6px;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--accent-2);
+}
+
+.flow__gate b {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--accent-2);
+    border-radius: 50%;
+    font-size: 13px;
+    color: var(--accent-2);
+    box-shadow: 0 0 18px -6px var(--accent-2);
+}
+
+@media (max-width: 820px) {
+    .flow {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .flow__part--ours .flow__levels {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* --------------------------------- the figure ----------------------------- */
+
+/* How many carry on, as one number and what it counts, side by side. */
+.stats {
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(26px, 5vh, 46px);
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2.4vw, 28px);
+    margin: 0;
+    padding: 16px clamp(22px, 3vw, 36px) 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(61, 125, 251, 0.12), rgba(4, 10, 20, 0.35) 75%);
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+.stat b {
+    flex: none;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(40px, 5.4vw, 66px);
+    line-height: 1.05;
+    white-space: nowrap;
+    color: var(--gold-pale);
+}
+
+/* --------------------------------- the ask -------------------------------- */
+
+/* The last window: what to do next, in the middle of it. */
+.ask {
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.ask h2 {
+    font-size: clamp(40px, 6vw, 72px);
+}
+
+.ask p {
+    margin: 0 auto 26px;
+    max-width: 46ch;
+    font-size: 17px;
+    color: var(--muted);
+}
+
+.ask p.ask__ways {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    max-width: none;
+}
+
+.ask p.ask__who {
+    margin-bottom: 0;
+    max-width: none;
+    font-size: 13px;
+    color: var(--dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button,
+    .shot a {
+        transition: none;
+    }
+}
+
+@media print {
+    .phone {
+        display: none;
+    }
+}

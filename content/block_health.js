@@ -146,8 +146,6 @@ defineBlock("health", [
                 { value: 9, text: "Obsessive-Compulsive Disorder (OCD)" },
                 { value: 10, text: "Panic Disorder" },
                 { value: 11, text: "Post-Traumatic Stress Disorder (PTSD)" },
-                // Added later: in its alphabetical place, under a number of its
-                // own so the ones after it keep theirs.
                 { value: 15, text: "Premenstrual Dysphoric Disorder (PMDD)" },
                 { value: 12, text: "Schizophrenia" },
                 { value: 13, text: "Social Anxiety Disorder (social phobia)" },

@@ -1,0 +1,2201 @@
+---
+title: "The Abyss Test: cleaning and overview"
+date: today
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 2
+execute:
+  echo: false
+  warning: false
+---
+
+<!--
+The last of three steps: the one that decides which runs count, and the
+dashboard over the runs it keeps.
+
+    python data/collected/download.py         # Zenodo -> raw/            (private)
+    Rscript data/collected/preprocess.R       # raw/ -> preprocessed/     (private)
+    quarto render data/collected/cleaning.qmd # preprocessed/ -> clean/   (one file a project), and the dashboard
+
+`preprocess.R` decides nothing: every run is a row of `preprocessed/`. This
+page is where it is decided, once, for every project the deposit holds, and
+where the reasons are written beside the rules. **Cleaning** is its first
+half, and **Overview** its second: how the collection is going, over the runs
+the first half keeps and no others, so that the two cannot disagree about
+which those are (until December 2026 the dashboard was a page of its own,
+`overview.qmd`, reading the decision back off `screened.csv`). The dashboard
+reads `preprocessed/`'s tables rather than `clean/`'s, since it wants what the
+public files leave out (the times every item was shown, every project's runs
+in one table). It writes:
+
+  clean/<project>.csv        the runs of that project that are a participant,
+                             each carrying what of it is excluded by default
+                             (`exclude`: "No", or the prefixes excluded and
+                             why, "MINT (failedcheck)", or "ALL (...)" for
+                             the whole run), and not the measures behind it,
+                             which are this page's and `screened*.csv`'s.
+                             De-identified, without the
+                             free text, and holding only the columns that
+                             project's own timeline asks. **Public when
+                             `.gitignore` lets it through** (`mint` alone, so
+                             far: see **Where it ends up** below).
+  preprocessed/screened.csv  every run, with why it was kept, set aside or
+                             flagged, and the measures behind it: the record
+                             of the decision.
+  preprocessed/screened_levels.csv
+                             every level of every participant's run, with its
+                             measures and why it is excluded or not. Both
+                             private, and removed by the next `preprocess.R`,
+                             so they cannot fall out of step with it.
+
+Base R, ggplot2 with ggside, ggdist and ggh4x for the plots, gt for the tables of
+levels and of comments, plotly and correlation for the item correlations, and bun for the codebook. The rendered page is git-ignored: it lists
+runs by number, and out of a handful of people an aggregate is close to a
+person.
+-->
+
+```{r}
+#| label: setup
+
+# -- What the dashboard counts ------------------------------------------------
+# The second half of the page is over the runs that are a participant's and not
+# excluded as a whole by default. TRUE counts those too (saidrandom, retest).
+# A run with a level excluded on its own is counted either way: the dashboard
+# is about runs, and the rest of that run stands.
+KEEP_EXCLUDED <- FALSE
+
+# -- What counts as a participant --------------------------------------------
+# A run that breaks any of these is not somebody taking the test, and is left
+# out of every project's file. Each rule is one line below, and a run may break
+# several.
+FIRST_RELEASE <- "1.0.0" # a run written by a version before this is a pilot's
+GLANCE_ITEMS <- 10       # stopped, nothing finished, fewer answers than this...
+GLANCE_MINUTES <- 3      # ...all given inside this long
+STEADY_CV <- 0.15        # answer times this even (SD over mean) are a script
+MIN_TIMED <- 5           # the timing rules want this many timed answers to go on
+
+# -- What is new data -----------------------------------------------------------
+# Somebody taking the test, in a run that adds nothing: the same run twice in
+# the deposit, or a second go sooner than this after their last, when every
+# question is still fresh in mind. Left out of every project's file. A go this
+# long after or longer is a retest, kept and flagged (below).
+REPEAT_DAYS <- 7
+
+# -- How it was answered ------------------------------------------------------
+# A participant who answered badly stays in the file, excluded by default, and
+# where it is decided level by level: somebody may start with care and tire
+# halfway, or lapse on one level and not the next, and what they answered well
+# is kept (December 2026; the whole run was the unit until then). A level is
+# excluded by its own answers, and a run as a whole only for what can be said
+# of nothing smaller. Both are written into one column, `exclude`, by the
+# prefixes of the item keys rather than by level, since a prefix is what an
+# analysis selects its columns by (see the rules below). The
+# measures themselves are not written into the file: they are read here, on
+# this page, and in `preprocessed/screened*.csv`, and a study wanting another
+# rule changes the threshold here rather than working one out of its copy.
+# The thresholds were set on the runs of December 2026.
+SPEEDING_MEDIAN <- 1000  # toofast: the level's median answer quicker than this (ms)
+STRAIGHT_SHARE <- 0.9    # straightlined: a scale on the level with this share of its items
+STRAIGHT_ITEMS <- 8      #   (of at least this many answered) given one answer
+# failedcheck: the level's attention check answered wrong, which wants no
+# threshold, a level carrying one at most (General and Where You Stand none).
+# A run is excluded as a whole when the person said they answered at random
+# (saidrandom), or for a retest (retest); neither wants one either. Each reason
+# is a code of one word, so that the decision can be written without commas.
+# The HiTOP-BR is skewed to its floor: most people say "Not at all" to most of
+# it, honestly (the first of S000098's three runs did, on 41 of 46). One answer
+# throughout is the expected shape there, not a sign of anything.
+STRAIGHT_SKIP <- c("hitopbr")
+# Results dwelling is measured against the participants' times on each level's
+# results, and a level's results are a scale once this many have read them.
+DWELL_RUNS <- 5
+
+# The votes a figure files, by the questionnaire it stands in for: a vote is
+# kept in a project's file only if its figure is on that project's timeline (a
+# dimension's own vote is found through its norms, in the codebook). Restated
+# from the figure files' `*_KEY` constants, the way `FIGURE_VOTES` in
+# `data/synthetic/synthesize.py` restates them; a figure added or renamed wants
+# a line here, or its vote is left out of the file (said below, never silent).
+FIGURE_VOTES <- list(
+  fipi = c("StarSign", "Temperament"), bait = "AIArchetype", phq4 = "Year", hitopbr = "Year",
+  pi18 = "World", archetypes = "Archetype", icar16 = "Reasoning",
+  control = c("Heart", "Mind"), ers = c("Heart", "Mind"), cerq = c("Heart", "Mind"),
+  cmq = c("Stance", "Beliefs"), views = c("Stance", "Beliefs"),
+  kinks = "Kinky", sisses = "Desire", hyborian = c("Hero", "God"), deeds = "Sides", lpq = "Lying"
+)
+
+# What the run says about itself, kept in every project's file. `test_mode` and
+# `synthetic` are not: nothing here is either (checked below).
+RUN_FIELDS <- c("participant", "file", "completed", "version", "battery", "source", "device", "touchscreen",
+                "screen_layout", "screen_layouts", "viewport_width", "viewport_height", "screen_width",
+                "screen_height", "format_mint", "time_start", "time_resumed", "time_credit", "levels_walked",
+                "order_walked")
+
+SEP <- " | "
+`%||%` <- function(a, b) if (is.null(a)) b else a
+when <- function(x) as.POSIXct(x, format = "%Y-%m-%dT%H:%M:%OS", tz = "UTC")
+# What a group of runs is shown as in the tables of runs set aside: the spread
+# of a measure, never the runs.
+spread <- function(x, digits = 0) {
+  x <- x[!is.na(x)]
+  if (!length(x)) return("")
+  if (min(x) == max(x)) return(sprintf(paste0("%.", digits, "f"), x[1]))
+  sprintf(paste0("%.", digits, "f to %.", digits, "f"), min(x), max(x))
+}
+```
+
+```{r}
+#| label: read
+
+prep <- "preprocessed"
+if (!file.exists(file.path(prep, "responses.csv"))) {
+  stop("No preprocessed/responses.csv: run `Rscript data/collected/preprocess.R` first.")
+}
+# Read as text, every column: what is written back out is then exactly what was
+# read, with no number reformatted on the way through (`100000` as `1e+05`).
+wide <- read.csv(file.path(prep, "data.csv"), colClasses = "character", na.strings = "NA", check.names = FALSE)
+long <- read.csv(file.path(prep, "responses.csv"), stringsAsFactors = FALSE, na.strings = "NA")
+long$rt_ms <- as.numeric(long$rt_ms)
+
+# Every project's codebook, read out of content/ by the reader the synthetic
+# workbench and the deck use, so that which items a project asks is never
+# restated here.
+bun <- Sys.which("bun")
+if (!nzchar(bun)) bun <- file.path(Sys.getenv("USERPROFILE", Sys.getenv("HOME")), ".bun", "bin", "bun")
+codebook_of <- function(battery) {
+  jsonlite::fromJSON(paste(system2(bun, c(file.path("..", "synthetic", "codebook.js"), battery), stdout = TRUE), collapse = "\n"),
+                     simplifyVector = FALSE)
+}
+projects <- c("mint", "emoreg", "all") # BATTERIES in content/timeline.js
+books <- setNames(lapply(projects, codebook_of), projects)
+```
+
+```{r}
+#| label: measures
+
+# One row a run, and one a level of a run: every number the rules below are
+# read off.
+given <- long[!is.na(long$questionnaire) & !is.na(long$response), ]
+checks <- unique(unlist(lapply(books, function(book) unlist(lapply(book$items, function(item) if (!is.null(item$check)) item$key)))))
+
+# The scales on which one answer throughout means something: a questionnaire
+# whose items all share one set of options.
+options_of <- list()
+for (book in books) for (item in book$items) {
+  if (is.null(item$questionnaire) || !identical(item$type, "choice")) next
+  options_of[[item$questionnaire]] <- c(options_of[[item$questionnaire]],
+                                       paste(vapply(item$options, function(one) as.character(one$value), ""), collapse = ","))
+}
+one_scale <- names(options_of)[vapply(options_of, function(x) length(unique(x)) == 1, TRUE)]
+one_scale <- setdiff(one_scale, STRAIGHT_SKIP)
+
+SERIOUS <- c("Interim_SurveyAccuracy", "Demographics_SurveyAccuracy")
+said_random <- unique(unlist(lapply(books, function(book) lapply(Filter(function(item) item$key %in% SERIOUS, book$items),
+  function(item) unlist(lapply(item$options, function(one) if (identical(as.numeric(one$value), 0)) one$text))))))
+
+finished_cols <- grep("^QC_.+_TimeFinished$", names(wide), value = TRUE)
+interlude_keys <- unique(unlist(lapply(books, function(book) {
+  unlist(lapply(book$items, function(item) if (isTRUE(item$between)) item$key))
+})))
+# The demographics open a place whatever level stands there, so they are no
+# level's own items: a level is judged on its own questionnaires. They are
+# excluded with it all the same (`opening`, below), having been answered at its
+# head in the same frame of mind. Found by questionnaire rather than by key,
+# since `preprocess.R` renames one of their keys (the day of birth, to the star
+# sign).
+placed <- unique(unlist(lapply(books, function(book) {
+  unlist(lapply(book$items, function(item) if (isTRUE(item$placed)) item$questionnaire))
+})))
+version_before <- function(v) is.na(v) | !nzchar(v) | vapply(v, function(x) is.na(x) || !nzchar(x) || utils::compareVersion(x, FIRST_RELEASE) < 0, TRUE)
+# The level keys of a run, by place: a place holds a different level for everybody.
+walked_in <- setNames(strsplit(wide$levels_walked, SEP, fixed = TRUE), wide$file)
+
+measured <- lapply(seq_len(nrow(wide)), function(row) {
+  one <- wide$file[row]
+  answers <- given[given$file == one, ]
+  shown <- long[long$file == one, ]
+  times <- answers$rt_ms[!is.na(answers$rt_ms)]
+  # A median answer a level, and the median of those, so that every level weighs
+  # the same however many items it has. Levels rather than questionnaires: a
+  # questionnaire of one item (the sleep single) would weigh as much as the
+  # HiTOP-BR's 46 on one answer's time, and a run of two questionnaires would
+  # take the mean of the two. Each level screen follows the last item of its
+  # level, so the Nth run of items between screens is the Nth level; the
+  # interim belongs to no level and is left out, as it is out of every level's
+  # quality control.
+  shown <- shown[order(shown$order), ]
+  screen <- grepl("^Level_[0-9]+$", shown$key)
+  place <- setNames(1 + cumsum(screen) - screen, shown$key)
+  timed <- answers[!is.na(answers$rt_ms) & !answers$key %in% interlude_keys, ]
+  paces <- if (nrow(timed)) tapply(timed$rt_ms, place[timed$key], median) else numeric()
+  span <- if (nrow(shown) && any(!is.na(shown$time_response)))
+    as.numeric(difftime(max(when(shown$time_response), na.rm = TRUE), min(when(shown$time_onset), na.rm = TRUE), units = "mins")) else NA
+  battery <- wide$battery[row]
+  walked <- length(strsplit(wide$levels_walked[row] %||% "", SEP, fixed = TRUE)[[1]])
+
+  # Each level the run answered, measured on its own items alone: the level's
+  # median answer, its attention check, and its scales given one answer
+  # throughout. A level never answered (passed by, or stopped before) has no
+  # row, which is what leaves its decision NA in the file.
+  own <- answers[!answers$key %in% interlude_keys & !answers$questionnaire %in% placed, ]
+  # The demographics answered at the head of each place, in the order asked,
+  # which go where the level asked there goes: excluded with it, by their full
+  # keys, all three sets sharing one prefix. The interim, placed too, belongs
+  # to no level and is not among them.
+  opening <- answers[answers$questionnaire %in% placed & !answers$key %in% interlude_keys, ]
+  opening <- opening[order(match(opening$key, shown$key)), ]
+  opening_at <- split(opening$key, place[opening$key])
+  own$level <- walked_in[[one]][place[own$key]]
+  own <- own[!is.na(own$level), ]
+  levels_here <- lapply(split(own, factor(own$level, unique(own$level))), function(x) {
+    level <- x$level[1]
+    pace <- x$rt_ms[!is.na(x$rt_ms)]
+    column <- paste0("QC_", level, "_ChecksFailed")
+    failed <- if (column %in% names(wide)) suppressWarnings(as.numeric(wide[[column]][row])) else NA
+    mine <- x[!x$key %in% checks & x$questionnaire %in% one_scale, ]
+    straight <- vapply(split(mine$response, mine$questionnaire), function(r) {
+      length(r) >= STRAIGHT_ITEMS && max(table(r)) / length(r) >= STRAIGHT_SHARE
+    }, TRUE)
+    data.frame(
+      file = one,
+      participant = wide$participant[row],
+      battery = battery,
+      level = level,
+      place = unname(place[x$key[1]]),
+      questionnaires = paste(unique(x$questionnaire), collapse = ", "),
+      # The prefixes of its item keys, which is what its decision is written
+      # under: what an analysis selects its columns by (`MINT_`, `HITOP_`).
+      prefixes = paste(sort(unique(sub("_.*$", "", x$key))), collapse = " "),
+      opening = paste(opening_at[[as.character(place[x$key[1]])]] %||% character(), collapse = " "),
+      answers = nrow(x),
+      timed = length(pace),
+      median_ms = if (length(pace)) median(pace) else NA,
+      check_answered = !is.na(failed),
+      check_failed = if (is.na(failed)) NA else failed > 0,
+      straightlined = sum(straight),
+      straight_on = paste(names(straight)[straight], collapse = ", "),
+      stringsAsFactors = FALSE
+    )
+  })
+
+  run <- data.frame(
+    file = one,
+    participant = wide$participant[row],
+    battery = battery,
+    source = wide$source[row],
+    version = wide$version[row],
+    started = wide$time_start[row],
+    completed = identical(wide$completed[row], "TRUE"),
+    answers = nrow(answers),
+    minutes = span,
+    median_ms = if (length(paces)) median(paces) else NA,
+    cv = if (length(times) >= MIN_TIMED) sd(times) / mean(times) else NA,
+    finished = sum(!is.na(unlist(wide[row, finished_cols]))),
+    known = battery %in% projects,
+    subset = battery %in% projects && walked < length(books[[battery]]$levels),
+    headless = identical(wide$viewport_width[row], "0"),
+    no_source = is.na(wide$source[row]) || wide$source[row] %in% c("", "Unknown"),
+    # Out of test mode, so `preprocess.R` kept it, but the link says what it was.
+    test_source = grepl("^test([^a-z]|$)", wide$source[row] %||% "", ignore.case = TRUE),
+    not_data = identical(wide$test_mode[row], "TRUE") || identical(wide$synthetic[row], "TRUE"),
+    random = any(vapply(intersect(SERIOUS, names(wide)), function(key) wide[[key]][row] %in% said_random, logical(1))),
+    # Whether anything was written in the interim's comment box, which is
+    # optional: somebody who does not care may not bother, though most people
+    # leave it blank anyway. NA where the box was never reached. Whether, and
+    # never what: the words are free text and go nowhere from here.
+    commented = {
+      said <- if ("Interim_Comments" %in% names(wide)) wide$Interim_Comments[row] else NA
+      if (is.na(said)) NA else nzchar(trimws(said))
+    },
+    stringsAsFactors = FALSE
+  )
+  list(run = run, levels = do.call(rbind, levels_here))
+})
+runs <- do.call(rbind, lapply(measured, `[[`, "run"))
+runs$pilot <- version_before(runs$version)
+# One row a level of a run, for every run: the rules below read it for the
+# runs that are a participant's only.
+by_level <- do.call(rbind, lapply(measured, `[[`, "levels"))
+rownames(by_level) <- NULL
+
+# How long each level's results were read: a level screen's time, from the
+# results uncovered to the way on pressed (`Level_<N>`). Filed under the level's
+# key, which `levels_walked` gives by place, since a place holds a different
+# level for everybody. A screen never left (the tab closed on it) has no time.
+dwells <- long[grepl("^Level_[0-9]+$", long$key) & !is.na(long$rt_ms) & long$rt_ms > 0, c("file", "key", "rt_ms")]
+dwells$level <- unlist(Map(function(one, key) walked_in[[one]][as.integer(sub("^Level_", "", key))] %||% NA_character_,
+                           dwells$file, dwells$key), use.names = FALSE)
+dwells <- dwells[!is.na(dwells$level), ]
+```
+
+```{r}
+#| label: rules
+
+reasons <- function(rules, gap = ", ") {
+  vapply(seq_along(rules[[1]]), function(i) paste(names(rules)[vapply(rules, function(rule) isTRUE(rule[i]), TRUE)], collapse = gap), "")
+}
+
+# Not a participant: left out of every file.
+dropped_by <- list(
+  "not data" = runs$not_data,
+  "pilot" = runs$pilot,
+  "empty" = runs$answers == 0,
+  "glance" = runs$answers > 0 & !runs$completed & runs$finished == 0 & runs$answers < GLANCE_ITEMS &
+    !is.na(runs$minutes) & runs$minutes < GLANCE_MINUTES,
+  "scripted" = runs$headless | (!is.na(runs$cv) & runs$cv < STEADY_CV),
+  "tryout" = runs$subset,
+  "no source" = runs$no_source,
+  "test link" = runs$test_source,
+  "unknown project" = !runs$known
+)
+runs$dropped <- reasons(dropped_by)
+
+# Somebody taking the test, but no new data: left out of every file. Read over
+# the runs above that are somebody taking it, so that a glance or a test link
+# first does not cost a person the run they then took properly; and then each
+# run against that person's last, whatever its project, so that a third go a
+# day after a second is too soon whatever the first was. In the order they
+# started, the fullest first where two share a start, which is the one kept.
+runs$invalid <- ""
+runs$days_since <- NA_real_
+taking <- which(runs$dropped == "")
+taking <- taking[order(runs$participant[taking], when(runs$started[taking]), -runs$answers[taking])]
+for (person in split(taking, runs$participant[taking])) {
+  if (length(person) < 2) next
+  start <- when(runs$started[person])
+  gap <- c(NA, as.numeric(difftime(start[-1], start[-length(start)], units = "days")))
+  runs$days_since[person] <- gap
+  runs$invalid[person[!is.na(gap) & gap == 0]] <- "duplicate"
+  runs$invalid[person[!is.na(gap) & gap > 0 & gap < REPEAT_DAYS]] <- "too soon"
+}
+kept <- runs$dropped == "" & runs$invalid == ""
+
+# The how-many-th run this person's is, among the runs that are a participant's
+# and in the order they started: a second go is somebody already counted, and
+# at least REPEAT_DAYS after the first, or it would not be here.
+runs$run_index <- NA_integer_
+order_kept <- order(runs$participant, runs$started)
+order_kept <- order_kept[kept[order_kept]]
+runs$run_index[order_kept] <- as.integer(ave(seq_along(order_kept), runs$participant[order_kept], FUN = seq_along))
+
+# Results dwelling: each results screen's time as a z-score against the
+# participants' times on that level's results, and a run's median over its
+# screens, so that a run read quickly or slowly throughout stands out where one
+# long screen does not. The times are logged first: they are skewed, and one
+# screen left open for an hour would otherwise set the scale for everybody. The
+# scale is the participants' runs alone, so that a pilot's or a script's times
+# do not move it, and every run is placed on it all the same. A level fewer than
+# DWELL_RUNS participants have read has no scale yet and counts for none.
+among <- dwells[dwells$file %in% runs$file[kept], ]
+dwell_scale <- lapply(split(log(among$rt_ms), among$level),
+                      function(x) if (length(x) >= DWELL_RUNS && sd(x) > 0) c(mean = mean(x), sd = sd(x)))
+dwell_scale <- Filter(Negate(is.null), dwell_scale)
+dwelt <- dwells[dwells$level %in% names(dwell_scale), ]
+dwelt$z <- (log(dwelt$rt_ms) - vapply(dwell_scale[dwelt$level], `[[`, 1, "mean")) /
+  vapply(dwell_scale[dwelt$level], `[[`, 1, "sd")
+runs$results_dwelling <- as.numeric(tapply(dwelt$z, dwelt$file, median)[runs$file])
+runs$dwell_screens <- as.integer(table(factor(dwelt$file, levels = runs$file)))
+
+# Answered badly: kept, and excluded by default, a level at a time. A level is
+# flagged by its own answers alone, so that a lapse on one level, or a person
+# tiring halfway, costs what was answered badly and not what was answered well.
+by_level <- by_level[by_level$file %in% runs$file[kept], ]
+level_flagged_by <- list(
+  toofast = by_level$timed >= MIN_TIMED & !is.na(by_level$median_ms) & by_level$median_ms < SPEEDING_MEDIAN,
+  failedcheck = by_level$check_failed %in% TRUE,
+  straightlined = by_level$straightlined > 0
+)
+by_level$flags <- reasons(level_flagged_by, " ")
+dwelt_at <- match(paste(by_level$file, by_level$level), paste(dwelt$file, dwelt$level))
+by_level$results_dwelling <- dwelt$z[dwelt_at]
+
+# A run is flagged as a whole only for what is said of the whole of it: that it
+# was answered at random (asked after the core and at the end, of everything so
+# far), or that the person had taken the test before.
+run_flagged_by <- list(
+  saidrandom = runs$random,
+  retest = !is.na(runs$run_index) & runs$run_index > 1
+)
+runs$flags <- reasons(run_flagged_by, " ")
+runs$flags[!kept] <- ""
+runs$whole <- kept & runs$flags != ""
+
+# A level is excluded for its own reasons or its run's.
+run_of <- match(by_level$file, runs$file)
+by_level$reasons <- mapply(function(own, whole) paste(c(own, whole)[nzchar(c(own, whole))], collapse = " "),
+                           by_level$flags, runs$flags[run_of], USE.NAMES = FALSE)
+by_level$exclude <- nzchar(by_level$reasons)
+runs$levels_flagged <- as.integer(table(factor(by_level$file[nzchar(by_level$flags)], levels = runs$file)))
+runs$levels_flagged[!kept] <- NA
+
+# The decision, decided by level and written by prefix, in one column: "No",
+# or each flagged level's prefixes with its reasons, "MINT (failedcheck) |
+# HITOP PHQ4 Psychiatric SQS (toofast)", and a run excluded as a whole first,
+# as "ALL (saidrandom)". Every prefix and code is one word, so a space parts
+# them and " | " parts the levels, the file's way of putting several values in
+# one cell (`levels_walked`), with no comma to read as anything else. A prefix
+# is what an analysis selects its columns by, so whether a measure is excluded
+# is read off the column without knowing which level it was asked on:
+# `grepl("\\b(ALL|MINT)\\b", exclude)`. A level's demographics, the ones that
+# opened it in this run, follow its prefixes by their full keys ("BAIT
+# Demographics_Education Demographics_Ethnicity (toofast)"), since the three
+# sets share one prefix and are asked at the heads of different levels: one is
+# excluded where its key or `ALL` is named. A key is one word like a prefix,
+# and `\\bDemographics\\b` matches none of them, the underscore being a word
+# character.
+# The levels in the order the timelines write them, so that a decision reads
+# the same way whatever order the run met them in.
+written <- unique(unlist(lapply(books, function(book) vapply(book$levels, function(one) one$key, ""))))
+flagged <- by_level[nzchar(by_level$flags), ]
+flagged <- flagged[order(match(flagged$level, c(written, unique(flagged$level)))), ]
+said <- split(sprintf("%s (%s)", trimws(paste(flagged$prefixes, flagged$opening)), flagged$flags),
+              factor(flagged$file, runs$file))
+runs$exclude <- vapply(seq_len(nrow(runs)), function(i) {
+  parts <- c(if (nzchar(runs$flags[i])) sprintf("ALL (%s)", runs$flags[i]), said[[i]])
+  if (length(parts)) paste(parts, collapse = SEP) else "No"
+}, "")
+runs$exclude[!kept] <- NA
+```
+
+```{r}
+#| label: to-check
+#| results: asis
+
+# The participants `preprocess.R` asks somebody to look at, to make sure a
+# platform's participant is compensated, and once (its `issues.csv`: so far,
+# one SONA or Prolific id on several runs). An issue is open until its
+# `resolved` column has something in it, and the open ones are said here at the
+# head of the page, **by ledger number**: the platform's id is in the file and
+# never on this page.
+if (file.exists("issues.csv")) {
+  issues <- read.csv("issues.csv", colClasses = "character", na.strings = character(0), fileEncoding = "UTF-8-BOM")
+  latest <- !duplicated(paste(issues$platform, issues$id, issues$issue), fromLast = TRUE)
+  open_issues <- issues[latest & !nzchar(trimws(issues$resolved)), ]
+  if (nrow(open_issues)) {
+    cat(sprintf("\n\n::: {.callout-warning title=\"%d participant%s to check: compensated, and once?\"}\n\n",
+                nrow(open_issues), if (nrow(open_issues) == 1) "" else "s"))
+    cat(sprintf("- **%s** (%s): %s, %s runs, first seen %s\n", open_issues$participant, open_issues$platform,
+                open_issues$issue, open_issues$runs, open_issues$first_seen), sep = "")
+    cat("\nThe platform's id for each is in `data/collected/issues.csv`. Once dealt with, write what was done in its `resolved` column and the issue is no longer said.\n\n:::\n\n")
+  }
+}
+```
+
+# Cleaning
+
+## Test-runs Exclusions
+
+`r nrow(runs)` runs in `preprocessed/` (test-mode runs already left out by `preprocess.R`); `r sum(runs$dropped != "")` of them are not somebody taking the test, and are left out of every project's file. A run is set aside when it is
+
+- **not data**: in test mode or synthetic, which `preprocess.R` drops already and this checks again;
+- **pilot**: written by a version before `r FIRST_RELEASE`, or saying none: the test asked other things in other ways;
+- **empty**: Start pressed, nothing answered;
+- **glance**: stopped with no level finished, after fewer than `r GLANCE_ITEMS` answers given inside `r GLANCE_MINUTES` minutes;
+- **scripted**: a headless browser (a window 0 pixels wide) or answer times too even for a person (SD under `r STEADY_CV` of the mean);
+- **tryout**: fewer levels than its project's timeline holds, a hand-picked subset (`?only=`, `?skip=`);
+- **no source**: the link named none (`?source=` empty, saved as "Unknown"), so nobody sent it: a test, a link passed on, somebody guessing the address;
+- **test link**: the link says it is a test (`?source=test`) though the run is not in test mode, so `preprocess.R` kept it;
+- **unknown project**: a project (`battery`) that `content/timeline.js` no longer has.
+
+```{r}
+#| label: dropped-plot
+#| fig-width: 7
+#| fig-height: 4.6
+
+# Each run a point, kept against set aside, with the density of each group along
+# the two margins (ggside). A group of one has no density to draw and is left off
+# the margins, since ggside fails on an empty layer. Kept is kept by these rules:
+# the next section takes the invalid runs out of what is left.
+timed_runs <- runs[runs$answers > 0 & !is.na(runs$median_ms), ]
+if (nrow(timed_runs)) {
+  timed_runs$group <- factor(ifelse(timed_runs$dropped != "", "set aside", "kept"), c("kept", "set aside"))
+  timed_runs$median_s <- timed_runs$median_ms / 1000
+  shades <- c(kept = "#5b3fd6", `set aside` = "#d95341")
+  dense <- timed_runs[timed_runs$group %in% names(which(table(timed_runs$group) >= 2)), ]
+  margins <- if (nrow(dense)) list(
+    ggside::geom_xsidedensity(data = dense, alpha = 0.35, linewidth = 0.4),
+    ggside::geom_ysidedensity(data = dense, alpha = 0.35, linewidth = 0.4)
+  )
+  ggplot2::ggplot(timed_runs, ggplot2::aes(answers, median_s, colour = group, fill = group)) +
+    ggplot2::geom_hline(yintercept = SPEEDING_MEDIAN / 1000, colour = "grey80", linetype = "dashed") +
+    ggplot2::geom_vline(xintercept = GLANCE_ITEMS, colour = "grey80", linetype = "dashed") +
+    ggplot2::geom_point(shape = 21, size = 3, colour = "white", alpha = 0.75) +
+    margins +
+    ggplot2::scale_x_log10() +
+    ggplot2::scale_y_log10() +
+    ggplot2::scale_colour_manual(values = shades, aesthetics = c("colour", "fill"), name = NULL) +
+    ggplot2::labs(x = "Answers given", y = "Median answer (s)") +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(
+      panel.grid.minor = ggplot2::element_blank(),
+      legend.position = "bottom",
+      ggside.panel.scale = 0.18,
+      ggside.axis.text = ggplot2::element_blank(),
+      ggside.axis.ticks = ggplot2::element_blank(),
+      ggside.panel.border = ggplot2::element_blank(),
+      ggside.panel.grid = ggplot2::element_blank()
+    )
+}
+```
+
+```{r}
+#| label: dropped-table
+
+# Grouped by what set them aside, with a count each: a run breaking two rules is
+# its own group. What is listed in a group is its spread, not the runs.
+aside <- runs[runs$dropped != "", ]
+if (nrow(aside)) {
+  size <- table(aside$dropped)
+  groups <- split(aside, factor(aside$dropped, names(size)[order(-size, names(size))]))
+  knitr::kable(data.frame(
+    Why = names(groups),
+    Runs = vapply(groups, nrow, 1L),
+    Answers = vapply(groups, function(g) spread(g$answers), ""),
+    Minutes = vapply(groups, function(g) spread(g$minutes, 1), ""),
+    `Median (s)` = vapply(groups, function(g) spread(g$median_ms / 1000, 2), ""),
+    `Levels finished` = vapply(groups, function(g) spread(g$finished), ""),
+    check.names = FALSE, row.names = NULL
+  ), align = "lrllll")
+} else {
+  cat("Nothing set aside.")
+}
+```
+
+## Invalid-runs Exclusions
+
+Of the `r sum(runs$dropped == "")` runs left, `r sum(runs$invalid != "")` are somebody taking the test in a run that adds no new data, and are left out of every project's file. A run is invalid when it is
+
+- **duplicate**: the same run twice in the deposit, one person starting at the same moment (`preprocess.R` should have merged them already); the one with the most answers is kept;
+- **too soon**: started less than `r REPEAT_DAYS` days after the same person's last run, whatever its project: every question is still fresh in mind, and the first go is the one kept, being the only one answered fresh. A go `r REPEAT_DAYS` days or more after is a retest, kept and flagged (see **Outlier Detection**).
+
+A person's runs are compared only with those of theirs left by the section above, so that a glance or a link tried first does not cost them the run they then took properly.
+
+```{r}
+#| label: invalid-table
+
+# Grouped by why, with a count each and how soon the run came after the
+# person's last: the runs themselves are in `preprocessed/screened.csv`.
+invalid_runs <- runs[runs$invalid != "", ]
+if (nrow(invalid_runs)) {
+  groups <- split(invalid_runs, invalid_runs$invalid)
+  knitr::kable(data.frame(
+    Why = names(groups),
+    Runs = vapply(groups, nrow, 1L),
+    Participants = vapply(groups, function(g) length(unique(g$participant)), 1L),
+    `Hours after the last` = vapply(groups, function(g) spread(24 * g$days_since, 1), ""),
+    Answers = vapply(groups, function(g) spread(g$answers), ""),
+    check.names = FALSE, row.names = NULL
+  ), align = "lrrll")
+} else {
+  cat("Nothing invalid.")
+}
+```
+
+## Outlier Detection
+
+`r sum(kept)` runs are a participant's. What they answered badly stays in their project's file and is **excluded by default**, decided a level at a time: somebody may start with care and tire halfway, or lapse on one level and not the next, and what they answered well is kept. `r sum(by_level$exclude)` of the `r nrow(by_level)` levels answered are excluded, in `r length(unique(by_level$file[by_level$exclude]))` runs, and `r sum(runs$whole)` run as a whole, for what is said of nothing smaller.
+
+The decision is one column, `exclude`, written by the prefixes of the item keys, which is what an analysis selects its columns by: "No", or each flagged level's prefixes with its reasons, a level to a group (`MINT (failedcheck) | HITOP PHQ4 Psychiatric SQS (toofast)`), and a run excluded as a whole first, as `ALL (saidrandom)`. Every prefix and code is one word, so a space parts them and `" | "` parts the levels, as in the file's other cells of several values (`levels_walked`). So `exclude == "No"` is every run with nothing excluded, and a measure is excluded where its prefix or `ALL` is named: in R, `grepl("\\b(ALL|MINT)\\b", exclude)` for the MINT (`%in%` would compare the whole string). The demographics are no level's own, a level being judged on its own questionnaires, but they go where the level they opened goes: a level excluded on its own takes the demographics answered at its head in that run, named by their full keys after its prefixes (`BAIT Demographics_Education Demographics_Ethnicity (toofast)`), the three sets sharing one prefix. So a demographic is excluded where its key or `ALL` is named: `grepl("\\b(ALL|Demographics_Ethnicity)\\b", exclude)`.
+
+### Features
+
+What every level of a participant's run is measured on, on its own questionnaires' items alone (not the demographics that open it), and how it falls across the `r nrow(by_level)` levels answered: the median, and the lowest and highest. Each level's own values are in `preprocessed/screened_levels.csv` and each run's in `preprocessed/screened.csv`, under the column named, and not in the project's file.
+
+```{r}
+#| label: features
+
+# A row a measure and never a row a run, so that the table stays this size
+# however many people take part. The thresholds are the next section's.
+them <- runs[kept, ]
+mid <- function(x, unit = "", digits = 0) {
+  x <- x[!is.na(x)]
+  if (!length(x)) return("")
+  number <- function(v) sprintf(paste0("%.", digits, "f"), v)
+  if (min(x) == max(x)) return(paste0(number(x[1]), unit))
+  sprintf("%s%s (%s to %s)", number(median(x)), unit, number(min(x)), number(max(x)))
+}
+checked <- by_level[by_level$check_answered, ]
+features <- data.frame(
+  Feature = c("Median RT", "Results dwelling", "Failed check", "Straightlined scales", "Said random", "Interim comment"),
+  Of = c("level", "level", "level", "level", "run", "run"),
+  Column = c("`median_ms`", "`results_dwelling`", "`check_failed`", "`straightlined`", "`said_random`", "`commented`"),
+  `What it is` = c(
+    paste("The median time taken to answer an item of the level, over the `timed` answers it has a time for",
+          "(the demographics opening it, and the interim, on no level, left out)"),
+    sprintf(paste("How long the level's results were read, as a z-score against the participants' times on that",
+                  "level's results (in log seconds, so that one screen left open does not set the scale); none for a",
+                  "level fewer than %d participants have read, or whose results were never left"),
+            DWELL_RUNS),
+    "Whether the level's attention check was answered wrong, a level carrying one at most (`check_answered` says whether it was answered)",
+    sprintf(paste("How many of the level's scales got one answer to %g%% or more of their items, counting the questionnaires",
+                  "whose items share one scale and have at least %d answered (not the HiTOP-BR, whose floor is honest);",
+                  "`straight_on` names them"),
+            100 * STRAIGHT_SHARE, STRAIGHT_ITEMS),
+    sprintf("Whether the person answered \"%s\" to having taken it seriously, at the end of the core or of the run",
+            said_random[1] %||% "No"),
+    paste("Whether anything was written in the interim's optional comment box (none where it was never reached):",
+          "somebody who does not care may not bother, though most people leave it blank")
+  ),
+  `Across participants` = c(
+    mid(by_level$median_ms / 1000, " s", 1),
+    mid(by_level$results_dwelling, "", 2),
+    sprintf("%d of %d levels with a check", sum(checked$check_failed), nrow(checked)),
+    mid(by_level$straightlined),
+    sprintf("%d of %d runs", sum(them$random), nrow(them)),
+    sprintf("%d of %d runs that reached it left it blank", sum(them$commented %in% FALSE), sum(!is.na(them$commented)))
+  ),
+  check.names = FALSE
+)
+knitr::kable(features, row.names = FALSE)
+```
+
+Each participant's run along its levels in the order it met them, by how fast it answered each, with the median of the runs at each place in purple: a run that tired would fall towards the dashed speeding line as it went on. A level flagged on its own answers is red. The closing, a question or two, has too few answers for a median and is left off.
+
+```{r}
+#| label: along-the-run
+#| fig-width: 7
+#| fig-height: 4
+
+# A line a run through its levels by place, so that tiring reads as a line
+# falling to the right, and the purple median says whether runs in general do.
+along <- by_level[by_level$timed >= MIN_TIMED & !is.na(by_level$median_ms), ]
+if (nrow(along)) {
+  along$median_s <- along$median_ms / 1000
+  along$group <- factor(ifelse(nzchar(along$flags), "flagged", "not flagged"), c("not flagged", "flagged"))
+  ggplot2::ggplot(along, ggplot2::aes(place, median_s)) +
+    ggplot2::geom_hline(yintercept = SPEEDING_MEDIAN / 1000, colour = "grey80", linetype = "dashed") +
+    ggplot2::geom_line(ggplot2::aes(group = file), colour = "grey85", linewidth = 0.4) +
+    ggplot2::stat_summary(fun = median, geom = "line", colour = "#5b3fd6", linewidth = 1.1) +
+    ggplot2::geom_point(ggplot2::aes(colour = group), size = 1.8, alpha = 0.8) +
+    ggplot2::scale_x_continuous(breaks = seq_len(max(along$place)), minor_breaks = NULL) +
+    ggplot2::scale_y_log10() +
+    ggplot2::scale_colour_manual(values = c(`not flagged` = "#a6a6a6", flagged = "#d95341"), name = NULL) +
+    ggplot2::labs(x = "Place in the run", y = "Median answer on the level (s)") +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(panel.grid.minor = ggplot2::element_blank(), legend.position = "bottom")
+}
+```
+
+### Criteria
+
+A level is flagged by each of these it meets, on its own answers, so it may carry several reasons. The thresholds are set at the head of this page, on the runs of December 2026.
+
+- **toofast**: Median RT < `r SPEEDING_MEDIAN / 1000` s, over at least `r MIN_TIMED` answers;
+- **failedcheck**: Failed check is yes (General and Where You Stand carry none, so only toofast and straightlined can flag them);
+- **straightlined**: Straightlined scales ≥ 1.
+
+A run is flagged as a whole, as `ALL`, by each of these it meets:
+
+- **saidrandom**: Said random is yes;
+- **retest**: the person's second run or later, by when it started (`run_index` in `screened.csv`), which is at least `r REPEAT_DAYS` days after their last run (a go sooner is not kept at all: see **Invalid-runs Exclusions**).
+
+Results dwelling and the interim comment have no criterion yet: each is measured and flags nothing. A blank comment box is the common case, `r sum(them$commented %in% FALSE)` of the `r sum(!is.na(them$commented))` runs that reached it, so as a criterion it would exclude most of the people who finished the core; of the runs leaving it blank `r sprintf("%.0f%%", 100 * mean(them$levels_flagged[them$commented %in% FALSE] > 0))` have a level flagged on its own answers, and of those writing something `r sprintf("%.0f%%", 100 * mean(them$levels_flagged[them$commented %in% TRUE] > 0))`.
+
+Each level of a participant's run by how long its results were read and how fast it was answered, with the speeding threshold dashed: below it is speeding. Left is results read more quickly than the other participants read that level's, right more slowly, and a level with no results dwelling is not on it. Its colour is its attention check and a cross is a level of a run whose person said they answered at random, since either may sit among the honest ones; along the margins, the levels kept and the levels excluded.
+
+```{r}
+#| label: flagged-plot
+#| fig-width: 7
+#| fig-height: 5
+
+# The median answer against results dwelling, a level a point: how fast a level
+# was answered against how long its results were read, so that a level fast at
+# both is in the lower left and one whose results were skimmed but whose items
+# were answered with care stands apart from one rushed through. Results
+# dwelling is no criterion, so it has no line; the speeding threshold is the
+# level one. The two other things a level can be excluded for without being
+# fast are on the points: the colour is its check (none on the level a paler
+# grey, having nothing to say either way, passed grey, failed the page's red,
+# which the excluded levels' density shares) and a cross the person saying they
+# answered at random, which excludes every level of the run. The densities of
+# the levels kept and excluded run along the margins (ggside), and a group of
+# one is left off them, as on the plot of runs set aside.
+paced <- by_level[!is.na(by_level$results_dwelling) & !is.na(by_level$median_ms), ]
+if (nrow(paced)) {
+  CHECK_STEPS <- c("none on the level", "passed", "failed")
+  paced$checks <- factor(CHECK_STEPS[ifelse(!paced$check_answered, 1, ifelse(paced$check_failed, 3, 2))], CHECK_STEPS)
+  paced$said <- factor(ifelse(runs$random[match(paced$file, runs$file)], "yes", "no"), c("no", "yes"))
+  paced$group <- factor(ifelse(paced$exclude, "excluded", "kept"), c("kept", "excluded"))
+  paced$median_s <- paced$median_ms / 1000
+  dense <- paced[paced$group %in% names(which(table(paced$group) >= 2)), ]
+  margins <- if (nrow(dense)) list(
+    ggside::geom_xsidedensity(ggplot2::aes(fill = group), data = dense, colour = NA, alpha = 0.4),
+    ggside::geom_ysidedensity(ggplot2::aes(fill = group), data = dense, colour = NA, alpha = 0.4)
+  )
+  ggplot2::ggplot(paced, ggplot2::aes(results_dwelling, median_s)) +
+    ggplot2::geom_hline(yintercept = SPEEDING_MEDIAN / 1000, colour = "grey80", linetype = "dashed") +
+    ggplot2::geom_point(ggplot2::aes(colour = checks, shape = said), size = 2.4, stroke = 1.3, alpha = 0.8) +
+    margins +
+    ggplot2::scale_y_log10() +
+    ggplot2::scale_colour_manual(values = setNames(c("#dcdcdc", "#a6a6a6", "#d95341"), CHECK_STEPS),
+                                 name = "Attention check", drop = FALSE) +
+    ggplot2::scale_shape_manual(values = c(no = 16, yes = 4), name = "Said random", drop = FALSE) +
+    ggplot2::scale_fill_manual(values = c(kept = "#a6a6a6", excluded = "#d95341"), name = NULL) +
+    ggplot2::guides(colour = ggplot2::guide_legend(order = 1),
+                    shape = ggplot2::guide_legend(order = 2, override.aes = list(colour = "grey30")),
+                    fill = ggplot2::guide_legend(order = 3)) +
+    ggplot2::labs(x = "Results dwelling (z)", y = "Median answer on the level (s)") +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(
+      panel.grid.minor = ggplot2::element_blank(),
+      legend.position = "bottom",
+      legend.box = "vertical",
+      legend.spacing.y = ggplot2::unit(0, "pt"),
+      legend.margin = ggplot2::margin(0, 0, 0, 0),
+      ggside.panel.scale = 0.18,
+      ggside.axis.text = ggplot2::element_blank(),
+      ggside.axis.ticks = ggplot2::element_blank(),
+      ggside.panel.border = ggplot2::element_blank(),
+      ggside.panel.grid = ggplot2::element_blank()
+    )
+}
+```
+
+By project, the runs excluded as a whole and the levels excluded; then by level, the prefixes it is written under and why its levels were excluded. A level excluded with its run is counted under **its run** (saidrandom, retest), and may carry reasons of its own as well.
+
+```{r}
+#| label: flagged-table
+
+counts <- do.call(rbind, lapply(sort(unique(runs$battery[kept])), function(project) {
+  mine <- runs[kept & runs$battery == project, ]
+  theirs <- by_level[by_level$battery == project, ]
+  row <- data.frame(Project = project, Runs = nrow(mine), Participants = length(unique(mine$participant)),
+                    `Runs excluded` = sum(mine$whole), check.names = FALSE)
+  for (flag in names(run_flagged_by)) row[[flag]] <- sum(run_flagged_by[[flag]][kept & runs$battery == project])
+  row[["Levels answered"]] <- nrow(theirs)
+  row[["Levels excluded"]] <- sum(theirs$exclude)
+  row[["Runs with one"]] <- length(unique(theirs$file[theirs$exclude]))
+  row
+}))
+knitr::kable(counts, row.names = FALSE)
+
+# In the order the timelines write the levels, then any only a link asks.
+written <- unique(unlist(lapply(books, function(book) vapply(book$levels, function(one) one$key, ""))))
+answered_levels <- unique(by_level$level)
+level_counts <- do.call(rbind, lapply(c(intersect(written, answered_levels), setdiff(answered_levels, written)), function(level) {
+  on <- by_level$level == level
+  mine <- by_level[on, ]
+  row <- data.frame(Level = level,
+                    Prefixes = paste(sort(unique(unlist(strsplit(mine$prefixes, " ", fixed = TRUE)))), collapse = " "),
+                    Answered = nrow(mine), Excluded = sum(mine$exclude), check.names = FALSE)
+  for (flag in names(level_flagged_by)) row[[flag]] <- sum(level_flagged_by[[flag]][on])
+  row[["its run"]] <- sum(nzchar(runs$flags[match(mine$file, runs$file)]))
+  row
+}))
+knitr::kable(level_counts, row.names = FALSE)
+```
+
+```{r}
+#| label: build
+
+# -- One file a project -------------------------------------------------------
+# Only the columns its own timeline asks: its items (each with its time), its
+# levels' ratings, quality control and fork choices, and the votes of its
+# figures and dimensions. Anything else in `preprocessed/` — a level only a
+# link brought in (`?start=sex` on a `mint` run), an item the test no longer
+# asks — is left out, and counted below rather than dropped without a word.
+# The free text is left out whatever the project: the ethics application
+# promises it is read before it is published, and a script cannot read.
+free_text <- unique(unlist(lapply(books, function(book) unlist(lapply(book$items, function(item) {
+  kind <- if (is.list(item$input)) item$input$type else item$input
+  if (identical(item$type, "input") && !identical(kind, "number")) item$key
+})))))
+FREE_TEXT <- "(Comments|Other|GenderIdentity)$" # belt and braces, by name
+
+# The decision, and nothing worked out behind it (`exclude`, made with the
+# rules above): one column, so that the default sample is one filter and why is
+# beside it.
+
+allowed_for <- function(project) {
+  book <- books[[project]]
+  items <- vapply(book$items, function(item) item$key, "")
+  if (project == "all") items <- c(items, unlist(lapply(book$aside, function(one) unlist(one$keys))))
+  items[items == "Demographics_BirthDay"] <- "Demographics_StarSign"
+  items <- setdiff(items, free_text)
+  items <- items[!grepl(FREE_TEXT, items)]
+  levels <- vapply(book$levels, function(one) one$key, "")
+  if (project == "all") levels <- c(levels, vapply(book$aside, function(one) one$key, ""))
+  questionnaires <- unique(unlist(lapply(book$items, function(item) item$questionnaire)))
+  if (project == "all") questionnaires <- c(questionnaires, names(FIGURE_VOTES))
+  votes <- c(unlist(lapply(book$questionnaires, function(q) unlist(lapply(q$norms, function(n) n$key)))),
+             unlist(FIGURE_VOTES[intersect(questionnaires, names(FIGURE_VOTES))]))
+  screens <- grep("^Level_[0-9]+(_(Offered|Recommended|Chosen|RT))?$", names(wide), value = TRUE)
+  screens <- screens[as.numeric(sub("^Level_([0-9]+).*$", "\\1", screens)) <= length(levels)]
+  list(
+    items = items,
+    columns = c(paste0("Rating_", levels),
+                as.vector(outer(paste0("QC_", levels), c("_RT_Mean", "_RT_SD", "_ChecksFailed", "_TimeFinished"), paste0)),
+                screens, paste0("Feedback_", unique(votes)),
+                as.vector(rbind(items, paste0(items, "_RT"))))
+  )
+}
+
+files <- list()
+left_out <- list()
+for (project in sort(unique(runs$battery[kept]))) {
+  rows <- which(kept & runs$battery == project)
+  allowed <- allowed_for(project)
+  wanted <- intersect(names(wide), allowed$columns)
+  table <- wide[match(runs$file[rows], wide$file), , drop = FALSE]
+  # Only item keys this project asks go into the sequence of items met.
+  table$order_walked <- vapply(strsplit(table$order_walked %||% "", SEP, fixed = TRUE), function(keys) {
+    paste(keys[keys %in% allowed$items | grepl("^Level_[0-9]+$", keys)], collapse = SEP)
+  }, "")
+  out <- cbind(table[, RUN_FIELDS], exclude = runs$exclude[rows], table[, wanted, drop = FALSE])
+  # What a run of this project answered that is not on its timeline.
+  answered <- setdiff(names(wide), c(RUN_FIELDS, wanted, "test_mode", "synthetic"))
+  answered <- answered[vapply(answered, function(col) any(!is.na(table[[col]])), TRUE)]
+  left_out[[project]] <- answered
+  files[[project]] <- out
+}
+```
+
+```{r}
+#| label: guards
+
+# -- Nothing is written unless every file passes --------------------------------
+# These are the promises of the ethics application's 9.8 (no platform id, no day
+# of birth, no free text unread) and the reason this page exists (no pilot, test
+# or synthetic run). A public file once pushed stays in the history, so a
+# failure stops the render rather than writing and warning.
+ledger <- tryCatch(read.csv("ids.csv", colClasses = "character"), error = function(e) NULL)
+raw_ids <- if (is.null(ledger)) character() else ledger$id[nchar(ledger$id) >= 5]
+SIGNS <- c("Capricorn", "Aquarius", "Pisces", "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra",
+           "Scorpio", "Sagittarius", "I'd rather not say")
+problems <- character()
+for (project in names(files)) {
+  out <- files[[project]]
+  say <- function(what) problems <<- c(problems, sprintf("%s: %s", project, what))
+  if (!all(grepl("^S[0-9]{6}$", out$participant))) say("a participant that is not a ledger number")
+  if (!all(mapply(function(f, p) grepl(p, f, fixed = TRUE), out$file, out$participant))) say("a file not named for its participant")
+  if (any(grepl("_S[0-9]{6}.*_S[0-9]{6}", out$file)) || !all(grepl("^[0-9]{8}T[0-9]{6}_[^_]*_S[0-9]{6}(\\.partial)?\\.json(~[0-9]+)?$", out$file)))
+    say("a file name of an unexpected shape")
+  # The source and the source's part of the name: the rest of a name is the
+  # start time and the ledger number, whose digits could match a SONA id by chance.
+  named <- c(out$source, sub("^[0-9]{8}T[0-9]{6}_(.*)_S[0-9]{6}.*$", "\\1", out$file))
+  if (length(raw_ids) && any(vapply(raw_ids, function(id) any(grepl(id, named, fixed = TRUE)), TRUE)))
+    say("a platform id in a file name or a source")
+  if ("Demographics_BirthDay" %in% names(out)) say("a day of birth")
+  if ("Demographics_StarSign" %in% names(out) && !all(out$Demographics_StarSign %in% c(SIGNS, NA))) say("a star sign that is not one")
+  if (any(names(out) %in% c(free_text, paste0(free_text, "_RT"))) || any(grepl(FREE_TEXT, sub("_RT$", "", names(out)))))
+    say("a free-text column")
+  if (any(version_before(out$version))) say("a pilot's run")
+  if (any(runs$not_data[match(out$file, runs$file)])) say("a test or synthetic run")
+}
+if (length(problems)) stop("Nothing written. ", paste(problems, collapse = "; "))
+```
+
+```{r}
+#| label: write
+
+dir.create("clean", showWarnings = FALSE)
+for (project in names(files)) {
+  utils::write.csv(files[[project]], file.path("clean", paste0(project, ".csv")), row.names = FALSE)
+}
+# A project with no run left (or one renamed) leaves no file standing behind.
+stale <- setdiff(list.files("clean", pattern = "\\.csv$"), paste0(names(files), ".csv"))
+for (name in stale) unlink(file.path("clean", name))
+
+screened <- runs[, c("file", "participant", "battery", "source", "version", "started", "completed", "answers",
+                     "minutes", "median_ms", "results_dwelling", "dwell_screens", "random", "commented", "days_since",
+                     "run_index",
+                     "invalid", "dropped", "flags", "whole", "levels_flagged", "exclude")]
+# Named as the Features table names it: a column called `random` reads as a
+# random number.
+names(screened)[names(screened) == "random"] <- "said_random"
+utils::write.csv(screened, file.path(prep, "screened.csv"), row.names = FALSE)
+# Every level of a participant's run: its measures, its own flags, and its
+# decision, which is its own reasons and its run's (`reasons`).
+utils::write.csv(by_level[, c("file", "participant", "battery", "level", "place", "questionnaires", "prefixes", "opening",
+                              "answers", "timed",
+                              "median_ms", "results_dwelling", "check_answered", "check_failed", "straightlined",
+                              "straight_on", "flags", "reasons", "exclude")],
+                 file.path(prep, "screened_levels.csv"), row.names = FALSE)
+
+# Whether git will see a file is `.gitignore`'s to say, and asked of it rather
+# than restated: a project is published by a line there and by nothing else.
+public <- vapply(names(files), function(project) {
+  status <- tryCatch(suppressWarnings(system2("git", c("check-ignore", "-q", file.path("clean", paste0(project, ".csv"))),
+                                              stdout = FALSE, stderr = FALSE)), error = function(e) NA)
+  # 0 is ignored, 1 is not, anything else is git failing to say.
+  if (is.na(status) || !status %in% c(0, 1)) NA else status == 1
+}, TRUE)
+```
+
+## Where it ends up
+
+```{r}
+#| label: written
+
+knitr::kable(data.frame(
+  File = paste0("clean/", names(files), ".csv"),
+  Runs = vapply(files, nrow, 1L),
+  `Nothing excluded` = vapply(files, function(out) sum(out$exclude == "No"), 1L),
+  `Some excluded` = vapply(files, function(out) sum(out$exclude != "No" & !grepl("\\bALL\\b", out$exclude)), 1L),
+  `All excluded` = vapply(files, function(out) sum(grepl("\\bALL\\b", out$exclude)), 1L),
+  Participants = vapply(files, function(out) length(unique(out$participant)), 1L),
+  Columns = vapply(files, ncol, 1L),
+  Public = ifelse(is.na(public), "?", ifelse(public, "yes", "no, ignored by git")),
+  check.names = FALSE, row.names = NULL
+))
+```
+
+A file is public when `.gitignore` lets it through, which is one line a project (`!data/collected/clean/<project>.csv`) and is added only for a project whose ethics approval covers publishing its de-identified data. Every file passed the checks above before anything was written: participants are ledger numbers, no file name or source holds a platform's id, the day of birth is a star sign, no free text, no pilot, test or synthetic run.
+
+```{r}
+#| label: left-out
+#| results: asis
+
+for (project in names(left_out)) {
+  gone <- left_out[[project]]
+  gone <- gone[!grepl(FREE_TEXT, sub("_RT$", "", gone)) & !sub("_RT$", "", gone) %in% free_text]
+  if (length(gone)) {
+    cat(sprintf("\n\n**Answered in `%s` runs but not on its timeline**, left out of `clean/%s.csv`: %s\n",
+                project, project, paste(sort(unique(sub("_RT$", "", gone))), collapse = ", ")))
+  }
+}
+```
+
+# Overview
+
+```{r}
+#| label: counted
+
+# **Which runs count was decided above**, and nothing below decides it again: a
+# run that is not a participant's is left out of everything from here on, and
+# so is a participant's run excluded as a whole by default, unless
+# KEEP_EXCLUDED. A level excluded on its own leaves its run counted: what is
+# counted here is runs, and the rest of that run stands.
+# From here on `wide` is typed rather than text, as `read.csv` would have read
+# it, and holds the runs counted only: a row is a run and `file` is its key
+# (somebody who took the test twice is two rows under one `participant`), and
+# `long` joins on `file`.
+counted <- kept & (KEEP_EXCLUDED | !runs$whole)
+wide <- utils::type.convert(wide, as.is = TRUE)
+wide <- wide[wide$file %in% runs$file[counted], ]
+long <- long[long$file %in% wide$file, ]
+
+# Every item and level of the study's own timeline, which is what the dashboard
+# describes the runs against.
+codebook <- books[["mint"]]
+level_keys <- vapply(codebook$levels, function(one) one$key, "")
+level_names <- vapply(codebook$levels, function(one) one$name, "")
+# The levels no battery asks (Light & Dark, Storm & Calm, ...): a link naming
+# one brings it in, so a deposit holds their answers though the codebook walks
+# none of them. Named here so that they are not taken for levels the test no
+# longer asks.
+aside_keys <- vapply(codebook$aside, function(one) one$key, "")
+aside_names <- vapply(codebook$aside, function(one) one$name, "")
+aside_items <- lapply(setNames(codebook$aside, aside_keys), function(one) unlist(one$keys))
+```
+
+Everything from here on is over the `r sum(counted)` runs that are a participant's and `r if (KEEP_EXCLUDED) "counts the ones excluded as a whole too (<code>KEEP_EXCLUDED</code>)" else "not excluded as a whole by default"`, a level excluded on its own leaving its run counted.
+
+```{r}
+#| label: levels
+
+# Which level an item was on: each level screen (`Level_<N>`) follows the last
+# item of its level, so the Nth run of items between screens is the Nth level
+# in `levels_walked`. An interlude's items (the interim, between the core and
+# the rest) stand at the head of the next run but belong to no level, and the
+# codebook says which they are (`between`): they are left out of every level's
+# time.
+between_keys <- unlist(lapply(codebook$items, function(item) if (isTRUE(item$between)) item$key))
+levels_of <- function(one) {
+  row <- wide[wide$file == one, ]
+  walked <- strsplit(row$levels_walked, SEP, fixed = TRUE)[[1]]
+  items <- long[long$file == one, ]
+  items <- items[order(items$order), ]
+  # A run that pressed Start and answered nothing has a row and no items.
+  if (!nrow(items)) return(NULL)
+  screen <- grepl("^Level_[0-9]+$", items$key)
+  at <- 1 + cumsum(screen) - screen
+  data.frame(
+    file = one,
+    key = items$key,
+    screen = screen,
+    between = items$key %in% between_keys,
+    level = walked[at],
+    position = at,
+    onset = when(items$time_onset),
+    response = when(items$time_response),
+    stringsAsFactors = FALSE
+  )
+}
+items <- do.call(rbind, lapply(wide$file, levels_of))
+
+# Only finished levels are timed, or the moment somebody gave up would count.
+finished <- function(one, key) {
+  column <- paste0("QC_", key, "_TimeFinished")
+  column %in% names(wide) && !is.na(wide[wide$file == one, column])
+}
+
+# Wall time from the level's first onset to its last response, briefings in
+# and an interlude out.
+answering <- items[!items$screen & !items$between, ]
+spans <- do.call(rbind, lapply(split(answering, list(answering$file, answering$level), drop = TRUE), function(one) {
+  data.frame(
+    file = one$file[1],
+    level = one$level[1],
+    position = one$position[1],
+    minutes = as.numeric(difftime(max(one$response, na.rm = TRUE), min(one$onset, na.rm = TRUE), units = "mins")),
+    finished = finished(one$file[1], one$level[1]),
+    stringsAsFactors = FALSE
+  )
+}))
+done <- spans[spans$finished, ]
+
+screens <- items[items$screen & !is.na(items$onset) & !is.na(items$response), ]
+screens$minutes <- as.numeric(difftime(screens$response, screens$onset, units = "mins"))
+```
+
+```{r}
+#| label: summary
+
+summarise <- function(frame, unit = "minutes") {
+  if (!nrow(frame)) return(data.frame(level = character(), n = integer(), median = numeric(), min = numeric(), max = numeric()))
+  do.call(rbind, lapply(split(frame, frame$level), function(one) {
+    time <- one[[unit]]
+    data.frame(level = one$level[1], n = nrow(one), median = median(time), min = min(time), max = max(time))
+  }))
+}
+
+# Longer than this on one level, or on its results, is somebody who went away
+# and came back: kept out of the times, and counted on the page instead.
+BREAK <- 45
+timed <- done[done$minutes <= BREAK, ]
+read <- screens[screens$minutes <= BREAK, ]
+breaks <- sum(done$minutes > BREAK) + sum(screens$minutes > BREAK)
+
+# Where the ridges' two panels are cut, in minutes: a long tail of slow runs
+# would otherwise squeeze every level into the left of its panel. A time past
+# the cut runs off the edge and still counts in the medians and intervals.
+ANSWERING_CUT <- 12
+RESULTS_CUT <- 3
+
+# Every finished level gets a row, even one whose only time was a break.
+rows <- function(summary, levels) {
+  summary <- summary[match(levels, summary$level), ]
+  summary$level <- levels
+  summary$n[is.na(summary$n)] <- 0L
+  rownames(summary) <- NULL
+  summary
+}
+
+# In the order levels were met on average: no one person's order is the order.
+where <- tapply(done$position, done$level, mean)
+met <- names(sort(where))
+table <- rows(summarise(timed), met)
+reading <- rows(summarise(read), met)
+
+# A finished level with no screen in the file: the way on is only staged once
+# pressed, so the tab was closed on its results. A level with nothing scored in
+# it (the closing) has no results screen, so no tab can be closed on one; the
+# stars are given on that screen, so a level the file has a `Rating_` for is a
+# level that had one, including those the test no longer asks.
+scored_keys <- sub("^Rating_", "", grep("^Rating_", names(wide), value = TRUE))
+left <- paste(screens$file, screens$level)
+stopped_on <- done[!paste(done$file, done$level) %in% left & done$level %in% scored_keys, ]
+reading$closed <- ifelse(reading$level %in% scored_keys,
+                         as.integer(table(factor(stopped_on$level, levels = table$level))), NA_integer_)
+
+# The core is every level before the interim, which the codebook places at the
+# head of the first optional level: what somebody who stops there has taken.
+interim_at <- min(unlist(lapply(codebook$items, function(item) if (isTRUE(item$between)) item$level)), Inf)
+core_keys <- level_keys[seq_along(level_keys) < interim_at]
+
+# Where the runs got to. The core is what everybody is asked for, so a run that
+# finished it and stopped at the interim did what it was asked, though the
+# deposit files it as a partial. Going on is answering anything placed after
+# the last of the core's levels, which reads the same whether the run had an
+# interim to stop at or was a pilot's from before there was one.
+core_done <- length(core_keys) > 0 & vapply(wide$file, function(one) all(vapply(core_keys, function(key) finished(one, key), TRUE)), TRUE)
+went_on <- vapply(wide$file, function(one) {
+  walked <- strsplit(wide$levels_walked[wide$file == one], SEP, fixed = TRUE)[[1]]
+  after <- items[items$file == one & !items$screen & !items$between & !is.na(items$onset), ]
+  any(after$position > max(match(core_keys, walked), -Inf, na.rm = TRUE))
+}, TRUE)
+
+# Pilots: a run from before the first release (1.0.0), or saying no version.
+# The cleaning sets them aside since December 2026, so none is counted here
+# now; kept so that a page rendered over them (FIRST_RELEASE lowered) still
+# draws them apart.
+pilots <- vapply(wide$version, function(v) is.na(v) || utils::compareVersion(v, "1.0.0") < 0, TRUE)
+by_source <- sort(table(wide$source), decreasing = TRUE)
+```
+
+`r nrow(wide)` runs counted, by `r length(unique(wide$participant))` participants: `r sum(wide$completed)` finished, `r sum(!wide$completed)` stopped partway. `r if (length(core_keys)) sprintf("%d finished the core, and %d of them went on past it into the optional levels.", sum(core_done), sum(went_on & core_done))` By source: `r paste(sprintf("%s %d", names(by_source), by_source), collapse = ", ")`. `r if (any(pilots)) sprintf("**%d of them are pilots** from before the first release (version %s), pooled with the %d after it for now: the test changed between them, so a level or an item may mean a little less for being read across both.", sum(pilots), paste(unique(ifelse(is.na(wide$version[pilots]), "none", wide$version[pilots])), collapse = ", "), sum(!pilots))`
+
+## Recruitment
+
+Every participant kept, by when their first run started, from the first to today, stacked by the channel their first link came through. The dashed lines are what happened to the test along the way.
+
+```{r}
+#| label: recruitment
+#| fig-width: 8
+#| fig-height: 3.8
+
+# What happened to the test along the way, a line each: the day and a few
+# words. Add one whenever the test is put somewhere new.
+MILESTONES <- data.frame(
+  date = c("2026-10-23", "2026-10-26"),
+  label = c("1.0 released", "MINT study live on SONA"),
+  stringsAsFactors = FALSE
+)
+
+# The channel a link came through, read off its `source` by the first pattern it
+# matches (`data/collected/recruitment.md` says which source each channel's links
+# carry). A link shared out of somebody's results is a friend's whichever study
+# it started in (`SONA_shared1`), so that pattern is tried first — after the
+# students' (`emoreg`, recruiting on their own, a source of their initials each:
+# Emily `es`, Rowan `rw`, Rashi `rm`), which are tried before it, so that a run
+# out of a participant's shared results (`es_shared1`) counts towards the
+# student who brought that participant in. Each channel
+# has a colour of its own that stays with it; a new channel is a row here and a
+# place in STACKED, and anything matching none is Other.
+CHANNELS <- data.frame(
+  channel = c("Student ES", "Student RW", "Student RM", "Friends & shared", "Pilots", "README", "SONA", "Prolific", "Reddit"),
+  pattern = c("^es(_|$)", "^rw(_|$)", "^rm(_|$)", "shared|^friends", "^pilot", "^README", "^SONA", "^Prolific", "^Reddit"),
+  colour = c("#7c4dbe", "#12a4b4", "#9c6b30", "#1baf7a", "#eb6834", "#eda100", "#2a78d6", "#e87ba4", "#008300"),
+  stringsAsFactors = FALSE
+)
+channel_of <- function(source) {
+  vapply(source, function(one) {
+    hit <- which(vapply(CHANNELS$pattern, grepl, TRUE, x = one %||% "", ignore.case = TRUE))
+    if (length(hit)) CHANNELS$channel[hit[1]] else "Other"
+  }, "", USE.NAMES = FALSE)
+}
+# The bands from the foot up, roughly in the order the channels opened.
+STACKED <- c("Pilots", "Friends & shared", "README", "SONA", "Prolific", "Reddit", "Student ES", "Student RW", "Student RM", "Other")
+SHADES <- c(setNames(CHANNELS$colour, CHANNELS$channel), Other = "#8c8c8c")
+
+# A participant is counted once, when their first run started, under the channel
+# that run came through: a retake, or a second go on another device, is somebody
+# already here.
+started <- when(wide$time_start)
+ordered <- order(started)
+first <- ordered[!duplicated(wide$participant[ordered]) & !is.na(started[ordered])]
+joined <- data.frame(time = started[first], channel = channel_of(wide$source[first]))
+
+if (nrow(joined)) {
+  now <- Sys.time()
+  attr(now, "tzone") <- "UTC"
+  # Stepped, so a band rises at the moment somebody arrives and is flat in
+  # between, held to today so the plot also says how long nothing has come in:
+  # every arrival is two points a second apart, the count just before and just
+  # after. The bands are stacked by hand, in the order above, so that each sits
+  # on the ones below it at every point of one shared grid of times.
+  arrivals <- sort(unique(joined$time))
+  grid <- sort(c(arrivals - 1, arrivals, now))
+  present <- STACKED[STACKED %in% joined$channel]
+  counts <- sapply(present, function(one) {
+    colSums(outer(as.numeric(joined$time[joined$channel == one]), as.numeric(grid), "<="))
+  })
+  counts <- matrix(counts, nrow = length(grid), dimnames = list(NULL, present))
+  below <- t(apply(cbind(0, counts), 1, cumsum))[, seq_along(present), drop = FALSE]
+  bands <- do.call(rbind, lapply(seq_along(present), function(k) {
+    data.frame(time = grid, ymin = below[, k], ymax = below[, k] + counts[, k], channel = present[k])
+  }))
+  held <- table(factor(joined$channel, present))
+  named <- sprintf("%s (%d)", present, as.integer(held))
+  bands$channel <- factor(named[match(bands$channel, present)], rev(named))
+  total <- nrow(joined)
+  marks <- MILESTONES
+  marks$time <- as.POSIXct(marks$date, tz = "UTC")
+  marks <- marks[marks$time >= min(joined$time) & marks$time <= now, ]
+  # The labels sit in a band of their own above the data, a row each and the
+  # latest at the top, each written leftwards from its line and each line
+  # rising only to its own row: so no label crosses the data, another label,
+  # or a line it is not about, however many there come to be.
+  top <- total
+  marks <- marks[order(marks$time), ]
+  marks$y <- top * (1 + 0.1 * seq_len(nrow(marks)))
+
+  # A thin white line along the top of each band parts it from the one above.
+  ggplot2::ggplot(bands, ggplot2::aes(time, ymin = ymin, ymax = ymax, fill = channel)) +
+    ggplot2::geom_ribbon(colour = "white", linewidth = 0.5, outline.type = "upper") +
+    ggplot2::geom_segment(data = marks, ggplot2::aes(x = time, xend = time, y = 0, yend = y), inherit.aes = FALSE,
+                          colour = "grey45", linetype = "dashed", linewidth = 0.4) +
+    ggplot2::geom_text(data = marks, ggplot2::aes(time, y, label = label), inherit.aes = FALSE,
+                       hjust = 1.04, size = 3.1, colour = "grey30") +
+    ggplot2::annotate("text", x = now, y = total, label = total, hjust = -0.4, size = 3.4, colour = "grey25") +
+    ggplot2::scale_fill_manual(values = setNames(SHADES[present], named), name = NULL) +
+    ggplot2::scale_x_datetime(date_breaks = "1 week", date_labels = "%e %b", expand = ggplot2::expansion(mult = c(0.02, 0.05))) +
+    ggplot2::scale_y_continuous(breaks = scales::breaks_pretty()(c(0, top)), expand = ggplot2::expansion(mult = c(0, 0.05))) +
+    ggplot2::labs(x = NULL, y = "Participants") +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(panel.grid.minor = ggplot2::element_blank(), legend.position = "right")
+} else {
+  cat("No run kept yet.")
+}
+```
+
+### Retention
+
+```{r}
+#| label: past-core-counts
+
+# For every run that finished the core, how many of the optional levels after it
+# it finished: the levels walked after the last of the core's that have a
+# results screen (the closing has none and is nobody's choice), each counted if
+# finished. Pilots are drawn apart, since before 1.0 there was no interim to stop
+# at and nothing said the rest was optional.
+went <- do.call(rbind, lapply(wide$file[core_done], function(one) {
+  walked <- strsplit(wide$levels_walked[wide$file == one], SEP, fixed = TRUE)[[1]]
+  after <- walked[seq_along(walked) > max(match(core_keys, walked))]
+  after <- after[after %in% scored_keys]
+  data.frame(done = sum(vapply(after, function(key) finished(one, key), TRUE)), held = length(after),
+             group = if (pilots[wide$file == one]) "Pilots (before 1.0)" else "Study (1.0 on)")
+}))
+```
+
+`r if (!is.null(went) && nrow(went)) sprintf("Of the %d runs that finished the core, the share that went on to finish at least each number of the optional levels after it, which is how fast the test is put down once nothing more is asked of anybody. Nought is everybody who finished the core.%s", nrow(went), if (length(unique(went$group)) > 1) " Pilots are drawn apart: before 1.0 there was no interim to stop at, and nothing said the rest was optional." else "") else "No run has finished the core yet."`
+
+```{r}
+#| label: past-core
+#| fig-width: 8
+#| fig-height: 3.4
+
+if (!is.null(went) && nrow(went)) {
+  GROUPS <- c("Study (1.0 on)", "Pilots (before 1.0)")
+  # A point for every number of optional levels up to the most any run in the
+  # group was offered: the share still going, and how many that is.
+  kept_on <- do.call(rbind, lapply(split(went, went$group), function(one) {
+    k <- 0:max(one$held)
+    data.frame(group = one$group[1], k = k, n = vapply(k, function(at) sum(one$done >= at), 1L), of = nrow(one))
+  }))
+  kept_on$share <- kept_on$n / kept_on$of
+  # Each group's size is in its name rather than over its first point, where
+  # every group is at 100% and the labels would sit on each other.
+  named <- sprintf("%s, %d runs", GROUPS, as.integer(table(factor(went$group, GROUPS))))
+  kept_on$group <- factor(named[match(kept_on$group, GROUPS)], named)
+  ggplot2::ggplot(kept_on, ggplot2::aes(k, share, colour = group)) +
+    ggplot2::geom_line(linewidth = 0.7) +
+    ggplot2::geom_point(size = 2) +
+    ggplot2::geom_text(data = kept_on[kept_on$k > 0, ], ggplot2::aes(label = sprintf("%d/%d", n, of)),
+                       vjust = -0.9, size = 3.1, show.legend = FALSE) +
+    ggplot2::scale_colour_manual(values = setNames(c("#5b3fd6", "grey55"), named), name = NULL, drop = TRUE) +
+    ggplot2::scale_x_continuous(breaks = 0:max(kept_on$k), minor_breaks = NULL) +
+    ggplot2::scale_y_continuous(labels = scales::percent, limits = c(0, 1.12), breaks = seq(0, 1, 0.25)) +
+    ggplot2::labs(x = "Optional levels finished after the core", y = "Runs still going") +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(panel.grid.minor = ggplot2::element_blank(),
+                   legend.position = if (length(unique(went$group)) > 1) "bottom" else "none")
+}
+```
+
+## How long a level takes
+
+Answering: first item shown to last answer, finished levels only. Results screen: until the way on was pressed. Anything over `r BREAK` minutes is a break rather than a time and is left out of both (`r breaks` so far). The plot is cut at `r ANSWERING_CUT` minutes answering and `r RESULTS_CUT` on the results screen: the `r sum(timed$minutes > ANSWERING_CUT)` and `r sum(read$minutes > RESULTS_CUT)` times longer than that run off the edge, and still count in the medians and intervals. Total: the levels' medians added up, which is how long the whole test would take somebody typical on every level, over the levels timed so far (a level the test no longer asks, or one asked only through a link of its own and never on `mint`, is shown and not added). Core: the same over the levels before the interim (`r paste(level_names[level_keys %in% core_keys], collapse = ", ")`), which is what somebody who stops there has taken.
+
+```{r}
+#| label: plot
+#| fig-width: 8
+#| fig-height: !expr max(2.4, 0.6 * nrow(table) + 1.2)
+
+ANSWERING <- c(slab = "#cfc3ff", line = "#5b3fd6")
+RESULTS <- c(slab = "#f3e0ae", line = "#b07d1c")
+PANELS <- c("Answering", "Results screen")
+
+# A ridge a level: the histogram of its times, with the median and the 66% and
+# 95% intervals under it. The bins are one width across a panel and start at
+# nought, so that ridges can be read against each other, and are sized to the
+# part of the panel shown (up to its cut); each ridge is scaled
+# to its own tallest bin, or a level two people finished would be a spike that
+# flattens the rest.
+ridges <- function(frame, colours, cut) {
+  if (!nrow(frame)) return(NULL)
+  width <- diff(pretty(c(0, cut), n = 24))[1]
+  # A level timed once has no spread to draw, and a histogram of one time is a
+  # spike: its one time is a point.
+  once <- ave(frame$minutes, frame$level, FUN = length) == 1
+  list(
+    if (any(!once)) ggdist::stat_histinterval(
+      data = frame[!once, ],
+      breaks = ggdist::breaks_fixed(width = width), align = ggdist::align_boundary(at = 0),
+      normalize = "groups", scale = 0.9,
+      fill = colours[["slab"]], slab_colour = colours[["line"]], slab_linewidth = 0.3,
+      colour = colours[["line"]], point_fill = colours[["line"]], point_size = 2
+    ),
+    if (any(once)) ggplot2::geom_point(data = frame[once, ], colour = colours[["line"]], size = 2.6)
+  )
+}
+
+if (nrow(table)) {
+  # Shortest at the top, by the median time answering; a level whose only time
+  # was a break has nothing to go by and goes last. The results screen keeps
+  # the same rows, so a level reads across both.
+  ladder <- table$level[order(table$n == 0, table$median)]
+  times_in <- function(frame, panel) {
+    frame <- frame[frame$level %in% ladder, c("level", "minutes")]
+    frame$level <- factor(frame$level, rev(ladder))
+    frame$panel <- factor(rep(panel, nrow(frame)), PANELS)
+    frame
+  }
+  # Each panel cut at its own limit (ggh4x, since a facet's scale cannot be
+  # given limits of its own otherwise). `oob_keep` keeps the times past the cut
+  # in the data the histogram and intervals are worked out from, and the panel
+  # clips what runs past its edge: the cut is a window, not a filter.
+  cut_at <- function(cut) {
+    ggplot2::scale_x_continuous(limits = c(0, cut), oob = scales::oob_keep,
+                                expand = ggplot2::expansion(mult = c(0.01, 0.02)))
+  }
+  ggplot2::ggplot(mapping = ggplot2::aes(minutes, level)) +
+    ridges(times_in(timed, PANELS[1]), ANSWERING, ANSWERING_CUT) +
+    ridges(times_in(read, PANELS[2]), RESULTS, RESULTS_CUT) +
+    ggplot2::facet_wrap(~ panel, scales = "free_x") +
+    ggh4x::facetted_pos_scales(x = list(cut_at(ANSWERING_CUT), cut_at(RESULTS_CUT))) +
+    ggplot2::scale_y_discrete(drop = FALSE) +
+    ggplot2::labs(x = "Minutes", y = NULL) +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(
+      panel.grid.minor = ggplot2::element_blank(),
+      panel.grid.major.y = ggplot2::element_line(colour = "grey93"),
+      strip.text = ggplot2::element_text(hjust = 0, size = 11),
+      panel.spacing.x = ggplot2::unit(1.5, "lines")
+    )
+} else {
+  cat("No level has been finished yet.")
+}
+```
+
+```{r}
+#| label: table
+
+# Most-answered levels first, ties keeping the order they were met in.
+order_n <- order(-table$n, seq_len(nrow(table)))
+levels_n <- table[order_n, ]
+reading_n <- reading[order_n, ]
+
+timed <- function(summary, column) ifelse(summary$n > 0, summary[[column]], NA_real_)
+core_here <- length(core_keys) && is.finite(interim_at)
+
+# What the whole test would take somebody typical on every level: the levels'
+# medians added up, over the levels timed so far.
+added <- function(summary) {
+  has <- summary$n > 0
+  if (any(has)) sum(summary$median[has]) else NA_real_
+}
+subtotal <- function(label, keep) {
+  data.frame(
+    Level = sprintf("**%s** (%d levels)", label, sum(table$n[keep] > 0)),
+    median = added(table[keep, ]),
+    median_read = added(reading[keep, ]),
+    closed = sum(reading$closed[keep], na.rm = TRUE),
+    stringsAsFactors = FALSE
+  )
+}
+
+# The stars each level's results were given, filed under the level's key.
+rated <- lapply(levels_n$level, function(key) {
+  column <- paste0("Rating_", key)
+  given <- if (column %in% names(wide)) wide[[column]] else numeric()
+  given[!is.na(given)]
+})
+
+shown <- data.frame(
+  Level = levels_n$level,
+  # A level no battery asks (Light & Dark, Storm & Calm) is met only through a
+  # link naming it; one neither the codebook nor ASIDE holds (How You Think) was
+  # walked by a pilot and is not asked now.
+  kind = ifelse(levels_n$level %in% aside_keys, "aside",
+                ifelse(!levels_n$level %in% level_keys, "gone",
+                       ifelse(core_here & levels_n$level %in% core_keys, "core", "optional"))),
+  n = levels_n$n,
+  median = timed(levels_n, "median"),
+  n_read = reading_n$n,
+  median_read = timed(reading_n, "median"),
+  closed = reading_n$closed,
+  n_rated = lengths(rated),
+  stars = vapply(rated, function(given) if (length(given)) mean(given) else NA_real_, 0),
+  stringsAsFactors = FALSE
+)
+
+# Sortable, so the totals are a table of their own under it: a sorted column
+# would otherwise carry them up among the levels.
+if (nrow(table)) {
+  gt::gt(shown[, setdiff(names(shown), "kind")]) |>
+    gt::fmt_number(columns = "median", decimals = 1) |>
+    gt::fmt_number(columns = "median_read", decimals = 1) |>
+    gt::fmt_number(columns = "stars", decimals = 2) |>
+    gt::sub_missing(missing_text = "") |>
+    gt::cols_label(Level = "Level", n = "n", median = "median (min)",
+                   n_read = "n", median_read = "median (min)", closed = "closed on it",
+                   n_rated = "n", stars = "mean stars") |>
+    gt::tab_spanner("Answering", columns = c("n", "median")) |>
+    gt::tab_spanner("Results screen", columns = c("n_read", "median_read", "closed")) |>
+    gt::tab_spanner("Rating", columns = c("n_rated", "stars")) |>
+    gt::cols_align("right", columns = -Level) |>
+    gt::data_color(columns = "median", rows = !is.na(shown$median),
+                   fn = scales::col_numeric(c("#d8f3dc", "#fff1b8", "#f4a6a0"),
+                                            domain = range(shown$median, na.rm = TRUE))) |>
+    gt::tab_style(gt::cell_fill(color = "#d6e4ff"),
+                  gt::cells_body(columns = "Level", rows = shown$kind == "core")) |>
+    gt::tab_style(gt::cell_fill(color = "#ece6f7"),
+                  gt::cells_body(columns = "Level", rows = shown$kind == "optional")) |>
+    gt::tab_style(gt::cell_fill(color = "#fbe6c9"),
+                  gt::cells_body(columns = "Level", rows = shown$kind == "aside")) |>
+    gt::tab_style(gt::cell_fill(color = "#ececec"),
+                  gt::cells_body(columns = "Level", rows = shown$kind == "gone")) |>
+    gt::tab_source_note(paste0("Click a column's header to sort by it. First shown by the number of runs that finished each level. ",
+                               "Level: blue is core (before the interim), violet optional, ",
+                               "amber asked only through a link of its own (not on mint), grey no longer asked. ",
+                               "Median answering time: green is quick, red slow, across the levels shown.")) |>
+    gt::tab_options(table.font.size = gt::px(14), data_row.padding = gt::px(4)) |>
+    gt::opt_interactive(use_sorting = TRUE, use_pagination = FALSE, use_highlight = TRUE, use_compact_mode = TRUE)
+}
+```
+
+```{r}
+#| label: totals
+
+# A part is named for the timeline and the content it was timed on, so that a
+# later battery, or a core whose levels change, is a row of its own rather than
+# the same name meaning something else. Raise it with the content.
+CORE_LABEL <- "Mint Core 1.0"
+CORE_BATTERY <- "mint"
+CORE_VERSION <- "1." # the app versions a part's runs may come from (a prefix)
+
+# How long the part took each run that answered all of it, answering only (no
+# results screens, no interlude): the sum of its levels' times, and only from
+# runs of the battery and version the label names, none of whose levels was a
+# break. The spread across runs is what the sum of medians cannot say.
+QUANTILES <- c(0.1, 0.9)
+span_of <- function(keys) {
+  ok <- done[done$level %in% keys, ]
+  runs <- wide$file[wide$battery %in% CORE_BATTERY & startsWith(ifelse(is.na(wide$version), "", wide$version), CORE_VERSION)]
+  per <- vapply(runs, function(one) {
+    mine <- ok[ok$file == one, ]
+    if (!all(keys %in% mine$level) || any(mine$minutes > BREAK)) NA_real_ else sum(mine$minutes)
+  }, 0)
+  per <- per[!is.na(per)]
+  if (length(per) < 2) return(if (length(per)) sprintf("%.1f (n = 1)", per) else NA_character_)
+  q <- stats::quantile(per, QUANTILES, names = FALSE)
+  sprintf("%.1f to %.1f (n = %d)", q[1], q[2], length(per))
+}
+
+if (nrow(table)) {
+  totals <- subtotal("Total", table$level %in% level_keys)
+  totals$spread <- span_of(level_keys)
+  if (core_here) {
+    core <- subtotal(CORE_LABEL, table$level %in% core_keys)
+    core$spread <- span_of(core_keys)
+    totals <- rbind(core, totals)
+  }
+  totals$closed <- NULL
+  gt::gt(totals) |>
+    gt::fmt_markdown(columns = "Level") |>
+    gt::fmt_number(columns = "median", decimals = 1) |>
+    gt::fmt_number(columns = "median_read", decimals = 1) |>
+    gt::sub_missing(missing_text = "") |>
+    gt::cols_label(Level = "", median = "sum of medians (min)",
+                   spread = sprintf("per run, q%d to q%d (min)", 100 * QUANTILES[1], 100 * QUANTILES[2]),
+                   median_read = "sum of medians (min)") |>
+    gt::cols_move(columns = "spread", after = "median") |>
+    gt::tab_spanner("Answering", columns = c("median", "spread")) |>
+    gt::tab_spanner("Results screen", columns = "median_read") |>
+    gt::cols_align("right", columns = -Level) |>
+    gt::tab_source_note(paste0("Sum of medians: the levels' medians added up, over the levels timed so far that the test still asks. ",
+                               sprintf("Per run: the time answering the whole part, levels added up, in runs of `%s` on version %sx ", CORE_BATTERY, CORE_VERSION),
+                               "that finished every level of it with no break, its ", 100 * QUANTILES[1], "th to ", 100 * QUANTILES[2],
+                               "th percentile across those runs.")) |>
+    gt::tab_options(table.font.size = gt::px(14), data_row.padding = gt::px(4))
+}
+```
+
+## Ratings
+
+
+```{r}
+#| label: liked
+#| fig-width: 7
+#| fig-height: 5
+
+# Stars are filed under the level's key, which is what `levels_walked` holds.
+stars <- do.call(rbind, lapply(table$level, function(key) {
+  column <- paste0("Rating_", key)
+  given <- if (column %in% names(wide)) wide[[column]] else numeric()
+  given <- given[!is.na(given)]
+  data.frame(level = key, rated = length(given), stars = if (length(given)) mean(given) else NA)
+}))
+liked <- cbind(table[, c("level", "median")], stars[, c("rated", "stars")])
+liked <- liked[table$n > 0 & liked$rated > 0, ]
+
+if (nrow(liked)) {
+  par(mar = c(4, 4, 1, 1))
+  plot(liked$median, liked$stars, xlim = c(0, max(liked$median) * 1.25), ylim = c(1, 5),
+       pch = 21, bg = ANSWERING["median"], col = "white", cex = 1.8, bty = "n", las = 1,
+       xlab = "Median answering time (minutes)", ylab = "Mean rating (stars)")
+  text(liked$median, liked$stars, sprintf("%s (%d)", liked$level, liked$rated), pos = 4, cex = 0.8, col = "grey30")
+} else {
+  cat("No level has both a time and a rating yet.")
+}
+```
+
+## Comments
+
+What people wrote in the comment boxes, newest first, over the runs counted above. Participants are told that what they write there may be made public; it is still left out of every published file, which the ethics application promises are read first.
+
+```{r}
+#| label: comments
+
+# Every box whose key ends `_Comments` (the interim's and the closing's so far),
+# so that a box added on another level comes in without a line here. A box left
+# blank is "" and one never reached NA, and neither is a comment. gt writes the
+# text as text, so nothing typed into a box is read as HTML.
+boxes <- grep("_Comments$", names(wide), value = TRUE)
+said <- do.call(rbind, lapply(boxes, function(box) {
+  text <- trimws(as.character(wide[[box]]))
+  has <- !is.na(text) & nzchar(text)
+  if (!any(has)) return(NULL)
+  data.frame(file = wide$file[has], started = when(wide$time_start[has]), Version = as.character(wide$version[has]),
+             Project = as.character(wide$battery[has]), Where = sub("_Comments$", "", box), Comment = text[has],
+             stringsAsFactors = FALSE)
+}))
+
+if (is.null(said)) {
+  cat("No comments yet.")
+} else {
+  said <- said[order(said$started, decreasing = TRUE), ]
+  said$Date <- format(said$started, "%Y-%m-%d")
+  gt::gt(said[, c("Date", "Version", "Project", "Where", "Comment")]) |>
+    gt::cols_align("left", columns = c("Date", "Version", "Project", "Where")) |>
+    gt::cols_width(Date ~ gt::px(92), Version ~ gt::px(62), Project ~ gt::px(62), Where ~ gt::px(68)) |>
+    gt::tab_source_note(sprintf("%d comment%s from %d run%s. Search them, or click a column's header to sort by it.",
+                                nrow(said), ifelse(nrow(said) == 1, "", "s"),
+                                length(unique(said$file)), ifelse(length(unique(said$file)) == 1, "", "s"))) |>
+    gt::tab_options(table.font.size = gt::px(14), data_row.padding = gt::px(4)) |>
+    gt::opt_interactive(use_pagination = TRUE, page_size_default = 10, use_search = TRUE, use_sorting = TRUE,
+                        use_highlight = TRUE, use_compact_mode = TRUE)
+}
+```
+
+## Choices
+
+```{r}
+#| label: choices
+
+# Every fork choice in the runs, one row each. A file from September 2026 on
+# says how the cards stood and which was recommended (`Level_<N>_Offered`,
+# `_Recommended`, `_Chosen`, in keys). One from before says only what was taken
+# and what was passed over, in the words on the cards (`Level_<N>`, the taken
+# first), so where its cards stood and which was recommended are unknown; its
+# names are read back to keys through the codebook, which holds today's names,
+# and through what a level was called before it was renamed, or by a level the
+# test no longer asks: a name on screen is free to change, and an older file
+# still carries the one it was read under.
+FORMER_NAMES <- c(
+  "AI Expertise & Usage" = "AIExpertise", # renamed AI Attitudes, October 2026
+  "How You Think" = "Reasoning"           # out of 1.0, October 2026
+)
+key_of <- c(setNames(level_keys, level_names), setNames(aside_keys, aside_names), FORMER_NAMES)
+unnamed <- character()
+picks <- list()
+column <- function(name, row) if (name %in% names(wide)) as.character(wide[[name]][row]) else NA_character_
+for (screen in grep("^Level_[0-9]+$", names(wide), value = TRUE)) {
+  for (row in seq_len(nrow(wide))) {
+    offered <- column(paste0(screen, "_Offered"), row)
+    if (!is.na(offered)) {
+      picks[[length(picks) + 1]] <- list(
+        file = wide$file[row], screen = screen, placed = TRUE,
+        offered = strsplit(offered, SEP, fixed = TRUE)[[1]],
+        recommended = column(paste0(screen, "_Recommended"), row),
+        chosen = column(paste0(screen, "_Chosen"), row)
+      )
+      next
+    }
+    said <- column(screen, row)
+    if (is.na(said) || !grepl(SEP, said, fixed = TRUE)) next # the one button, not a choice
+    words <- strsplit(said, SEP, fixed = TRUE)[[1]]
+    keys <- unname(key_of[words])
+    if (anyNA(keys)) {
+      unnamed <- c(unnamed, words[is.na(keys)])
+      next
+    }
+    picks[[length(picks) + 1]] <- list(
+      file = wide$file[row], screen = screen, placed = FALSE,
+      offered = keys, recommended = NA_character_, chosen = keys[1]
+    )
+  }
+}
+
+# The same choices one row a card: what was offered, how many beside it, where
+# it stood, whether it was the one recommended and whether it was taken.
+cards <- do.call(rbind, lapply(seq_along(picks), function(i) {
+  one <- picks[[i]]
+  k <- length(one$offered)
+  data.frame(
+    choice = i, file = one$file, level = one$offered, k = k,
+    position = if (one$placed) seq_len(k) else NA_integer_,
+    recommended = if (is.na(one$recommended)) NA else one$offered == one$recommended,
+    chosen = one$offered == one$chosen,
+    stringsAsFactors = FALSE
+  )
+}))
+n_choices <- length(picks)
+n_known <- sum(vapply(picks, function(one) !is.na(one$recommended), TRUE))
+```
+
+`r n_choices` choices by `r length(unique(vapply(picks, function(one) one$file, "")))` runs, `r n_known` of them saying where the cards stood and which was recommended. A level offered beside *k* others would be taken 1 in *k* times by chance, so **expected** below is that chance added up over every time the level was offered, and **lift** is the times taken over it: 1 is chance, 2 is twice as often. All of it is blind: nobody has taken a level when it is offered, only seen its name, its length and its blurred results.
+
+```{r}
+#| label: choices-pull
+#| results: asis
+
+# The two pulls that have nothing to do with the level: the card marked
+# "Recommended next", and where a card stood.
+if (n_known) {
+  known <- cards[!is.na(cards$recommended) & cards$recommended, ]
+  cat(sprintf("**The recommendation**: taken in %d of %d choices (%.0f%%), where chance would take it in %.0f%%.\n\n",
+              sum(known$chosen), nrow(known), 100 * mean(known$chosen), 100 * mean(1 / known$k)))
+  placed <- cards[!is.na(cards$position), ]
+  where <- do.call(rbind, lapply(split(placed, placed$position), function(one) {
+    data.frame(Card = one$position[1], Offered = nrow(one), Taken = sum(one$chosen),
+               Share = sprintf("%.0f%%", 100 * mean(one$chosen)), Chance = sprintf("%.0f%%", 100 * mean(1 / one$k)))
+  }))
+  cat("**Where the card stood** (1 is the left, or the top where the cards stack):\n\n")
+  print(knitr::kable(where, row.names = FALSE, align = "rrrrr"))
+} else {
+  cat("No choice yet says which card was recommended or where the cards stood.\n")
+}
+```
+
+```{r}
+#| label: choices-levels
+
+if (n_choices) {
+  popularity <- do.call(rbind, lapply(split(cards, cards$level), function(one) {
+    unmarked <- one[!is.na(one$recommended) & !one$recommended, ]
+    data.frame(
+      level = one$level[1],
+      offered = nrow(one),
+      taken = sum(one$chosen),
+      expected = sum(1 / one$k),
+      recommended = if (all(is.na(one$recommended))) NA else sum(one$recommended, na.rm = TRUE),
+      unmarked_offered = nrow(unmarked),
+      unmarked_taken = sum(unmarked$chosen),
+      stringsAsFactors = FALSE
+    )
+  }))
+  popularity$lift <- popularity$taken / popularity$expected
+  popularity <- popularity[order(-popularity$lift), ]
+  knitr::kable(data.frame(
+    Level = popularity$level,
+    Offered = popularity$offered,
+    Taken = popularity$taken,
+    Expected = sprintf("%.1f", popularity$expected),
+    Lift = sprintf("%.2f", popularity$lift),
+    Recommended = ifelse(is.na(popularity$recommended), "", popularity$recommended),
+    `Taken when not recommended` = ifelse(popularity$unmarked_offered > 0,
+                                          sprintf("%d of %d", popularity$unmarked_taken, popularity$unmarked_offered), ""),
+    check.names = FALSE
+  ), align = "lrrrrrr")
+} else {
+  cat("No level has been chosen over another yet.")
+}
+```
+
+Head to head: the times the row's level was taken while the column's was on offer beside it, out of the times the two were offered together.
+
+```{r}
+#| label: choices-pairs
+
+if (n_choices) {
+  met <- sort(unique(cards$level))
+  cell <- matrix("", length(met), length(met), dimnames = list(met, met))
+  for (a in met) for (b in met) {
+    if (a == b) next
+    both <- Filter(function(one) all(c(a, b) %in% one$offered), picks)
+    if (length(both)) cell[a, b] <- sprintf("%d/%d", sum(vapply(both, function(one) one$chosen == a, TRUE)), length(both))
+  }
+  knitr::kable(cell, align = "c")
+}
+```
+
+```{r}
+#| label: choices-model
+#| results: asis
+
+# **A conditional logit**: each choice is one card taken out of those offered,
+# with a card's pull the level's own strength (summing to 0 over the levels)
+# plus one shared pull for being the card recommended. That separates the
+# levels from the recommendation, which the lift above cannot, and it is only
+# identified where the recommendation varies across levels — so on the choices
+# that say which card it was, and only once there are enough of them. A light
+# ridge (`RIDGE`) keeps a level that has never been taken, or always has, from
+# running off to infinity on a handful of choices; it is not a prior anybody
+# should read anything into.
+MIN_CHOICES <- 30
+RIDGE <- 0.1
+strength <- NULL
+fit_choices <- function(cards) {
+  levels <- sort(unique(cards$level))
+  n <- length(levels)
+  at <- match(cards$level, levels)
+  marked <- as.numeric(cards$recommended)
+  by_choice <- split(seq_len(nrow(cards)), cards$choice)
+  pull <- function(par) c(par[seq_len(n - 1)], -sum(par[seq_len(n - 1)]))[at] + par[n] * marked
+  loss <- function(par) {
+    u <- pull(par)
+    -sum(vapply(by_choice, function(i) sum(u[i][cards$chosen[i]]) - log(sum(exp(u[i]))), 0)) + RIDGE * sum(par^2) / 2
+  }
+  fit <- optim(rep(0, n), loss, method = "BFGS", hessian = TRUE)
+  cover <- tryCatch(solve(fit$hessian), error = function(e) matrix(NA, n, n))
+  # The last level's strength is minus the sum of the others', so its
+  # uncertainty is theirs added up, covariances and all.
+  free <- seq_len(n - 1)
+  last <- c(rep(-1, n - 1), 0)
+  data.frame(
+    level = c(levels, "(recommended)"),
+    estimate = c(fit$par[free], -sum(fit$par[free]), fit$par[n]),
+    se = sqrt(c(diag(cover)[free], drop(t(last) %*% cover %*% last), cover[n, n])),
+    stringsAsFactors = FALSE
+  )
+}
+
+modelled <- if (n_choices) cards[cards$choice %in% which(vapply(picks, function(one) !is.na(one$recommended), TRUE)), ] else NULL
+if (!is.null(modelled) && length(unique(modelled$choice)) >= MIN_CHOICES) {
+  fitted <- fit_choices(modelled)
+  strength <- fitted[fitted$level != "(recommended)", ]
+  pulled <- fitted[fitted$level == "(recommended)", ]
+  cat(sprintf("**Blind strength**, from %d choices. Being the recommended card multiplies the odds of being taken by %.1f (%.1f to %.1f). A level's strength is its log odds of being taken against an average level on a card with the same mark:\n\n",
+              length(unique(modelled$choice)), exp(pulled$estimate),
+              exp(pulled$estimate - 1.96 * pulled$se), exp(pulled$estimate + 1.96 * pulled$se)))
+  strength <- strength[order(-strength$estimate), ]
+  print(knitr::kable(data.frame(Level = strength$level, Strength = sprintf("%+.2f", strength$estimate),
+                                SE = sprintf("%.2f", strength$se)), row.names = FALSE, align = "lrr"))
+} else {
+  cat(sprintf("\n\nThe model separating a level's own pull from the recommendation waits for %d choices that say which card was recommended (%d so far); until then the lift above stands in for it.\n",
+              MIN_CHOICES, if (is.null(modelled)) 0L else length(unique(modelled$choice))))
+}
+```
+
+### Chosen against liked
+
+How often a level is taken blind, against how many stars it gets once it has been taken: above the line, a level people like more than its card promised; below it, one that promised more than it gave. Blind popularity is the model's strength where there is one and the log of the lift where there is not.
+
+```{r}
+#| label: choices-liked
+#| fig-width: 7
+#| fig-height: 5
+
+if (n_choices) {
+  blind <- if (!is.null(strength)) setNames(strength$estimate, strength$level) else
+    setNames(log((popularity$taken + 0.5) / (popularity$expected + 0.5)), popularity$level)
+  score <- vapply(names(blind), function(key) {
+    given <- if (paste0("Rating_", key) %in% names(wide)) wide[[paste0("Rating_", key)]] else numeric()
+    if (any(!is.na(given))) mean(given, na.rm = TRUE) else NA_real_
+  }, 0)
+  rated_n <- vapply(names(blind), function(key) {
+    column <- paste0("Rating_", key)
+    if (column %in% names(wide)) sum(!is.na(wide[[column]])) else 0L
+  }, 0L)
+  both <- !is.na(score)
+  if (sum(both) >= 2) {
+    x <- blind[both]
+    y <- score[both]
+    par(mar = c(4, 4, 1, 1))
+    plot(x, y, ylim = c(1, 5), xlim = range(x) + c(-0.3, 0.8) * diff(range(x)) * 0.5, pch = 21,
+         bg = RESULTS["median"], col = "white", cex = 1.8, bty = "n", las = 1,
+         xlab = if (is.null(strength)) "Blind popularity (log lift)" else "Blind strength (log odds)",
+         ylab = "Mean rating (stars)")
+    text(x, y, sprintf("%s (%d)", names(x), rated_n[both]), pos = 4, cex = 0.8, col = "grey30")
+    if (sum(both) >= 3) {
+      line <- lm(y ~ x)
+      abline(line, col = "grey70", lty = 2)
+      gap <- sort(residuals(line), decreasing = TRUE)
+    }
+  } else {
+    cat("Fewer than two chosen levels have been rated yet.")
+  }
+}
+```
+
+```{r}
+#| label: choices-said
+#| results: asis
+
+# How far each level's stars sit from what its blind popularity predicts.
+if (exists("gap")) {
+  print(knitr::kable(data.frame(Level = names(gap), `Stars above expectation` = sprintf("%+.2f", gap), check.names = FALSE),
+                     row.names = FALSE, align = "lr"))
+}
+if (length(unnamed)) {
+  cat("\n\n**Cards not read** (a level name the codebook no longer has, so an older choice was left out): ",
+      paste(unique(unnamed), collapse = "; "), "\n", sep = "")
+}
+```
+
+## Answers on General
+
+```{r}
+#| label: codebook
+
+# One level is drawn, the one every run opens on: its items are the single-item
+# scales and the FIPI, a first look at who is answering. Until December 2026
+# there was a radar a level, which was a long way to scroll for pictures that
+# say little an analysis does not say better.
+RADAR_LEVEL <- "General"
+MIN_RUNS <- 2
+
+# Every item's scale, out of the codebook read at the top.
+scale_items <- Filter(function(item) {
+  identical(level_keys[item$level], RADAR_LEVEL) &&
+    item$type %in% c("choice", "slider", "curve") && is.null(item$check) && !isTRUE(item$between) &&
+    !grepl("^demographics", item$questionnaire) &&
+    !is.null(item$lowest) && !is.null(item$highest) && item$highest > item$lowest
+}, codebook$items)
+
+# What was on screen, back into the value behind it: the option's words, else
+# the label written on its circle, else the number itself. An escape option
+# ("Something else") is no place on the scale.
+unread <- character()
+reach <- function(item, given) {
+  # (Another level drawn this way wants care with the MINT: it is asked in one
+  # of three formats a run, `format_mint`, the codebook describes only the
+  # first, and on the circles numbered -3 to +3 what is saved is the value less
+  # three.)
+  if (item$type %in% c("slider", "curve")) {
+    value <- suppressWarnings(as.numeric(sub("%$", "", given)))
+  } else {
+    said <- vapply(item$options, function(one) {
+      if (!is.null(one$text)) one$text else if (!is.null(one$label)) one$label else as.character(one$value)
+    }, "")
+    values <- vapply(item$options, function(one) if (isTRUE(one$custom)) NA_real_ else as.numeric(one$value), 0)
+    given <- as.character(given)
+    # A bare number is read as the value, for an option whose words have
+    # changed since it was saved.
+    numbers <- vapply(item$options, function(one) as.character(one$value), "")
+    value <- ifelse(given %in% said, values[match(given, said)], values[match(given, numbers)])
+    stray <- !is.na(given) & !given %in% c(said, numbers)
+    if (any(stray)) unread <<- c(unread, paste0(item$key, ": ", given[stray]))
+  }
+  (value - item$lowest) / (item$highest - item$lowest)
+}
+
+# A scale is the key without its last part (or its first part, of two).
+scale_of <- function(key) {
+  parts <- strsplit(key, "_", fixed = TRUE)[[1]]
+  paste(parts[-length(parts)], collapse = "_")
+}
+
+asked <- Filter(function(item) item$key %in% names(wide), scale_items)
+reaches <- as.data.frame(lapply(setNames(asked, vapply(asked, function(item) item$key, "")),
+                                function(item) reach(item, wide[[item$key]])))
+runs_on <- if (ncol(reaches)) sum(rowSums(!is.na(reaches)) > 0) else 0
+
+# Answers under keys the codebook no longer has: renamed since they were saved.
+answered_keys <- setdiff(names(wide)[grepl("^[A-Z][A-Za-z0-9]*_", names(wide))], grep("_RT$", names(wide), value = TRUE))
+stale <- setdiff(answered_keys, vapply(codebook$items, function(item) item$key, ""))
+stale <- stale[!grepl("^(QC|Feedback|Rating|Level)_", stale)]
+stale <- setdiff(stale, "Demographics_StarSign")  # the day of birth, reduced by preprocess.R
+# What a level no battery asks recorded is not stale: the codebook walks `mint`
+# and so draws none of it, but the test still asks it through a link.
+off_mint <- intersect(stale, unlist(aside_items))
+stale <- setdiff(stale, off_mint)
+off_mint_runs <- vapply(aside_items, function(keys) {
+  keys <- intersect(keys, names(wide))
+  if (!length(keys)) return(0L)
+  sum(rowSums(!is.na(wide[, keys, drop = FALSE]) & wide[, keys, drop = FALSE] != "") > 0)
+}, 0L)
+```
+
+The level every run opens on, as a radar: a box plot along each ray (median, quartiles, whiskers to 1.5 IQR, points beyond), each item as a share of its own scale, as answered (reversed items not flipped). Nothing joins the rays: neighbouring items are not a continuum. Demographics and free text are left out.
+
+```{r}
+#| label: radar
+
+radar <- function(reaches, title) {
+  reaches <- reaches[, sort(names(reaches)), drop = FALSE]
+  keys <- names(reaches)
+  k <- length(keys)
+  angle <- pi / 2 - 2 * pi * (seq_len(k) - 1) / k
+  at <- function(r) cbind(r * cos(angle), r * sin(angle))
+  scales <- vapply(keys, scale_of, "")
+  hue <- hcl.colors(length(unique(scales)), "Dark 3")[match(scales, unique(scales))]
+
+  op <- par(mar = c(1, 1, 2, 1), xpd = TRUE)
+  on.exit(par(op))
+  plot(NULL, xlim = c(-1.5, 1.5), ylim = c(-1.4, 1.4), asp = 1, axes = FALSE, xlab = "", ylab = "")
+  title(main = title, font.main = 1, cex.main = 1.1, adj = 0)
+  for (r in c(0.25, 0.5, 0.75, 1)) {
+    polygon(at(rep(r, k)), border = if (r == 0.5) "grey75" else "grey88", lty = if (r == 0.5) 2 else 1)
+  }
+  segments(0, 0, cos(angle), sin(angle), col = "grey90")
+  text(0.02, c(0.5, 1) + 0.03, c("middle", "top"), cex = 0.6, col = "grey55", adj = 0)
+
+  # A box plot lying along each ray: whiskers, the box between the quartiles
+  # as a strip across the ray, the median a bar across it, outliers as points.
+  width <- min(0.035, 0.8 / k) # half a box: at most a quarter of the gap between rays at the rim
+  for (i in seq_len(k)) {
+    given <- reaches[[i]]
+    given <- given[!is.na(given)]
+    if (!length(given)) next
+    stats <- boxplot.stats(given)
+    five <- stats$stats
+    along <- c(cos(angle[i]), sin(angle[i]))
+    across <- c(-along[2], along[1])
+    segments(five[1] * along[1], five[1] * along[2], five[5] * along[1], five[5] * along[2], col = hue[i], lwd = 1.2)
+    box <- rbind(five[2] * along + width * across, five[4] * along + width * across,
+                 five[4] * along - width * across, five[2] * along - width * across)
+    polygon(box, col = adjustcolor(hue[i], 0.3), border = hue[i], lwd = 1)
+    bar <- rbind(five[3] * along + 1.6 * width * across, five[3] * along - 1.6 * width * across)
+    segments(bar[1, 1], bar[1, 2], bar[2, 1], bar[2, 2], col = hue[i], lwd = 2.4)
+    if (length(stats$out)) points(stats$out * along[1], stats$out * along[2], pch = 16, cex = 0.6, col = hue[i])
+  }
+
+  # Read outwards, never upside down.
+  degrees <- angle * 180 / pi
+  flip <- cos(angle) < 0
+  place <- at(rep(1.06, k))
+  for (i in seq_len(k)) {
+    text(place[i, 1], place[i, 2], sub("^Opinion_", "", keys[i]), cex = if (k > 30) 0.62 else 0.75, col = hue[i],
+         srt = if (flip[i]) degrees[i] + 180 else degrees[i], adj = if (flip[i]) 1 else 0)
+  }
+}
+```
+
+```{r}
+#| label: radar-general
+#| fig-width: 8.5
+#| fig-height: 8.5
+
+if (runs_on >= MIN_RUNS) {
+  radar(reaches, sprintf("%s (%d runs)", RADAR_LEVEL, runs_on))
+} else {
+  cat(RADAR_LEVEL, "has not been answered by", MIN_RUNS, "runs yet.")
+}
+```
+
+```{r}
+#| label: radars-said
+#| results: asis
+
+if (length(unread)) {
+  cat("\n\n**Answers not read** (words matching no option of the item in the codebook): ", paste(unique(unread), collapse = "; "), "\n", sep = "")
+}
+if (length(off_mint)) {
+  cat("\n\n**Levels asked only through a link of their own** (the codebook walks `mint`): ",
+      paste(sprintf("%s (%d run%s)", aside_names, off_mint_runs, ifelse(off_mint_runs == 1, "", "s")), collapse = ", "),
+      ", over ", length(off_mint), " keys.\n", sep = "")
+}
+# Counted by prefix, with the keys themselves folded away: the pilots answered
+# whole levels the test no longer asks, which is a long list of nothing new.
+if (length(stale)) {
+  prefix <- sort(table(sub("_.*", "", stale)), decreasing = TRUE)
+  cat("\n\n**Keys no longer in the codebook**, left out: ", length(stale), " (",
+      paste(sprintf("%s %d", names(prefix), prefix), collapse = ", "), ").\n\n",
+      "<details><summary>Every one</summary>\n\n", paste(sort(stale), collapse = ", "), "\n\n</details>\n", sep = "")
+}
+```
+
+## Item correlations
+
+```{r}
+#| label: correlations
+
+# Every item with a scale against every other, over the runs counted. Not the
+# demographics (mostly categories numbered for the screen), the attention
+# checks, the questions about the test itself (the interim's and the
+# closing's) or anything typed or ticked. Out of the `mint` codebook, like everything on this half of
+# the page, so a level no battery asks is not in it.
+MIN_PAIRS <- 10 # runs answering both items, for a correlation to be drawn
+
+corr_items <- Filter(function(item) {
+  item$type %in% c("choice", "slider", "curve") && is.null(item$check) && !isTRUE(item$between) &&
+    !grepl("^demographics", item$questionnaire) && !identical(item$questionnaire, "closing") &&
+    !is.null(item$lowest) && !is.null(item$highest) && item$highest > item$lowest &&
+    item$key %in% names(wide)
+}, codebook$items)
+
+corr_keys <- vapply(corr_items, function(item) item$key, "")
+
+# As a share of each item's scale, through the radar's `reach`, but for the
+# MINT: it is asked in one of three formats a run, and what is saved off the
+# circles numbered -3 to +3 is the value less three.
+unread <- character()
+mint_shift <- ifelse(!is.na(wide$format_mint) & wide$format_mint == "symmetric7", 3, 0)
+corr_values <- vapply(corr_items, function(item) {
+  given <- wide[[item$key]]
+  if (identical(item$questionnaire, "mint")) {
+    (suppressWarnings(as.numeric(given)) + mint_shift - item$lowest) / (item$highest - item$lowest)
+  } else {
+    reach(item, given)
+  }
+}, numeric(nrow(wide)))
+corr_values <- matrix(corr_values, nrow = nrow(wide), dimnames = list(wide$file, corr_keys))
+
+# A level excluded on its own (too fast, a check failed, a straight line) takes
+# its items out of that run here, as it would out of an analysis: the decision
+# is written by prefix, which is the item key's first part.
+corr_prefix <- sub("_.*$", "", corr_keys)
+excluded_by <- runs$exclude[match(wide$file, runs$file)]
+excluded_by <- strsplit(gsub("\\([^)]*\\)|\\|", " ", ifelse(is.na(excluded_by), "", excluded_by)), "\\s+")
+corr_masked <- 0
+for (i in seq_len(nrow(corr_values))) {
+  off <- setdiff(excluded_by[[i]], c("", "No"))
+  if (!length(off)) next
+  out <- ("ALL" %in% off | corr_prefix %in% off | corr_keys %in% off) & !is.na(corr_values[i, ])
+  corr_masked <- corr_masked + sum(out)
+  corr_values[i, out] <- NA
+}
+
+# An item answered by too few runs, or the same way by all of them, has no
+# correlation with anything worth drawing.
+corr_answered <- colSums(!is.na(corr_values))
+corr_varied <- apply(corr_values, 2, function(v) length(unique(v[!is.na(v)])) > 1)
+corr_dropped <- corr_keys[!(corr_answered >= MIN_PAIRS & corr_varied)]
+corr_values <- corr_values[, corr_answered >= MIN_PAIRS & corr_varied, drop = FALSE]
+
+# Spearman's rho over the runs answering both: the items are ordinal, several
+# piled up at one end (the HiTOP-BR at its floor). A pair answered together by
+# fewer than MIN_PAIRS runs is left blank.
+corr_pairs <- crossprod(!is.na(corr_values))
+corr_rho <- suppressWarnings(cor(corr_values, method = "spearman", use = "pairwise.complete.obs"))
+corr_rho[corr_pairs < MIN_PAIRS] <- NA
+
+# Sorted by hierarchical clustering (correlation::cor_sort, average linkage:
+# on the runs of December 2026 it put stronger pairs side by side than
+# complete linkage, the default, and as strong as Ward's), so that items going
+# together sit together wherever they were asked. It is
+# sorted on how strong each correlation is whatever its sign: the items are as
+# answered, and on the signed rho a reversed item would be sorted away from its
+# own scale. A blank pair is inferred for the sorting only (`na_action`).
+corr_sorted <- rownames(correlation::cor_sort(abs(corr_rho), hclust_method = "average"))
+corr_rho <- corr_rho[corr_sorted, corr_sorted]
+corr_pairs <- corr_pairs[corr_sorted, corr_sorted]
+```
+
+Every item with a scale against every other: `r ncol(corr_rho)` items, as Spearman's rho over the runs that answered both (at least `r MIN_PAIRS`), as answered, so a reversed item is a blue stripe across its scale's red block rather than being flipped. Items are sorted by hierarchical clustering (`correlation::cor_sort`, average linkage) on the size of each correlation whatever its sign, so that items going together sit together wherever they were asked; an item's key says which questionnaire it is from. A level excluded on its own is taken out of its run here (`r corr_masked` answers). Demographics, attention checks, the questions about the test itself (the interim's and the closing's) and anything typed or ticked are left out. Hover for the two items, rho and how many runs answered both; drag to zoom, double-click to zoom out.
+
+```{r}
+#| label: correlations-matrix
+#| column: page
+
+# Every item's key on the axes: plotly shows as many as fit, and more as it is
+# zoomed into.
+corr_axis <- list(type = "category", tickfont = list(size = 8), showgrid = FALSE, zeroline = FALSE, constrain = "domain")
+
+# How many runs answered both goes in as the cells' text: a matrix handed to a
+# heatmap as customdata does not reach the hover.
+plotly::plot_ly(x = colnames(corr_rho), y = colnames(corr_rho), z = round(corr_rho, 2), text = corr_pairs,
+                type = "heatmap", zmin = -1, zmax = 1, xgap = 0, ygap = 0,
+                colorscale = list(c(0, "#2166ac"), c(0.5, "#f7f7f7"), c(1, "#b2182b")),
+                colorbar = list(title = "rho", len = 0.5),
+                hovertemplate = "%{y}<br>%{x}<br>rho = %{z:.2f}<br>n = %{text}<extra></extra>") |>
+  plotly::layout(xaxis = c(corr_axis, list(tickangle = -45)),
+                 yaxis = c(corr_axis, list(autorange = "reversed", scaleanchor = "x")),
+                 plot_bgcolor = "#e6e6e6", margin = list(l = 160, b = 160), autosize = TRUE) |>
+  plotly::config(displaylogo = FALSE) |>
+  # No size of its own: a plot bigger than the box Quarto puts it in scrolls
+  # inside it. As wide as the column, and as tall as that or the window,
+  # whichever is less, so the whole matrix is seen at once; fitted again when the
+  # window changes size. The widget's own resize writes a fixed width and height
+  # into the layout from the box, so the box is sized first and both are written
+  # back, which holds whichever of the two handlers runs last.
+  htmlwidgets::onRender("function (el) {
+    var fit = function () {
+      var side = Math.min(el.clientWidth, window.innerHeight - 20)
+      el.style.height = side + 'px'
+      Plotly.relayout(el, { width: el.clientWidth, height: side })
+    }
+    fit()
+    window.addEventListener('resize', fit)
+  }")
+```
+
+```{r}
+#| label: correlations-said
+#| results: asis
+
+if (length(corr_dropped)) {
+  prefix <- sort(table(sub("_.*", "", corr_dropped)), decreasing = TRUE)
+  cat("\n\n**Left out**, answered by fewer than ", MIN_PAIRS, " runs or all the same way: ", length(corr_dropped), " (",
+      paste(sprintf("%s %d", names(prefix), prefix), collapse = ", "), ").\n", sep = "")
+}
+if (length(unread)) {
+  cat("\n\n**Answers not read** (words matching no option of the item in the codebook): ", paste(unique(unread), collapse = "; "), "\n", sep = "")
+}
+```
+
+## Archetypes
+
+```{r}
+#| label: archetypes
+
+# The OSAI-PM, the archetypes level's twelve three-item scales: written for this
+# test and not yet validated (see content/block_archetypes.js), so the first
+# thing to look at is whether an archetype's three items go together more than
+# they go with the other archetypes'. Its items are taken out of the item
+# correlations' values, so they are read and excluded the same way, and kept in
+# the order the block writes them, which is the order of the wheel: each
+# archetype is then a block of three on the diagonal, its neighbours on the
+# wheel beside it. None is reversed, so the items are as answered.
+osai_items <- Filter(function(item) identical(item$questionnaire, "archetypes") && is.null(item$check), codebook$items)
+osai_keys <- intersect(vapply(osai_items, function(item) item$key, ""), colnames(corr_values))
+osai_of <- vapply(osai_items, function(item) unlist(item$dimension)[1], "")[match(osai_keys, vapply(osai_items, function(item) item$key, ""))]
+osai_values <- corr_values[, osai_keys, drop = FALSE]
+osai_runs <- sum(rowSums(!is.na(osai_values)) > 0)
+
+osai_pairs <- crossprod(!is.na(osai_values))
+osai_rho <- suppressWarnings(cor(osai_values, method = "spearman", use = "pairwise.complete.obs"))
+osai_rho[osai_pairs < MIN_PAIRS] <- NA
+
+# Within an archetype against across archetypes, over the pairs of items.
+osai_same <- outer(osai_of, osai_of, "==")
+osai_pair <- upper.tri(osai_rho)
+osai_within <- mean(osai_rho[osai_same & osai_pair], na.rm = TRUE)
+osai_between <- mean(osai_rho[!osai_same & osai_pair], na.rm = TRUE)
+```
+
+The Open Source Archetype Indicator – Pearson-Marr (OSAI-PM), the archetypes level's twelve archetypes at three items each on a 1 to 7 agreement scale: a measure written for this test and not yet validated. Its `r length(osai_keys)` items against each other, as Spearman's rho over the `r osai_runs` runs that answered them (a pair answered together by fewer than `r MIN_PAIRS` left blank), read and excluded as in the item correlations above. The items stand in the order of the wheel, so each archetype is a block of three on the diagonal (outlined, with the mean of its three correlations beside its name) and its neighbours on the wheel are next to it. Within an archetype its items correlate on average rho = `r sprintf("%.2f", osai_within)`, and with the other archetypes' items rho = `r sprintf("%.2f", osai_between)`. Out of this few runs every value is rough.
+
+```{r}
+#| label: archetypes-matrix
+#| fig-width: 9.5
+#| fig-height: 9
+
+if (length(osai_keys) >= 2 && osai_runs >= MIN_PAIRS) {
+  k <- length(osai_keys)
+  # Two decimals without the nought in front, and no "-.00" for a correlation
+  # that rounds to nothing from below (adding 0 turns -0 into 0).
+  bare <- function(x) ifelse(is.na(x), "", sub("^(-?)0\\.", "\\1.", sprintf("%.2f", round(x, 2) + 0)))
+  # The lower triangle, a cell a pair: the upper one would say it again.
+  cells <- expand.grid(row = seq_len(k), col = seq_len(k))
+  cells <- cells[cells$row > cells$col, ]
+  cells$rho <- osai_rho[cbind(cells$row, cells$col)]
+  cells$said <- bare(cells$rho)
+  # One block a run of items of one archetype, from where it starts to where it ends.
+  runs_of <- rle(osai_of)
+  blocks <- data.frame(name = runs_of$values, end = cumsum(runs_of$lengths))
+  blocks$start <- blocks$end - runs_of$lengths + 1
+  blocks$mean <- vapply(seq_len(nrow(blocks)), function(b) {
+    inside <- osai_rho[blocks$start[b]:blocks$end[b], blocks$start[b]:blocks$end[b], drop = FALSE]
+    mean(inside[upper.tri(inside)], na.rm = TRUE)
+  }, 0)
+  blocks$label <- sprintf("%s  %s", blocks$name, bare(blocks$mean))
+  items_said <- sub("^Archetype_", "", osai_keys)
+
+  ggplot2::ggplot(cells, ggplot2::aes(col, row)) +
+    ggplot2::geom_tile(ggplot2::aes(fill = rho), colour = "white", linewidth = 0.3) +
+    ggplot2::geom_text(ggplot2::aes(label = said), size = 1.9, colour = "grey20") +
+    ggplot2::geom_rect(data = blocks, inherit.aes = FALSE, fill = NA, colour = "grey25", linewidth = 0.5,
+                       ggplot2::aes(xmin = start - 0.5, xmax = end + 0.5, ymin = start - 0.5, ymax = end + 0.5)) +
+    ggplot2::geom_text(data = blocks, inherit.aes = FALSE, hjust = 0, size = 3, colour = "grey25",
+                       ggplot2::aes(x = end + 0.8, y = (start + end) / 2, label = label)) +
+    ggplot2::scale_fill_gradient2(low = "#2166ac", mid = "#f7f7f7", high = "#b2182b", midpoint = 0, limits = c(-1, 1),
+                                  na.value = "#e6e6e6", name = "rho") +
+    ggplot2::scale_x_continuous(breaks = seq_len(k), labels = items_said, expand = ggplot2::expansion(add = c(0.5, 0.5))) +
+    ggplot2::scale_y_reverse(breaks = seq_len(k), labels = items_said, expand = ggplot2::expansion(add = c(0.5, 0.5))) +
+    ggplot2::coord_equal(clip = "off") +
+    ggplot2::labs(x = NULL, y = NULL) +
+    ggplot2::theme_minimal(base_size = 9) +
+    ggplot2::theme(panel.grid = ggplot2::element_blank(), axis.text.x = ggplot2::element_text(angle = 90, hjust = 1, vjust = 0.5),
+                   # Room on the right for the last archetype's name, which stands past the matrix.
+                   legend.position = "bottom", plot.margin = ggplot2::margin(5, 70, 5, 5))
+} else {
+  cat("The archetypes have not been answered by", MIN_PAIRS, "runs yet.")
+}
+```

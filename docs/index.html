@@ -42,8 +42,8 @@
             <ul class="nav__list">
                 <li><a href="#problem" data-chapter="problem">The trouble</a></li>
                 <li><a href="#abyss" data-chapter="abyss">The Abyss</a></li>
-                <li><a href="#project" data-chapter="project">The project</a></li>
                 <li><a href="#content" data-chapter="content">Content</a></li>
+                <li><a href="#project" data-chapter="project">The project</a></li>
             </ul>
             <div class="nav__through" id="through" aria-hidden="true"></div>
         </nav>
@@ -179,9 +179,19 @@
             <!-- 3 · what the Abyss is, and how it works ------------------------ -->
             <!-- Written by hand too, so it wants reading again when a mechanism
                  changes in the app: each tile restates a section of AGENTS.md
-                 (the descent and the gauge, the figures, the fork, the shelf,
-                 the votes and stars, quality control, carrying on, sharing).
-                 The two rows answer the last chapter's two. -->
+                 (the descent and the gauge, the countdown, the figures, the
+                 taste of the next level, the fork, the shelf, sharing; one
+                 screen one item, the shuffling and the drawn order, quality
+                 control and the cleaning, carrying on, the votes and stars,
+                 the saved file). The two rows answer the last chapter's two,
+                 and each says what it draws on: the first motivation science,
+                 the second psychometric practice. A tile ends on the principle
+                 it leans on (`tile__why`) or, in the second row, on what it
+                 guards against.
+
+                 The rows carry ids (`#motivation`, `#psychometrics`), which
+                 the collaborators' page links to (`colab/`), so they are not
+                 to be renamed without it. -->
             <section class="chapter" id="abyss">
                 <div class="part part--flip" data-reveal>
                     <div class="part__said">
@@ -206,49 +216,82 @@
                 </div>
 
                 <div class="tiles tiles--works">
-                    <div class="tiles__row" data-reveal>
-                        <p class="tiles__side"><b>For the participant</b>Reasons to keep going</p>
+                    <div class="tiles__row tiles__row--six" id="motivation" data-reveal>
+                        <p class="tiles__side"><b>For the participant</b>Gamification and motivation science: reasons to keep going</p>
                         <ul>
                             <li class="tile" style="--i: 0">
                                 <h3>Staged progress</h3>
-                                <p>Levels, dressed as a dive: a depth gauge, landmarks passing, the seabed and the rock below.</p>
+                                <p>Short levels, dressed as a dive: a depth gauge, landmarks passing, and the last answers of a level counted down.</p>
+                                <p class="tile__why">Goal gradient</p>
                             </li>
                             <li class="tile" style="--i: 1">
                                 <h3>Feedback</h3>
-                                <p>Each level closes on a figure drawn from the answers just given: a body, a hill, a sea, a wheel.</p>
+                                <p>Each level closes on a figure drawn from the answers just given: a body, a hill, a sea, a wheel. A careless answer spoils one's own result.</p>
+                                <p class="tile__why">Competence</p>
                             </li>
                             <li class="tile" style="--i: 2">
-                                <h3>Agency</h3>
-                                <p>After the first level, participants pick which part of themselves to test next, from two or three cards.</p>
+                                <h3>Curiosity</h3>
+                                <p>What the next level will open is shown before it is earned, blurred, with the minutes it takes to unlock.</p>
+                                <p class="tile__why">Information gap</p>
                             </li>
                             <li class="tile" style="--i: 3">
+                                <h3>Agency</h3>
+                                <p>After the first level, participants pick which part of themselves to test next, from two or three cards.</p>
+                                <p class="tile__why">Autonomy</p>
+                            </li>
+                            <li class="tile" style="--i: 4">
                                 <h3>Collection</h3>
                                 <p>Each level mints a badge onto a shelf, and a whole-run profile fills in as the levels do.</p>
+                                <p class="tile__why">Completion</p>
+                            </li>
+                            <li class="tile" style="--i: 5">
+                                <h3>Sharing</h3>
+                                <p>Results go out as a link or an image that opens into the test: recruitment by word of mouth, filed as such.</p>
+                                <p class="tile__why">Relatedness</p>
                             </li>
                         </ul>
                     </div>
-                    <div class="tiles__row" data-reveal>
-                        <p class="tiles__side"><b>For the data</b>Answers worth keeping</p>
+                    <div class="tiles__row tiles__row--six" id="psychometrics" data-reveal>
+                        <p class="tiles__side"><b>For the data</b>Psychometric best practice: answers worth keeping</p>
                         <ul>
                             <li class="tile" style="--i: 0">
-                                <h3>Asking back</h3>
-                                <p>Every reading can be agreed or disagreed with, every level rated: the Barnum effect, caught in the act.</p>
+                                <h3>One item at a time</h3>
+                                <p>Each item has the screen to itself, under its questionnaire's own instructions, and its response time is kept.</p>
+                                <p class="tile__why">Against straightlining</p>
                             </li>
                             <li class="tile" style="--i: 1">
-                                <h3>Quiet quality control</h3>
-                                <p>Attention checks, response times and an honesty question, recorded for every level and shown to nobody.</p>
+                                <h3>Counterbalancing</h3>
+                                <p>Items are shuffled within their questionnaire and the levels met in a drawn order, so no scale is always answered tired.</p>
+                                <p class="tile__why">Against order effects</p>
                             </li>
                             <li class="tile" style="--i: 2">
-                                <h3>Nothing lost</h3>
-                                <p>Answers are saved as they are given, and a run left partway picks up where it stopped.</p>
+                                <h3>Quiet quality control</h3>
+                                <p>An attention check a level, response times and an honesty question, shown to nobody. Screening is by level, so the careful part of a run is kept.</p>
+                                <p class="tile__why">Against careless responding</p>
                             </li>
                             <li class="tile" style="--i: 3">
-                                <h3>Sharing</h3>
-                                <p>Results go out as a link or an image that opens into the test: recruitment by word of mouth, filed as such.</p>
+                                <h3>Nothing lost</h3>
+                                <p>Answers are saved as they are given, and a run left partway picks up where it stopped.</p>
+                                <p class="tile__why">Against missing data</p>
+                            </li>
+                            <li class="tile" style="--i: 4">
+                                <h3>Asking back</h3>
+                                <p>Every reading can be agreed or disagreed with, every level rated: the Barnum effect, caught in the act.</p>
+                                <p class="tile__why">Validity of the feedback</p>
+                            </li>
+                            <li class="tile" style="--i: 5">
+                                <h3>One dataset</h3>
+                                <p>Many measures answered by the same people, in one de-identified file a project, saved as the words that were on screen.</p>
+                                <p class="tile__why">Against jingle and jangle</p>
                             </li>
                         </ul>
                     </div>
                 </div>
+
+                <p class="tiles__foot" data-reveal>
+                    The first row draws on self-determination theory (Ryan &amp; Deci, 2000), the goal-gradient effect (Kivetz et al.,
+                    2006) and the information-gap account of curiosity (Loewenstein, 1994).
+                </p>
 
                 <p class="tiles__foot" data-reveal>
                     Built to be changed: the questions are <b>data rather than code</b>, and each project asks its own levels from its own
@@ -256,115 +299,13 @@
                 </p>
             </section>
 
-            <!-- 4 · the project, and the two instruments it is for -------------- -->
-            <!-- Written by hand, unlike the Content table after it, so it wants
-                 reading again when `content/timeline.js`, `block_mint.js` or
-                 `block_bait.js` changes: the levels and their names are
-                 restated here. What is *not* restated is read out of the
-                 Content table by `docs.js`: how many items a card's button
-                 offers (`data-opens`, a questionnaire key the table's rows
-                 carry) and what a level on the run asks (`data-level`, its
-                 place as written on the timeline, which is the table's first
-                 column).
-
-                 The cards sit over the run and are joined to their own levels
-                 on it; the joins are drawn in one svg across the whole width,
-                 in shares of ten equal columns, which is why every level on
-                 the run takes one column and the same margin either side. They
-                 draw themselves as the run comes into view. -->
-            <section class="chapter" id="project">
-                <div class="study__head" data-reveal>
-                    <p class="chapter__n">03 · The first project <a class="chapter__link" href="#project" aria-label="Link to this chapter" title="Copy a link to this chapter">#</a></p>
-                    <h2>Project: MINT follow-up</h2>
-                    <p class="study__lede">
-                        A <b>project</b> defines a list of mandatory, priority levels that every participant starts with, before the
-                        optional ones. The aim of this first project is to <b>collect more data on the MINT</b> and to <b>validate a scale
-                        of attitudes to AI</b>, the BAIT.
-                    </p>
-                </div>
-
-                <div class="study">
-                    <div class="study__cards" data-reveal>
-                        <article class="instrument instrument--mint" style="--i: 0">
-                            <header class="instrument__head">
-                                <h3>MINT</h3>
-                                <p>Multidimensional Interoceptive Traits questionnaire <span>· Makowski et al.</span></p>
-                            </header>
-                            <p class="instrument__what">How people sense the inside of their own body, as a trait.</p>
-                            <footer class="instrument__foot">
-                                <span class="instrument__level">Level 2 · Brain-Body Axis</span>
-                                <button type="button" class="instrument__items" data-opens="mint" aria-controls="items" aria-expanded="false">
-                                    See its items
-                                </button>
-                            </footer>
-                        </article>
-
-                        <article class="instrument instrument--bait" style="--i: 1">
-                            <header class="instrument__head">
-                                <h3>BAIT</h3>
-                                <p>Beliefs about Artificial Intelligence Technology <span>· Makowski et al.</span></p>
-                            </header>
-                            <p class="instrument__what">What people believe AI can make, and how they feel about it.</p>
-                            <footer class="instrument__foot">
-                                <span class="instrument__level">Level 3 · AI Attitudes</span>
-                                <button type="button" class="instrument__items" data-opens="bait" aria-controls="items" aria-expanded="false">
-                                    See its items
-                                </button>
-                            </footer>
-                        </article>
-                    </div>
-
-                    <!-- Column c of ten is centred on 10c − 5 here: the MINT's
-                         level is the second, the BAIT's the third. -->
-                    <svg class="study__joins" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" data-reveal>
-                        <path class="study__join study__join--mint" pathLength="1" d="M15 0V40" />
-                        <path class="study__join study__join--bait" pathLength="1" d="M58 0V18H25V40" />
-                    </svg>
-
-                    <div class="run" aria-label="The levels of the run" data-reveal>
-                        <div class="run__part run__part--core">
-                            <ol class="run__levels">
-                                <li style="--i: 0"><button type="button" class="run__level" data-level="1">General</button></li>
-                                <li style="--i: 1">
-                                    <button type="button" class="run__level run__level--mint" data-level="2">Brain-Body Axis <b>MINT</b></button>
-                                </li>
-                                <li style="--i: 2">
-                                    <button type="button" class="run__level run__level--bait" data-level="3">AI Attitudes <b>BAIT</b></button>
-                                </li>
-                                <li style="--i: 3"><button type="button" class="run__level" data-level="4">Mood &amp; Health</button></li>
-                            </ol>
-                            <div class="brace" aria-hidden="true"><i></i><span></span><i></i><span></span><i></i></div>
-                            <p class="run__said"><b>Core</b> · levels 1–4, every participant</p>
-                        </div>
-
-                        <div class="run__part run__part--more">
-                            <ol class="run__levels">
-                                <li style="--i: 4"><button type="button" class="run__level" data-level="5">Character</button></li>
-                                <li style="--i: 5"><button type="button" class="run__level" data-level="6">Archetypes</button></li>
-                                <li style="--i: 6"><button type="button" class="run__level" data-level="7">The World</button></li>
-                                <li style="--i: 7"><button type="button" class="run__level" data-level="8">Mind &amp; Heart</button></li>
-                                <li style="--i: 8"><button type="button" class="run__level" data-level="9">Where You Stand</button></li>
-                            </ol>
-                            <div class="brace" aria-hidden="true"><i></i><span></span><i></i><span></span><i></i></div>
-                            <p class="run__said"><b>Optional</b> · levels 5–9, the participant's choice</p>
-                        </div>
-
-                        <div class="run__part run__part--end">
-                            <ol class="run__levels">
-                                <li style="--i: 9"><button type="button" class="run__level" data-level="10">Closing</button></li>
-                            </ol>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 5 · what the test asks ----------------------------------------- -->
+            <!-- 4 · what the test asks ----------------------------------------- -->
             <!-- The table between the markers is written by build_slides.py.
                  Picking a row opens what that instrument asks under it, out of
                  items.js (docs.js). -->
             <section class="chapter" id="content">
                 <div class="study__head" data-reveal>
-                    <p class="chapter__n">04 · What is asked <a class="chapter__link" href="#content" aria-label="Link to this chapter" title="Copy a link to this chapter">#</a></p>
+                    <p class="chapter__n">03 · What is asked <a class="chapter__link" href="#content" aria-label="Link to this chapter" title="Copy a link to this chapter">#</a></p>
                     <h2>Content</h2>
                     <p class="study__lede">
                         Every questionnaire in the test, with its reference, what it scores and how many items it asks. <b>Pick a row</b> to
@@ -620,17 +561,123 @@
                         <td>5</td>
                         <td>Interim items, at the end of the core</td>
                         <td>None</td>
-                        <td>2</td>
+                        <td>3</td>
                     </tr>
                     <tr data-items="r40" data-questionnaires="closing" tabindex="0" aria-controls="items" aria-expanded="false">
                         <td>10</td>
                         <td>Closing items</td>
                         <td>None</td>
-                        <td>2</td>
+                        <td>3</td>
                     </tr>
         <!-- table:end -->
                     </tbody>
                 </table>
+            </section>
+
+            <!-- 5 · the project, and the two instruments it is for -------------- -->
+            <!-- Last, after the table it points into: one project among those
+                 the test can ask, where the three chapters before it are about
+                 the test whatever the project.
+
+                 Written by hand, unlike the Content table before it, so it wants
+                 reading again when `content/timeline.js`, `block_mint.js` or
+                 `block_bait.js` changes: the levels and their names are
+                 restated here. What is *not* restated is read out of the
+                 Content table by `docs.js`: how many items a card's button
+                 offers (`data-opens`, a questionnaire key the table's rows
+                 carry) and what a level on the run asks (`data-level`, its
+                 place as written on the timeline, which is the table's first
+                 column).
+
+                 The cards sit over the run and are joined to their own levels
+                 on it; the joins are drawn in one svg across the whole width,
+                 in shares of ten equal columns, which is why every level on
+                 the run takes one column and the same margin either side. They
+                 draw themselves as the run comes into view. -->
+            <section class="chapter" id="project">
+                <div class="study__head" data-reveal>
+                    <p class="chapter__n">04 · The first project <a class="chapter__link" href="#project" aria-label="Link to this chapter" title="Copy a link to this chapter">#</a></p>
+                    <h2>Project: MINT follow-up</h2>
+                    <p class="study__lede">
+                        A <b>project</b> defines a list of mandatory, priority levels that every participant starts with, before the
+                        optional ones. The aim of this first project is to <b>collect more data on the MINT</b> and to <b>validate a scale
+                        of attitudes to AI</b>, the BAIT.
+                    </p>
+                </div>
+
+                <div class="study">
+                    <div class="study__cards" data-reveal>
+                        <article class="instrument instrument--mint" style="--i: 0">
+                            <header class="instrument__head">
+                                <h3>MINT</h3>
+                                <p>Multidimensional Interoceptive Traits questionnaire <span>· Makowski et al.</span></p>
+                            </header>
+                            <p class="instrument__what">How people sense the inside of their own body, as a trait.</p>
+                            <footer class="instrument__foot">
+                                <span class="instrument__level">Level 2 · Brain-Body Axis</span>
+                                <button type="button" class="instrument__items" data-opens="mint" aria-controls="items" aria-expanded="false">
+                                    See its items
+                                </button>
+                            </footer>
+                        </article>
+
+                        <article class="instrument instrument--bait" style="--i: 1">
+                            <header class="instrument__head">
+                                <h3>BAIT</h3>
+                                <p>Beliefs about Artificial Intelligence Technology <span>· Makowski et al.</span></p>
+                            </header>
+                            <p class="instrument__what">What people believe AI can make, and how they feel about it.</p>
+                            <footer class="instrument__foot">
+                                <span class="instrument__level">Level 3 · AI Attitudes</span>
+                                <button type="button" class="instrument__items" data-opens="bait" aria-controls="items" aria-expanded="false">
+                                    See its items
+                                </button>
+                            </footer>
+                        </article>
+                    </div>
+
+                    <!-- Column c of ten is centred on 10c − 5 here: the MINT's
+                         level is the second, the BAIT's the third. -->
+                    <svg class="study__joins" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" data-reveal>
+                        <path class="study__join study__join--mint" pathLength="1" d="M15 0V40" />
+                        <path class="study__join study__join--bait" pathLength="1" d="M58 0V18H25V40" />
+                    </svg>
+
+                    <div class="run" aria-label="The levels of the run" data-reveal>
+                        <div class="run__part run__part--core">
+                            <ol class="run__levels">
+                                <li style="--i: 0"><button type="button" class="run__level" data-level="1">General</button></li>
+                                <li style="--i: 1">
+                                    <button type="button" class="run__level run__level--mint" data-level="2">Brain-Body Axis <b>MINT</b></button>
+                                </li>
+                                <li style="--i: 2">
+                                    <button type="button" class="run__level run__level--bait" data-level="3">AI Attitudes <b>BAIT</b></button>
+                                </li>
+                                <li style="--i: 3"><button type="button" class="run__level" data-level="4">Mood &amp; Health</button></li>
+                            </ol>
+                            <div class="brace" aria-hidden="true"><i></i><span></span><i></i><span></span><i></i></div>
+                            <p class="run__said"><b>Core</b> · levels 1–4, every participant</p>
+                        </div>
+
+                        <div class="run__part run__part--more">
+                            <ol class="run__levels">
+                                <li style="--i: 4"><button type="button" class="run__level" data-level="5">Character</button></li>
+                                <li style="--i: 5"><button type="button" class="run__level" data-level="6">Archetypes</button></li>
+                                <li style="--i: 6"><button type="button" class="run__level" data-level="7">The World</button></li>
+                                <li style="--i: 7"><button type="button" class="run__level" data-level="8">Mind &amp; Heart</button></li>
+                                <li style="--i: 8"><button type="button" class="run__level" data-level="9">Where You Stand</button></li>
+                            </ol>
+                            <div class="brace" aria-hidden="true"><i></i><span></span><i></i><span></span><i></i></div>
+                            <p class="run__said"><b>Optional</b> · levels 5–9, the participant's choice</p>
+                        </div>
+
+                        <div class="run__part run__part--end">
+                            <ol class="run__levels">
+                                <li style="--i: 9"><button type="button" class="run__level" data-level="10">Closing</button></li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
             </section>
         </main>
 

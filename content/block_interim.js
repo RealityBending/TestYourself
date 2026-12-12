@@ -23,6 +23,30 @@ function sonaCredit(code) {
     return [...atob(SONA_CREDIT)].reverse().join("") + encodeURIComponent(code)
 }
 
+// How carefully somebody answered against other online surveys, asked after
+// each "did you take the test seriously?" of those who said yes — here and in
+// the closing (content/block_closing.js, loaded after this file, which reads
+// it). It is there for a claim about the format: what share of those who took
+// the test seriously say they took it more carefully than they take a survey.
+// That is a perception, and a flattering one, being asked inside the test that
+// has just handed back results, so it is reported as one and never as an
+// effect of the format. Custom, and scored by nothing. Both directions are
+// offered at equal strength, and none of the words says "genuine", "better" or
+// "seriously", so that the question leads nowhere. The way out is for anybody
+// with nothing to compare against, who would otherwise swell the middle.
+const SURVEY_COMPARISON = {
+    options: [
+        { value: 1, text: "Much less carefully" },
+        { value: 2, text: "Less carefully" },
+        { value: 3, text: "About as carefully" },
+        { value: 4, text: "More carefully" },
+        { value: 5, text: "Much more carefully" },
+        { value: 0, text: "I rarely take online surveys", small: true, custom: true },
+    ],
+    columns: 5,
+    color: "#d9a441",
+}
+
 defineBlock("interim", [
     // THE INTERIM ==========================================================
     // The end of the main part of the study — the core, which the ethics
@@ -38,7 +62,9 @@ defineBlock("interim", [
     // two questions the closing asks at the very end, asked again here under
     // keys of their own, so that each stretch of the run has its own answer:
     // somebody tired by the last level may say so, and that should cast no
-    // doubt on their core.
+    // doubt on their core. Whoever says they answered as accurately as they
+    // could is also asked how carefully, against other surveys (the closing's
+    // too, under a key of its own, see content/block_closing.js).
     //
     // Then one screen for the rest: the debrief, the SONA credit for a run
     // that came from SONA, and the choice to go on or stop.
@@ -56,7 +82,7 @@ defineBlock("interim", [
         text:
             '<p class="briefing__cheer" aria-hidden="true">🥳</p>' +
             "<h2>Well done, you've completed the main part of the study!</h2>" +
-            "<p>Before you go on, two quick questions about how it went.</p>",
+            "<p>Before you go on, a few quick questions about how it went.</p>",
     },
     {
         key: "interim",
@@ -76,6 +102,12 @@ defineBlock("interim", [
             {
                 key: "Interim_SurveyAccuracy",
                 text: "Did you take the test seriously so far?<br /><small>(This won't impact your results, but will help us improve the test.)</small>",
+            },
+            {
+                key: "Interim_SurveyComparison",
+                text: "Compared with other online surveys you have taken, how carefully have you answered this test so far?",
+                showIf: { key: "Interim_SurveyAccuracy", is: 1 },
+                format: SURVEY_COMPARISON,
             },
             // As the closing's box: optional, scored by nothing, read back to
             // nobody, and warned over, since what is written may be published.
@@ -110,7 +142,10 @@ defineBlock("interim", [
     // code on the end of it (`sonaCredit`, above), and the line the consent
     // sheet and the ethics application promise, that going on earns no more
     // of it. The text is worded from the run (`run.source`,
-    // `run.participant`) for that, as an item is worded from an answer.
+    // `run.participant`) for that, as an item is worded from an answer. The
+    // link is written `data-credit`, which is what has its presses saved
+    // (`timeCredit` in js/app.js): SONA knows whether the credit was granted,
+    // and the file is the only place to say whether its link was pressed.
     //
     // The way on is not a button but the choice of what comes next
     // (`onward`): while a fork is still to fill the place this opens, its
@@ -145,7 +180,7 @@ defineBlock("interim", [
                     ? '<div class="briefing__credit">' +
                       "<p>Your SONA credit is for the main part, which you have finished, so it is yours whatever you " +
                       "do next. Claim it now, in a new tab, before you go on or close this page.</p>" +
-                      '<a class="btn" href="' +
+                      '<a class="btn" data-credit href="' +
                       sonaCredit(run.participant) +
                       '" target="_blank" rel="noopener">Claim your SONA credit ↗</a>' +
                       "</div>"

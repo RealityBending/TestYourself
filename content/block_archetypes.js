@@ -363,11 +363,13 @@ defineBlock("archetypes", [
 
             // The attention check. The circles carry their numbers, so it can
             // name one — and one off either end, since the ends are where a
-            // thumb goes without reading.
+            // thumb goes without reading. The number is spelled out, so that a
+            // digit does not stand out among the statements and give the item
+            // away before it is read (December 2026; "2" until then).
             {
                 key: "Archetype_AttentionCheck",
                 check: 2,
-                text: "To show that I am reading these statements, I will answer 2 on this one",
+                text: "To show that I am reading these statements, I will answer two on this one",
             },
         ],
     },
