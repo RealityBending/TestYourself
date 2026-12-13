@@ -9,7 +9,8 @@ defineBlock("bait", [
     },
 
     // BAIT =================================================================
-    // Beliefs about Artificial Images Technology (Makowski et al.), the union
+    // Beliefs about AI Technology (Makowski et al., initial name was Beliefs about
+    // Artificial Images Technology, but better to change to AI as the scope expanded), the union
     // of the two fullest administrations to date: BAIT 2.1B (FictionEro
     // study 2 — the 12 core items plus the exploratory Expertise,
     // Discrimination and Bias blocks) and BAIT 2.2 (FakeArt / FakeFace3 — the
@@ -20,7 +21,7 @@ defineBlock("bait", [
     // both with slightly different wording; the 2.2 wording is used, being
     // the main line. Item keys are the *harmonised* names established in the pooled
     // validation (BAIT/study1/analysis.qmd), so this data stacks onto the
-    // eight earlier samples without renaming — and without inheriting the
+    // ten earlier samples without renaming — and without inheriting the
     // BAIT_3/BAIT_4 label swap that runs through the 2.0/2.1 files.
     //
     // Scored per that validation's BAIT-8: the realism four as one dimension,
@@ -33,33 +34,38 @@ defineBlock("bait", [
     // Enthusiasm, the quadrant naming a profile. A plane and not a type,
     // since clustering the pooled answers found no types (below).
     //
-    // WHAT THE POOLED VALIDATION FOUND (BAIT/study1/analysis.qmd, as rendered
-    // on 8 December 2026: 11 samples, 3,022 people, 35 items, September 2022
-    // to December 2026, this test's first 80 SONA runs among them). Figures
-    // involving this test move at every render, since it is still collecting.
+    // WHAT THE POOLED VALIDATION FOUND (RECHERCHE/studies/BAIT/study1/analysis.qmd, as rendered
+    // on 13 December 2026: 11 samples, 3,080 people, 35 items, September 2022
+    // to December 2026, this test's first 138 SONA runs among them). Figures
+    // involving this test move at every render, since it is still collecting
+    // — and between 80 and 138 runs two of its structural readings reversed
+    // (below), so treat any single-sample structure here as provisional.
     //
     // - Two instruments in different states of repair. The *capability* half
     //   (realism, detectability) is structurally stable (item stability
     //   >= 0.96), replicates, is near demographically neutral (sex d <= 0.17)
     //   and is untouched by attention screening. The *attitude* half carries
     //   the strongest external correlates but is the least stable, the most
-    //   sex-typed (Exciting d = 0.51, Benefit 0.36, both higher in men) and
+    //   sex-typed (Exciting d = 0.50, Benefit 0.35, both higher in men) and
     //   the only thing that moves when careless responders are removed.
     //   The capability half can be shortened; the attitude half cannot.
     // - Three dimensions by EGA: realism (both text items included),
     //   detectability (the Issues items) and attitudes. The bootstrap prefers
-    //   three in 69% of resamples, but only 48/49 (three against four) once
+    //   three in 77% of resamples, but only 57/42 (three against four) once
     //   attention-check failures are removed, through Exciting and Benefit
-    //   alone (stability 0.70 -> 0.48). Whether attitudes are one dimension
+    //   alone (stability 0.77 -> 0.57). Whether attitudes are one dimension
     //   or two (positive, negative) is undetermined by these data: four items
     //   across two facets is too thin to identify its own structure. Hence
     //   the two facets are scored apart here, which holds either way.
     // - Detectability is real and under-measured: the three Issues items
     //   and the four Discrimination items form one seven-item community in
-    //   FictionEro2, and THIS TEST REPRODUCES IT ITEM FOR ITEM — the one
-    //   structural claim in the validation that has replicated. Given only
-    //   the three Issues items, this test's solution absorbs them into
-    //   Dangerous/Worry. Which is why all seven are asked here.
+    //   FictionEro2, and THIS TEST REPRODUCES IT ITEM FOR ITEM on the 23
+    //   items the two share — one of the two structural claims in the
+    //   validation that have replicated (the other is human superiority,
+    //   under Bias below). On this test's full item set TextDifferentiation
+    //   drifts to realism, leaving six. Alone, the three Issues items still
+    //   hold a community but measure it poorly (alpha 0.45-0.72, nothing
+    //   external). Which is why all seven are asked here.
     // - What it predicts. The realism composite predicts how confidently
     //   media are judged real (Confidence_Real, r = 0.23, better than any of
     //   its items); ArtAIBest predicts how much an "AI" label lowers an
@@ -70,40 +76,6 @@ defineBlock("bait", [
     //   composite is flat (-0.03), Knowledge is -0.003, and the attitude
     //   correlates there (Worry +0.30) halve and lose significance once the
     //   attention check is applied — a hypothesis for a pre-screened sample.
-    // - Dimensions, not types: clustering participants finds one continuous
-    //   cloud (gap statistic best at k = 1, silhouette 0.21).
-    // - Time cannot be read: date is confounded with study. Attitudes did
-    //   move a long way (see the norms), but study and period move together.
-    //
-    // FOR THE NEXT VERSION (the validation's "Designing the next version",
-    // ordered by evidence; none of it is done here yet):
-    //   1. Keep realism short but sample the domains: two items each for
-    //      image, video and text, so text is a facet and not one stray item.
-    //   2. Lengthen the attitudes, balanced across the two facets, in a
-    //      sample screened at collection — not another factor analysis of
-    //      these four. The natural way is the Short GAAIS-10 (Schepman &
-    //      Rodway, 2026), whose ten items already hold four of ours —
-    //      Exciting (GAAIS Pos12), Benefit (Pos17), Dangerous (Neg10, "I
-    //      think Artificial Intelligence is dangerous") and Worry, adapted
-    //      from Neg15 ("I shiver with discomfort when I think about future
-    //      uses of Artificial Intelligence") — and two the early BAIT asked
-    //      and dropped, DailyLife (Pos7) and Control (Neg9). Asking its other
-    //      four besides (Pos11 wellbeing, Pos18 own job, Neg8 sinister, Neg19
-    //      people like me will suffer) gives five items a facet and a
-    //      validated short form to score them against. The early BAIT's
-    //      Applications (Pos14) and Unethical (Neg3) are not in it. Wordings
-    //      in `literature/ai/items.md`.
-    //   3. Drop the midpoint (centre-responders, below). Not taken here: the
-    //      norms, the crowd cards and the pooling all sit on seven circles;
-    //      if it is ever tested, draw the format per person, as the MINT does.
-    //   4. Ask the attention check every time and read within-person SD.
-    //   5. Keep detectability at full length and name it for what it is:
-    //      confidence in one's own detection, not the ability.
-    //   6. Score the attitude facets separately (done).
-    //   7. Decide what the instrument is for. As a beliefs instrument it is
-    //      in reasonable shape; to find people vulnerable to AI deception,
-    //      no current item does that job, and it would want a real-or-AI
-    //      task beside it (picture items scored through `correct:`).
     //
     // RELATED INSTRUMENTS (a literature scan, December 2026, mostly from
     // abstracts). Fifteen of the papers are on the shelf in `literature/ai/`
@@ -165,6 +137,44 @@ defineBlock("bait", [
     //     doi:10.3389/fpsyg.2026.1956889), AI attitude scales mapped; Lintner
     //     (2024, npj Science of Learning, doi:10.1038/s41539-024-00264-4), AI
     //     literacy scales against COSMIN.
+    //
+    //
+    // IDEAS FOR THE NEXT VERSION (the validation's "Designing the next version",
+    // ordered by evidence; none of it is done here yet):
+    //   1. Keep realism short but sample the domains: two items each for
+    //      image, video and text, so text is a facet and not one stray item.
+    //      Consider adding audio modalities (music and/voice?).
+    //   2. Lengthen the attitudes, balanced across the two facets, in a
+    //      sample screened at collection — not another factor analysis of
+    //      these four. The natural way is the Short GAAIS-10 (Schepman &
+    //      Rodway, 2026), whose ten items already hold four of ours —
+    //      Exciting (GAAIS Pos12), Benefit (Pos17), Dangerous (Neg10, "I
+    //      think Artificial Intelligence is dangerous") and Worry, adapted
+    //      from Neg15 ("I shiver with discomfort when I think about future
+    //      uses of Artificial Intelligence") — and two the early BAIT asked
+    //      and dropped, DailyLife (Pos7) and Control (Neg9). Asking its other
+    //      four besides (Pos11 wellbeing, Pos18 own job, Neg8 sinister, Neg19
+    //      people like me will suffer) gives five items a facet and a
+    //      validated short form to score them against. The early BAIT's
+    //      Applications (Pos14) and Unethical (Neg3) are not in it. Wordings
+    //      in `literature/ai/items.md`.
+    //   3. Drop the midpoint (centre-responders, below). Not taken here: the
+    //      norms, the crowd cards and the pooling all sit on seven circles;
+    //      if it is ever tested, draw the format per person, as the MINT does.
+    //   4. Keep detectability at full length and name it for what it is:
+    //      confidence in one's own detection, not the ability.
+    //   5. Score the attitude facets separately (done).
+    //   6. Decide what the instrument is for. As a beliefs instrument it is
+    //      in reasonable shape; to find people vulnerable to AI deception,
+    //      no current item does that job, and it would want a real-or-AI
+    //      task beside it (picture items scored through `correct:`).
+    //   7. In this level or a new one, add an "AI-penalty" short task: we show some stimuli (faces, paintings, text)
+    //      and tell participants that it is generated by AI or not, and measure
+    //      their appraisal (attractiveness, beauty, quality, etc.). And we measure
+    //      the difference when they are told it is AI-generated versus not.
+    //   8. In another level (or the same as above?), measure the beliefs in AI by showing various stimuli and
+    //      asking participants to judge whether they are AI-generated or not, and
+    //      recording their confidence and accuracy.
 
     {
         key: "bait",
@@ -255,13 +265,14 @@ defineBlock("bait", [
             // Expectations — what AI can produce. The realism four are the
             // structurally stable core (bootstrap stability 1.00, the best
             // predictors of Confidence_Real; Realism-4 matches Realism-5 on
-            // alpha, 0.62-0.82, and validity). The three Issues items are the
+            // alpha, 0.62-0.80 against 0.64-0.81, and validity). The three
+            // Issues items are the
             // only reverse-worded items and the only trace of detectability
-            // in BAIT 2.1/2.2: alone they give alpha 0.45-0.68 and nothing
+            // in BAIT 2.1/2.2: alone they give alpha 0.45-0.72 and nothing
             // external, so they are kept here for the seven-item
             // detectability community they form with the Discrimination
             // items below. The two text items have the lowest loadings of
-            // the core (TextRealistic 0.25, TextIssues 0.26), each being the
+            // core after Benefit (TextRealistic 0.25, TextIssues 0.27), each being the
             // only text item in its community, and are the ones that move
             // between communities from sample to sample.
             { key: "BAIT_ImagesRealistic", dimension: "AI Realism", text: "Current AI algorithms can generate very realistic images" },
@@ -289,7 +300,7 @@ defineBlock("bait", [
             // predicts almost nothing; the positive pair carries the validity
             // (0.18 on Confidence_Real) on shakier alpha (0.53-0.85) and is
             // the least stable pair in the instrument. Benefit has the lowest
-            // loading of the core (0.16). Redundancy analysis flags
+            // loading of the core (0.17). Redundancy analysis flags
             // Dangerous/Worry (r = 0.67) and Exciting/Benefit (0.58); those
             // pairs are the facets, so both are kept. The pair with the most
             // extreme means (the negative one) takes most of the noise of
@@ -301,7 +312,9 @@ defineBlock("bait", [
 
             // Discrimination (from BAIT 2.1B, FictionEro2; this test is its
             // only replication). With the Issues items, the detectability
-            // community, reproduced item for item. All four are inert against
+            // community, reproduced item for item on the items shared with
+            // FictionEro2 (on this test's full set TextDifferentiation goes
+            // with realism instead). All four are inert against
             // every behavioural measure, intervals covering zero, so what
             // they measure is confidence in one's own detection and not the
             // ability. Unscored until there is a name and a norm for that.
@@ -318,11 +331,16 @@ defineBlock("bait", [
             // AI_Bias anywhere in the validation (-0.19 over 3 samples,
             // beating every composite), the seed of a subscale with
             // ArtHumanBest. UniqueHuman (+0.16) and InterestingAI (-0.23) on
-            // AI_Bias rest on FictionEro2 alone. The block's place is
-            // unresolved: FictionEro2 hangs it on the negative attitudes
-            // (human superiority), this test on the positive ones (AI
-            // appreciation). Wants more people and a task beside it, not
-            // new wording.
+            // AI_Bias rest on FictionEro2 alone. Structurally the block has
+            // replicated: FictionEro2 and this test both hang UniqueHuman,
+            // ImpersonalAI, PreferenceHuman, TrustHuman and ArtHumanBest on
+            // the negative attitudes (human superiority) — the same
+            // seven-item community, item for item — and send ArtAIBest and
+            // InterestingAI the other way. (At 80 runs this test put them on
+            // the positive attitudes instead; that did not survive 138.)
+            // These are also the items with the most extreme means, and the
+            // ones on which this test's attention-check failures differ most
+            // (d -0.7 to -1.1). Wants a task beside it, not new wording.
             { key: "BAIT_UniqueHuman", text: "Human creators bring a unique perspective that AI cannot replicate" },
             { key: "BAIT_ArtAIBest", text: "AI-generated art can sometimes surpass human creativity and artistic value" },
             { key: "BAIT_ImpersonalAI", text: "AI-generated content often feels impersonal compared to human-generated media" },
@@ -338,14 +356,16 @@ defineBlock("bait", [
             { key: "BAIT_TrustHuman", text: "I am more likely to trust content when I know it is created by a human rather than AI" },
 
             // Attention check: all the way to the right is 6, the strict rule
-            // the validation adopted from this test. Across the six samples
-            // that asked it 15% failed (178 of 1,155), from 41% (FictionFilm)
-            // to 11% here (89% pass, no reversals). Those who fail are
-            // centre-responders: their answers pulled towards the midpoint in
-            // proportion to how far an item's mean sits from it (r = -0.78
-            // across items), parking on it about half again as often.
-            // Removing them leaves the item-level findings unchanged
-            // (r = 0.998) and moves only the attitude structure.
+            // the validation adopted from this test (the cleaning's `exclude`
+            // flag on this block matches it exactly: 19 of 138). Across the
+            // six samples that asked it 15% failed (188 of 1,213), from 41%
+            // (FictionFilm) to 8% (FakeArt); 14% here (86% pass, 2 reversed,
+            // 9 on the midpoint). Those who fail are centre-responders: their
+            // answers pulled towards the midpoint in proportion to how far an
+            // item's mean sits from it (r = -0.93 across items), and in five
+            // of the six samples parked on it more often. Removing them
+            // leaves the item-level findings unchanged (r = 0.994) and moves
+            // only the attitude structure.
             {
                 key: "BAIT_AttentionCheck",
                 check: 6,
