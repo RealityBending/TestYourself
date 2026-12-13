@@ -109,6 +109,8 @@ the pool's administrator (sona-admin@sussex.ac.uk) can make.
 **After the autumn term**: a new timeslot for the spring term (Add A Timeslot, under View/Administer Time Slots),
 ending at the end of that term, since the first one closes on 11 December 2026.
 
+**Mention in the descriptions**: "Credits granted immediately!" or "(Immediate credits!)"
+
 **When it is posted again in a new semester, the people who took it before are welcome back** (decided 5 December
 2026). Say so in the Detailed Description, something like:
 
