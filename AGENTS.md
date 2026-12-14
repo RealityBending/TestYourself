@@ -513,7 +513,9 @@ ways** (`backTo`), since leaving it drops the
 trials done and coming back starts the task over — as a reload does: a run
 carried on restarts the task from its first trial in a new frame. A local copy
 of the Abyss can point every frame at a local copy of the task with
-`?frame=<address>`, honoured only when both are on localhost. The one there
+`?frame=<address>`, honoured only when both are on localhost. A test run
+tells its frame so (`?test=true` on its address), for the task's own
+shortcuts (FakeGen's button that skips to its next part). The one there
 is FakeGen's paintings (`content/block_fakegen.js`, the `fakegen` project): the
 task, its stimuli and its captions stay in `RealityBending/FakeGen`, served at
 `realitybendinglab.com/FakeGen/experiment/`, and that page tells only a page

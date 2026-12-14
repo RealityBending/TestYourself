@@ -2135,6 +2135,9 @@
         frame.title = question.title || ""
         const src = new URL(frameOverride || question.src, location.href)
         if (DIRECT_RUN && keeping) src.searchParams.set("consent", "given")
+        // A test run tells its frame so, for the task's own shortcuts (FakeGen's
+        // button that skips to its next part).
+        if (testMode) src.searchParams.set("test", "true")
         frame.src = src.href
         layer.replaceChildren(frame)
     }
