@@ -491,6 +491,9 @@
                         // A platform's credit offered on it, as a function of
                         // the run (`drawUnclaimed`).
                         credit: typeof entry.credit === "function" ? entry.credit : null,
+                        // And a prize draw, offered again at the end of the run
+                        // (`drawPrize`).
+                        draw: typeof entry.draw === "function" ? entry.draw : null,
                         options: [],
                         shuffle: false,
                         block: name,
@@ -933,10 +936,12 @@
     // screen offers a SONA participant the link that grants their credit,
     // their code on the end of it, and nobody else anything. And whether that
     // link has been pressed yet (`credited`), so that the screen, drawn again,
-    // says it was.
+    // says it was. And the project the run asks (`project`, the battery), so
+    // that the same screen debriefs each study in its own words.
     const runFacts = Object.freeze({
         participant: participant,
         source: source,
+        project: battery,
         get credited() {
             return timeCredit.length > 0
         },
@@ -3119,6 +3124,18 @@
         pill.style.right = account.hidden ? "" : Math.round(innerWidth - account.getBoundingClientRect().left + 8) + "px"
     }
 
+    // A prize draw the run is offered (`draw` on a briefing,
+    // content/block_interim.js: emoreg's), offered again at the end of the
+    // run, under the profile, so that somebody who went on past the screen
+    // that first offered it still has their code to send.
+    function drawPrize() {
+        const holder = $("draw-done")
+        const item = questions.find((question) => question.draw)
+        const box = item ? item.draw(runFacts) : null
+        holder.innerHTML = box || ""
+        holder.hidden = !box
+    }
+
     // Whether keeping the account with an email is offered here: an
     // anonymous account (the hub's `offersEmail`, which says no to one that
     // has ever arrived from Prolific), on a link that is not Prolific's.
@@ -3588,6 +3605,7 @@
             finale(() => {
                 results.renderProfile($("profile-done"))
                 drawKeep()
+                drawPrize()
                 showScreen("done")
                 jump(0)
                 // The web is behind the dark while it clears, so the spray that

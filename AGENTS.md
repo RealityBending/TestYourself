@@ -220,12 +220,14 @@ then `Interim_SurveyAccuracy`, `Interim_SurveyComparison` and
 their own, so that somebody who stops after the core has answered them and
 each stretch of the run has its own answer — and last `Briefing_Onward`, which is three things on one screen, so
 that most people, who stop here, meet one screen and not three. First, for
-a run from SONA alone, **the SONA credit**; then **the
+a run from SONA alone, **the SONA credit**; for a run of `emoreg` alone,
+**its prize draw** (see **The students**); then **the
 debrief** the ethics application promises everybody who finishes the study,
 in two paragraphs (the aim, what interoception is, the MINT's format drawn at
 random, that the results are descriptions and no diagnosis, confidentiality,
 the two contacts on the consent sheet, and the Samaritans, Mind and the
-University's wellbeing pages as support, its links opening in a new tab),
+University's wellbeing pages as support, its links opening in a new tab) —
+`mint`'s, and `emoreg`'s own on its runs (`debriefOf`) —
 read before the choice to stop (a run on `all`, which has no interim, reads
 it at the foot of the consent form instead); then "What next?", saying that everything from here is optional, **whose way
 on is the choice of the first optional level** rather than a button — the
@@ -414,9 +416,11 @@ never be drawn before the answer it words itself from is there. Wording a
 question is not answering one — the accessor only reads. **It is handed the
 run as well**, a second argument (`runFacts` in `app.js`): `run.participant`
 and `run.source`, the code and the source already made safe where the link
-was read, so they may go into an `href`, and `run.credited`, whether a credit
-link has been pressed yet. The interim's onward briefing is the
-one text that reads it, to offer the SONA credit (see **The interim**).
+was read, so they may go into an `href`, `run.credited`, whether a credit
+link has been pressed yet, and `run.project`, the battery the run asks. The
+interim's onward briefing is the one text that reads it, to offer the SONA
+credit, `emoreg`'s prize draw and each study's own debrief (see **The
+interim**).
 
 **Types.** Every item has a `type`, which is the whole of what decides how it
 is put on screen: `"choice"` for option buttons, `"input"` for a typed field,
@@ -2739,8 +2743,9 @@ the ethics application is being written for — and is asked only by a link
 that says `?project=mint`, **which every recruitment link for that study has
 to carry**. **`emoreg`** (`TIMELINE_EMOREG`, November 2026) is `mint` with Storm &
 Calm and Truth & Lies added to its core — a drawn fork of two over five
-levels — for the dissertations of 2026–27, asked only by `?project=emoreg` and
-in no ethics application yet (see **The students**). **It is the current core
+levels — for the dissertations of 2026–27, asked only by `?project=emoreg`,
+approved under 2026-3537-4402 on 14 December 2026, with a consent sheet, a
+debrief and a prize draw of its own (see **The students**). **It is the current core
 + emoreg + lies**: named for Storm & Calm's block though it asks the lying
 too, and called `27`, for the cohort, until December 2026, renamed before any
 run was saved under it. A project and a block may share a name, since
@@ -2928,7 +2933,8 @@ Rowan's, **unless the three apply as a group with their additions together**,
 which may be easier: one change to what `mint` asks, one consent form to
 amend and one set of feedback wording to agree, where three applications
 would each describe the same core and each want a change to the same form.
-Undecided (26 November 2026).
+**They applied as a group**, and it was approved on 14 December 2026 (see
+below).
 
 **Their timeline is `emoreg`** (`TIMELINE_EMOREG`, `?project=emoreg`, 26 November 2026):
 `mint` with Storm & Calm and Truth & Lies added to its core, so that the core
@@ -2936,22 +2942,45 @@ is five levels after General, drawn as a fork of two, and everybody who
 finishes it has answered all five; the interim and the five optional levels
 are `mint`'s. It is the group option written out, one run holding every
 addition: the current core + emoreg + lies, and named `emoreg` for that
-(`27`, for the cohort, until December 2026). **Its application is being
-written** (December 2026, one for the three students together, Emily
-applying: `ethics/emoreg/`), and it is not ready to send anybody to until
-that is approved.
+(`27`, for the cohort, until December 2026). **Its application was approved
+on 14 December 2026, reference 2026-3537-4402** (one for the three students
+together, Emily applying, Rowan and Rashi co-researchers, connected to
+2026-2817-3620): `ethics/emoreg/Ethics.pdf` is the form as submitted,
+`Approved.pdf` the certificate, and beside them the consent form, the
+information sheet and the debrief it approved.
 
-**The consent form's paragraph on the core is `mint`'s, on purpose**
-(`data-project="mint emoreg"` in `index.html`): about 30 minutes, and the same
-credit (decided 26 November 2026). `mint`'s core takes about 15 minutes on
-the SONA runs, so its credit overpays it, and `emoreg`'s, two levels longer —
-about nine minutes more by their `minutes`, which are guesses — comes nearer
-the 30 the credit is for.
+**What a run of it is shown is that approval's** (14 December 2026, under
+1.1.1, no participant having taken `emoreg` before):
+
+- **Its own consent sheet** (`data-project="emoreg"` in `index.html`):
+  `mint`'s, but for five parts — its aim (lying, emotion regulation and
+  interoception), `all`'s paragraph on levels in place of `mint`'s on the
+  core and its credit (its runs are recruited for none), a paragraph on the
+  prize draw out of its information sheet, its contacts (Rowan Wood and
+  Emily Squire beside Dominique Makowski) with its own reference, and an
+  "About this study" of its own at the foot. The approved sheet did not carry
+  the sentence on the approval, written before there was one; it is `mint`'s,
+  with emoreg's number.
+- **Its own debrief** on the interim (`debriefOf` in
+  `content/block_interim.js`), as approved, its one comma splice made a
+  semicolon.
+- **A prize draw for a £50 voucher** (`PRIZE_DRAW`, `prizeDraw`, the
+  application's 7.6.1 and 9.5.3): first on the interim's last screen (under
+  the SONA credit where there is one), then again under the profile at the
+  end of the run (`#draw-done`, `drawPrize` in `app.js`), so that somebody who
+  went on still has their code. The participant code, and a button writing
+  the email that enters it, to Emily and Rowan together, the code in its
+  subject and body. **It goes to the students and never to the PI**, who
+  checks only that a code finished the core (`Briefing_Onward` answered, in
+  `raw/`) and so never sees an address beside one; the students work from the
+  de-identified file, where the code is a ledger number, so an email cannot
+  be matched to anybody's answers. The emails are kept on University storage
+  and deleted once the prize is awarded.
 
 **Two routes out, each with its links in `data/collected/recruitment.md`**
-(26 November 2026). **Neither starts until an ethics application covering
-the extension by the two new levels is approved**: then the SONA study is
-swapped and the students' links go out. **SONA**: the SONA study stops asking `mint` and asks `emoreg`
+(26 November 2026). **The students' links go out once that is pushed**; **SONA and
+Prolific are not planned for `emoreg` for now** (14 December 2026), though
+the application allows both. **SONA**, if it comes: the SONA study asks `emoreg`
 (`?pid=%SURVEY_CODE%&source=SONA&project=emoreg`), with the same 2 credits.
 **The students**, recruiting on their own with no credit: a `source` each
 of their initials (`es` Emily, `rw` Rowan, `rm` Rashi), so that what each
@@ -2962,16 +2991,14 @@ links' so that a run out of a participant's shared results
 in. Their links go through `p/mint/`, which changes nothing but the preview
 a chat unfurls them into.
 
-Three things on `emoreg` are still `mint`'s and are not right for it:
+Two things on `emoreg` are still `mint`'s and are not right for it:
 
-- **The interim's debrief** (`content/block_interim.js`) describes the MINT
-  study alone, and says nothing of emotion regulation or lying.
 - **The SONA credit link** on the interim (`SONA_CREDIT`) is `mint`'s SONA
-  study's (experiment 2102). If that study is edited to ask `emoreg` it stays
-  right, and SONA keeps anybody who took the `mint` version from taking it
-  again; a new SONA study wants its own link encoded there, and 2102 as a
-  disqualifier. One SONA study is live at a time either way, so the interim
-  never has to tell two apart.
+  study's (experiment 2102, closed 11 December 2026). A SONA study asking
+  `emoreg` wants its own link encoded there, and 2102 as a disqualifier. One
+  SONA study is live at a time, so the interim never has to tell two apart.
+  Not wanted while `emoreg` is not on SONA, and Prolific's completion link is
+  not built at all.
 - **The analysis** reads `mint`: `data/synthetic/codebook.js` walks it alone,
   so the deck's Content table and a synthetic run describe `mint`, and
   `cleaning.qmd`'s timings are of `mint` runs (`CORE_BATTERY`) and mark the two
@@ -3283,7 +3310,13 @@ The three projects:
   instead that every level ends with results of its own, so that it can be left
   whenever the person wants, and, at the foot of the form, the interim's
   debrief in the present tense (a change to one wants the other). **Those two
-  `all` parts are not approved wording**, being written after the approval.
+  `all` parts are not approved wording** for `all`, being written after the
+  approval. **An `emoreg` run reads a sheet approved for it** (2026-3537-4402,
+  `ethics/emoreg/`): `mint`'s with five parts of its own, written
+  `data-project="emoreg"` beside `mint`'s, which are written for the other
+  timelines by name (`"mint all fakegen"`), so a new project reads neither
+  until it is named on one; `all`'s levels paragraph is among the five, so a
+  change to it is a change to approved wording now. See **The students**.
   **One statement depends on what the run asks** (`data-block`, beside it in
   `app.js`): `data-block="sex"`, shown only on a run whose plan holds the
   sexuality level — which no battery asks, so only when a link brings it

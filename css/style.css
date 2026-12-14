@@ -2129,6 +2129,117 @@ h1 {
     }
 }
 
+/* A project's prize draw (`prizeDraw`, content/block_interim.js: emoreg's),
+   on the screen that ends the core, under the credit where there is one, and
+   again under the profile at the end of the run (`#draw-done`). In gold, the
+   colour of a thing won, and the credit's shape, so that the two read as the
+   same kind of thing to take away while staying apart. Its words are classed
+   rather than tagged, since it sits in a briefing's prose in one place and in
+   the profile's foot in the other. The code is selected whole on a tap. */
+.draw {
+    margin: 0 0 30px;
+    padding: 24px 22px;
+    border-radius: 18px;
+    border: 1.5px solid rgba(217, 164, 65, 0.6);
+    background: radial-gradient(120% 90% at 50% 0%, rgba(217, 164, 65, 0.2), rgba(217, 164, 65, 0.04) 70%);
+    box-shadow:
+        0 0 0 5px rgba(217, 164, 65, 0.06),
+        0 24px 60px -30px rgba(217, 164, 65, 0.7);
+    text-align: center;
+}
+
+.draw-done {
+    margin: 0 0 28px;
+}
+
+.draw-done .draw {
+    margin: 0;
+}
+
+.draw__icon {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-size: 34px;
+    line-height: 1;
+}
+
+.draw .draw__title {
+    margin: 6px 0 8px;
+    font-family: var(--serif);
+    font-size: clamp(23px, 3.4vw, 31px);
+    font-weight: 500;
+    line-height: 1.22;
+    color: var(--gold-pale);
+}
+
+.draw .draw__text {
+    max-width: 30em;
+    margin: 0 auto 16px;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    text-wrap: balance;
+}
+
+.draw .draw__code {
+    margin: 0 auto 18px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.draw__code b {
+    display: block;
+    width: fit-content;
+    margin: 8px auto 0;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 1px dashed rgba(217, 164, 65, 0.55);
+    background: rgba(0, 0, 0, 0.25);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 20px;
+    letter-spacing: 0.12em;
+    text-transform: none;
+    color: var(--text);
+    user-select: all;
+    overflow-wrap: anywhere;
+}
+
+.draw .draw__btn {
+    display: inline-block;
+    padding: 15px 28px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--bg);
+    text-decoration: none;
+    background: linear-gradient(135deg, #f1d18a, #d9a441);
+    box-shadow:
+        0 16px 44px -18px #d9a441,
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.draw .draw__btn:hover {
+    box-shadow:
+        0 22px 54px -18px #d9a441,
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.draw .draw__to {
+    margin: 14px auto 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+    .draw .draw__btn {
+        display: block;
+    }
+}
+
 /* The credit not yet claimed, once the screen offering it has been left
    (`drawUnclaimed`, app.js): a pill on the banner, beside the account where
    there is one, in the credit's green, with a dot beating out of it, the

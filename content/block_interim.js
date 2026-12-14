@@ -1,3 +1,102 @@
+// The prize draw `emoreg` offers (reference 2026-3537-4402, its 7.6.1 and
+// 9.5.3): a £50 voucher, entered by emailing the participant code to the two
+// students the approved debrief names, never to the PI, who checks only that
+// a code belongs to a finished core and so never sees an address beside one.
+// The students work from the de-identified file, in which the code is a
+// ledger number, so an email cannot be matched to anybody's answers.
+// Offered first thing on the screen that ends the core, since most people stop
+// there, and again at the end of the run (`draw` on that briefing, read by
+// `drawPrize` in js/app.js), for whoever went on and needs their code again.
+const PRIZE_DRAW = {
+    projects: ["emoreg"],
+    to: [
+        { name: "Emily Squire", email: "ecs45@sussex.ac.uk" },
+        { name: "Rowan Wood", email: "lw554@sussex.ac.uk" },
+    ],
+}
+
+// The box itself, or nothing for a run of a project with no draw. The email
+// is written for the person, their code in the subject and the body, so that
+// nothing has to be copied by hand; the addresses are written out under it as
+// well, for a device with no mail app to open. It opens in a new tab, so that
+// a mail client in the browser does not take the run's own tab.
+function prizeDraw(run) {
+    if (PRIZE_DRAW.projects.indexOf(run.project) === -1) return null
+    const subject = "Abyss prize draw: " + run.participant
+    const body = "Hello,\n\nI would like to enter the prize draw. My participant code is " + run.participant + ".\n"
+    const mail =
+        "mailto:" +
+        PRIZE_DRAW.to.map((person) => person.email).join(",") +
+        "?subject=" +
+        encodeURIComponent(subject) +
+        "&body=" +
+        encodeURIComponent(body)
+    return (
+        '<div class="draw">' +
+        '<span class="draw__icon" aria-hidden="true">🎁</span>' +
+        '<h2 class="draw__title">Win a £50 voucher</h2>' +
+        '<p class="draw__text">To enter the prize draw, email your participant code to ' +
+        PRIZE_DRAW.to.map((person) => person.name).join(" and ") +
+        ". Your answers stay anonymous: your email is kept apart from them and deleted once the prize has been awarded.</p>" +
+        '<p class="draw__code">Your participant code <b>' +
+        run.participant +
+        "</b></p>" +
+        '<a class="btn draw__btn" href="' +
+        mail +
+        '" target="_blank" rel="noopener">Email your code ↗</a>' +
+        '<p class="draw__to">or write to ' +
+        PRIZE_DRAW.to.map((person) => "<i>" + person.email + "</i>").join(" and ") +
+        "</p>" +
+        "</div>"
+    )
+}
+
+// The debrief, the study's own: `emoreg`'s as approved under 2026-3537-4402
+// (ethics/emoreg/Debrief (1).docx, its comma splice made a semicolon), and
+// `mint`'s, which every other timeline with an interim reads. Its links open
+// in a new tab, so following one leaves the run where it is.
+function debriefOf(run) {
+    const support =
+        "If anything here brought up something difficult, the " +
+        '<a href="https://www.samaritans.org/" target="_blank" rel="noopener">Samaritans</a> ' +
+        "(116 123, free, day or night) and " +
+        '<a href="https://www.mind.org.uk/" target="_blank" rel="noopener">Mind</a> (0300 123 3393) are there ' +
+        "to listen, and so are the University of Sussex's " +
+        '<a href="https://student.sussex.ac.uk/wellbeing/" target="_blank" rel="noopener">health and ' +
+        "wellbeing services</a> for its students."
+    if (run.project === "emoreg")
+        return (
+            "<h2>About this study</h2>" +
+            "<p>This study is investigating the relationship between lying behaviours, emotion regulation and " +
+            "<b>interoception</b>. Interoception is how you sense and make sense of the signals from inside your body, " +
+            "such as your heartbeat, your breathing or your stomach, which have been linked to emotion, self-awareness " +
+            "and well-being. Lying behaviours were measured in categories of frequency, context, ability and " +
+            "negativity, and will be analysed to see if these behaviours correlate to interoceptive awareness. Both " +
+            "emotional regulation ability and strategy usage were measured; these will be analysed alongside the " +
+            "questions surrounding mood to see if interoceptive ability affects the relationship between them.</p>" +
+            "<p>The other questionnaires show how it relates to mood, health and views of AI. The results you were " +
+            "shown describe your answers: none of them is a diagnosis.</p>" +
+            "<p>Your answers are kept confidential and stored de-identified. For any question or concern, contact " +
+            "Dr Dominique Makowski (<i>D.Makowski@sussex.ac.uk</i>), Emily Squire (<i>ecs45@sussex.ac.uk</i>) or " +
+            "Rowan Wood (<i>lw554@sussex.ac.uk</i>). " +
+            support +
+            "</p>"
+        )
+    return (
+        "<h2>About this study</h2>" +
+        "<p>This study is validating a new questionnaire of <b>interoception</b>: how you sense and make " +
+        "sense of the signals from inside your body, such as your heartbeat, your breathing or your stomach, " +
+        "which have been linked to emotion, self-awareness and well-being. The other questionnaires show how it " +
+        "relates to mood, health and views of AI, and the questions about your body were answered on circles " +
+        "or on a slider, drawn at random, to find out whether the way a question is answered changes the " +
+        "answer. The results you were shown describe your answers: none of them is a diagnosis.</p>" +
+        "<p>Your answers are kept confidential and stored de-identified. For any question or concern, contact " +
+        "Dr Dominique Makowski (<i>D.Makowski@sussex.ac.uk</i>) or Asel Tohlukov (<i>at775@sussex.ac.uk</i>). " +
+        support +
+        "</p>"
+    )
+}
+
 // The client-side completion URL of the study on SONA (experiment 2102 on
 // sussexpsychology.sona-systems.com, see data/collected/recruitment.md), cut
 // after `survey_code=`. The participant's code goes on the end, and it is
@@ -133,11 +232,15 @@ defineBlock("interim", [
     // The debrief, which the ethics application promises everybody who
     // finishes the study — its aim, what interoception is, the one thing done
     // differently to different people (the MINT's response format), that the
-    // results were descriptions and not diagnoses, confidentiality, the two
-    // contacts on the consent sheet and where to find support — in two
-    // paragraphs, on the screen where most people stop, so that it is read
-    // before the choice to stop or go on. Its links open in a new tab, so
-    // following one leaves the run where it is.
+    // results were descriptions and not diagnoses, confidentiality, the
+    // contacts on the consent sheet and where to find support — on the screen
+    // where most people stop, so that it is read before the choice to stop or
+    // go on. Each study's own (`debriefOf`, above): `emoreg`'s says what its
+    // two levels are for and names its students.
+    //
+    // A run of a project with a prize draw (`emoreg`) is offered it first, or
+    // after its credit where it has one (`prizeDraw`, above), with its
+    // participant code; `draw` is the same box, for the end of the run.
     //
     // A run whose link says `?source=SONA` is offered its credit before
     // anything else on it, since this is where most people stop: a link to
@@ -170,6 +273,7 @@ defineBlock("interim", [
         key: "Briefing_Onward",
         onward: true,
         credit: (run) => (/^sona$/i.test(run.source) ? sonaCredit(run.participant) : null),
+        draw: prizeDraw,
         text: (answer, run) => {
             const sona = /^sona$/i.test(run.source)
             const link = sona ? sonaCredit(run.participant) : ""
@@ -197,22 +301,8 @@ defineBlock("interim", [
                       "</div>" +
                       "</div>"
                     : "") +
-                "<h2>About this study</h2>" +
-                "<p>This study is validating a new questionnaire of <b>interoception</b>: how you sense and make " +
-                "sense of the signals from inside your body, such as your heartbeat, your breathing or your stomach, " +
-                "which have been linked to emotion, self-awareness and well-being. The other questionnaires show how it " +
-                "relates to mood, health and views of AI, and the questions about your body were answered on circles " +
-                "or on a slider, drawn at random, to find out whether the way a question is answered changes the " +
-                "answer. The results you were shown describe your answers: none of them is a diagnosis.</p>" +
-                "<p>Your answers are kept confidential and stored de-identified. For any question or concern, contact " +
-                "Dr Dominique Makowski (<i>D.Makowski@sussex.ac.uk</i>) or Asel Tohlukov (<i>at775@sussex.ac.uk</i>). " +
-                "If anything here brought up something difficult, the " +
-                '<a href="https://www.samaritans.org/" target="_blank" rel="noopener">Samaritans</a> ' +
-                "(116 123, free, day or night) and " +
-                '<a href="https://www.mind.org.uk/" target="_blank" rel="noopener">Mind</a> (0300 123 3393) are there ' +
-                "to listen, and so are the University of Sussex's " +
-                '<a href="https://student.sussex.ac.uk/wellbeing/" target="_blank" rel="noopener">health and ' +
-                "wellbeing services</a> for its students.</p>" +
+                (prizeDraw(run) || "") +
+                debriefOf(run) +
                 '<div class="briefing__next">' +
                 (sona ? '<p class="briefing__step">Step 2 · optional</p>' : "") +
                 "<h3>What next?</h3>" +

@@ -284,7 +284,8 @@
                          is what a reviewer reads for. What is written around them describes this study — see
                          `ethics/mint_followup/application_draft.md`, whose Project Description it has to keep
                          agreeing with. It is the approved text (reference 2026-2817-3620, October 2026), so a
-                         change to it wants an amendment first. The duration is the time rewarded (30 minutes, two SONA credits, set on 4 October
+                         change to it wants an amendment first. So are the parts written for `emoreg` (reference
+                         2026-3537-4402, December 2026), whose sheet is the same with five parts of its own. The duration is the time rewarded (30 minutes, two SONA credits, set on 4 October
                          2026), which the core's 20 to 25 minutes fits inside with room for slower participants.
 
                          **One of the six is no longer the committee's wording**, and it had to change: the third
@@ -310,7 +311,19 @@
                         </p>
 
                         <h3>Why have I been invited, and what will I do?</h3>
-                        <p>
+                        <!-- `emoreg` reads its own sheet where it differs from mint's: the aim, the paragraph on
+                             levels (`all`'s), the prize draw, the contacts and the debrief at the foot, from the
+                             consent form and information sheet approved under 2026-3537-4402 (ethics/emoreg/). Each
+                             of mint's parts it replaces is written for the other timelines by name. -->
+                        <p data-project="emoreg" hidden>
+                            The aim of this study is to investigate links between emotion-regulation and lying behaviours, and
+                            interoception. Interoception refers to the sensing, interpretation and processing of internal bodily signals
+                            (e.g., feeling changes in the way one's heart beats). You will answer a series of questions on screen, one at a
+                            time, mostly by picking a point on a scale: there will be a few questions about yourself, questionnaires about
+                            your lying behaviour, emotion-regulation, the sensations you notice in your body, plus other measures which help
+                            us contextualize your answers, such as your mood and health over the past weeks and months.
+                        </p>
+                        <p data-project="mint all fakegen">
                             The aim of this study is to validate a questionnaire measuring interoception. Interoception refers to the
                             sensing, interpretation and processing of internal bodily signals (e.g., feeling changes in the way one's heart
                             beats). You will answer a series of questions on screen, one at a time, mostly by picking a point on a scale:
@@ -321,17 +334,17 @@
                         <!-- A paragraph written `data-project` is shown on those timelines' runs alone
                              (app.js; names with a space between). `mint` has a core and a debrief after it; `all`
                              has neither, so its runs are told they can stop after any level and are debriefed at
-                             the foot of the form. `emoreg` has a core too and reads the same paragraph on purpose:
-                             mint's core takes about 15 minutes, and emoreg's, two levels longer, comes nearer the
-                             30 minutes its credit is for. -->
-                        <p data-project="mint emoreg">
+                             the foot of the form. `emoreg` has a core and a debrief after it too, but reads `all`'s
+                             paragraph and its own debrief at the foot, which is what its approved sheet says: its
+                             runs are recruited for no credit. -->
+                        <p data-project="mint">
                             That first part takes <b>about 30 minutes</b> and is the whole of the study. If you are taking part for course
                             credit or payment, it is awarded for finishing it. You will then be told that you have finished, and offered the
                             choice of carrying on through further questionnaires if you would like to.
                             <b>That second part is entirely optional</b>, carries no additional credit or payment, and you can stop anywhere
                             in it.
                         </p>
-                        <p data-project="all" hidden>
+                        <p data-project="all emoreg" hidden>
                             The test is made of levels of a few minutes each, and after the first you choose which to take next. Each ends
                             with results of its own, so you can stop whenever you want.
                         </p>
@@ -363,6 +376,16 @@
                             mood, your health or anything the questions bring up, please speak to your doctor or another qualified
                             professional.
                         </p>
+
+                        <!-- The prize draw, which emoreg's information sheet offers ("chose" there for "choose").
+                             How to enter is on the screen that ends the core (content/block_interim.js). -->
+                        <div data-project="emoreg" hidden>
+                            <h3>What are the possible benefits of taking part?</h3>
+                            <p>
+                                You will have the option of being entered into a prize draw for the chance to win a £50 voucher. All answers
+                                will remain anonymous even if you choose to enter.
+                            </p>
+                        </div>
 
                         <h3>Consent</h3>
                         <ul>
@@ -408,7 +431,17 @@
                             </li>
                         </ul>
 
-                        <p>
+                        <!-- emoreg's contacts are the two students its approved sheet names. Its sheet says
+                             nothing of the approval itself, which came after it was written: the sentence with the
+                             reference is mint's, with emoreg's own number. -->
+                        <p data-project="emoreg" hidden>
+                            For further information about this research, or if you have any concerns, please contact Dr Dominique Makowski
+                            (<i>D.Makowski@sussex.ac.uk</i>), Rowan Wood (<i>lw554@sussex.ac.uk</i>) and/or Emily Squire
+                            (<i>ecs45@sussex.ac.uk</i>). This research has been approved (2026-3537-4402) by the Faculty Research Ethics
+                            Committee: Science, Engineering and Technology (F-REC) (<i>frecsemset@sussex.ac.uk</i>). The University of Sussex
+                            has insurance in place to cover its legal liabilities in respect of this study.
+                        </p>
+                        <p data-project="mint all fakegen">
                             For further information about this research, or if you have any concerns, please contact Dr Dominique Makowski
                             (<i>D.Makowski@sussex.ac.uk</i>)
                             <!-- The Sussex form names the researcher running the study beside the supervisor: the
@@ -421,10 +454,18 @@
 
                         <!-- The debrief, for a run with no interim to give it (`all`): the interim's own
                              (content/block_interim.js), in the present tense, without what the form above
-                             already says. A change to one wants the other. -->
-                        <div data-project="all" hidden>
+                             already says. A change to one wants the other. emoreg's sheet carries one too, its
+                             own first paragraph over the same second, although its interim debriefs it again. -->
+                        <div data-project="all emoreg" hidden>
                             <h3>About this study</h3>
-                            <p>
+                            <p data-project="emoreg" hidden>
+                                This study is investigating links between emotion-regulation and lying behaviours, and <b>interoception</b>:
+                                how you sense and make sense of the signals from inside your body, such as your heartbeat, your breathing or
+                                your stomach, which have been linked to emotion, self-awareness and well-being. The other questionnaires show
+                                how it relates to lying behaviours, emotion regulation, personality, mood, health and views of AI. The results
+                                you are shown describe your answers: none of them is a diagnosis.
+                            </p>
+                            <p data-project="all" hidden>
                                 This study is validating a new questionnaire of <b>interoception</b>: how you sense and make sense of the
                                 signals from inside your body, such as your heartbeat, your breathing or your stomach, which have been linked to
                                 emotion, self-awareness and well-being. The other questionnaires show how it relates to personality, mood,
@@ -559,6 +600,9 @@
                     </div>
 
                     <div class="profile__foot">
+                        <!-- A prize draw the run's project offers, with the participant code, again: it was
+                             first offered on the screen that ends the core. Written by `drawPrize()` in app.js. -->
+                        <div class="draw-done" id="draw-done" hidden></div>
                         <!-- Whether the answers got where they were going. Written by
                              `saved()` in app.js once DataPipe has answered. -->
                         <p class="save__note" id="save-note" role="status"></p>

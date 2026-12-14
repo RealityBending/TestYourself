@@ -2,7 +2,8 @@
 
 ## 1.1.1 — 14 December 2026
 
-The SONA credit is harder to miss. Nothing asked changes, and a run kept partway through carries on.
+The SONA credit is harder to miss, and `emoreg` is ready for its students' links, its ethics application approved
+the same day (2026-3537-4402). Nothing asked changes, and a run kept partway through carries on.
 
 - **The credit comes first on the screen that ends the core**, as "Step 1 · before you go on", in a green box over
   the debrief, with "What next?" and the cards as "Step 2 · optional" under it. It stood between the debrief and the
@@ -10,6 +11,14 @@ The SONA credit is harder to miss. Nothing asked changes, and a run kept partway
   "Credit claimed" and keeps the link as a way to press it again.
 - **A SONA run that goes on without pressing it is reminded**: a "Claim your credit ↗" pill on the banner, on every
   screen after, until it is pressed. A press there is saved in `timeCredit` like one in the box.
+- **`emoreg`'s own consent sheet**: its runs read the sheet approved for it, which is `mint`'s but for five parts:
+  its aim (lying, emotion regulation and interoception), the paragraph on levels `all` reads, a paragraph on the
+  prize draw, its contacts (Rowan Wood and Emily Squire beside Dominique Makowski) with its own reference, and its
+  own "About this study" at the foot.
+- **`emoreg`'s own debrief** on the screen that ends the core, as approved, naming the same contacts.
+- **A prize draw for a £50 voucher** on `emoreg`, on that screen first and again under the profile at the end of the run: the
+  participant code, and a button that writes the email entering it to the two students, the code in its subject.
+  `mint` and `all` are offered no draw.
 
 ## 1.1.0 — 12 December 2026
 

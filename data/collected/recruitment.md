@@ -185,8 +185,9 @@ Please take part on a computer or a phone, in a quiet place, when you have time 
 
 ### Switching to `emoreg` (the dissertations of 2026–27)
 
-**Not yet: it waits on an ethics application covering the extension by the two new levels.** The plan (26
-November 2026) is that the SONA study
+**Not planned for now** (14 December 2026): the application covering the two new levels was approved that day
+(2026-3537-4402) and allows SONA, but `emoreg` is recruited by the students alone. The plan, if it comes (26
+November 2026), is that the SONA study
 stops asking `mint` and asks `emoreg` instead: `mint`'s core with Storm & Calm and Truth & Lies added to it (AGENTS.md,
 **The students**). Everything else about the study stays: 2 credits, and 25 minutes, which now fits better, since
 `mint`'s core takes about 15 minutes on SONA and `emoreg`'s is about nine minutes longer.
@@ -199,12 +200,14 @@ https://realitybendinglab.com/TestYourself/?pid=%SURVEY_CODE%&source=SONA&projec
 
 **Before it goes live**:
 
-- [ ] The students' application approved, and its reference in place of 2026-2817-3620 on the study.
-- [ ] **Experiment 2102 edited, or a new study?** Editing 2102 keeps everything above, `SONA_CREDIT` included, and
-      SONA already stops anybody who took the `mint` version from signing up again, so nobody answers the core
-      twice. A new study needs its own completion URL encoded into `SONA_CREDIT` (`content/block_interim.js`), and
-      2102 as a disqualifier for the same reason, unless it is a new semester's posting, which welcomes them back
-      (above). Either way only one SONA study is live at a time, so the interim never has to tell two apart.
+- [x] The students' application approved (14 December 2026); its reference, 2026-3537-4402, goes in place of
+      2026-2817-3620 on the study.
+- [ ] **A new study**, 2102 having closed on 11 December 2026: its own completion URL encoded into `SONA_CREDIT`
+      (`content/block_interim.js`), and 2102 as a disqualifier, so that nobody answers the core twice, unless it is
+      a new semester's posting, which welcomes them back (above). Only one SONA study is live at a time, so the
+      interim never has to tell two apart.
+- [ ] Whether a SONA participant, who gets the credit, is offered the prize draw too: as built, every `emoreg` run
+      is (AGENTS.md, **The students**).
 - [ ] The Detailed Description and the Study Name saying what `emoreg` adds (emotions and how they are handled, lying), in
       the wording the application approves.
 - [ ] One run through to the credit link, by hand:
@@ -213,10 +216,11 @@ https://realitybendinglab.com/TestYourself/?pid=%SURVEY_CODE%&source=SONA&projec
 
 ## Students (`emoreg`)
 
-**Not yet: these links go out, and the SONA study is swapped to `emoreg`, once an ethics application covering the
-extension by the two new levels is approved.** The three dissertation students of 2026–27 (AGENTS.md, **The
-students**) recruit on their own, outside SONA: friends, family, their own networks. No credit, so these runs are
-never offered one (only `source=SONA` is). Each student has a `source` of their own, their initials, so that what
+**These links go out from 14 December 2026**, the day the application covering the two new levels was approved
+(2026-3537-4402), once `emoreg`'s own consent sheet, debrief and prize draw are pushed. The three dissertation students of 2026–27 (AGENTS.md, **The students**) recruit on their
+own, outside SONA: friends, family, their own networks, posters on campus. No credit, so these runs are never offered
+one (only `source=SONA` is); every one is offered the prize draw instead, at the end of the core and again at the end
+of the run: the participant code, emailed to Emily and Rowan to enter. Each student has a `source` of their own, their initials, so that what
 each brings in can be counted: `cleaning.qmd` gives each a channel and a band of their own on the Recruitment
 figure. A run begun from a participant's shared results carries the student's source with `_shared1` after it
 (`es_shared1`), and is counted as that student's too.

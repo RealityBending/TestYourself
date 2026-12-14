@@ -110,7 +110,7 @@ const byKey = {}
 // the way everything else here stops rather than guesses.
 function briefingText(text) {
     if (typeof text !== "function") return text === undefined ? null : text
-    return text(() => undefined, { participant: "", source: "Synthetic" })
+    return text(() => undefined, { participant: "", source: "Synthetic", project: battery })
 }
 
 // A string is written as it is; a function is evaluated for each answer the
