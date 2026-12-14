@@ -2992,6 +2992,14 @@ h1 {
     display: none;
 }
 
+/* A project that opens straight on its task (`DIRECT_PROJECTS` in the head of
+   index.html) has the layer up, empty and dark, from the first paint, so that
+   the landing page never shows before the script puts the task in it. */
+html.direct .takeover {
+    display: block;
+    animation: none;
+}
+
 .takeover--leaving {
     opacity: 0;
 }

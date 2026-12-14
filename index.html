@@ -24,6 +24,24 @@
                 Object.assign(document.createElement("link"), { rel: "canonical", href: "https://realitybendinglab.com/TestYourself/" }),
             )
         </script>
+        <!-- The projects that open straight on their first item, with no
+             landing page, consent form or quote before it: a study whose task
+             is another page, taken over the whole window (`type: "frame"`),
+             which then has to take consent itself. Written here rather than in
+             content/ because it has to be known before the page is first
+             drawn: the `direct` class puts the dark layer the task comes up in
+             over everything at once, so the landing page never shows. app.js
+             reads the list (`startDirect`) and takes the class off once the
+             run is up, or at once when it does not start that way. The link's
+             project is read as app.js reads it (`?project=`, or `?p=`). -->
+        <script>
+            const DIRECT_PROJECTS = ["fakegen"]
+            ;(() => {
+                const query = new URLSearchParams(location.search)
+                const project = (query.get("project") || query.get("p") || "").replace(/[^A-Za-z0-9_,-]/g, "").split(",")[0]
+                if (DIRECT_PROJECTS.indexOf(project) !== -1) document.documentElement.classList.add("direct")
+            })()
+        </script>
         <!-- What a link to the test unfurls into on social media and in chats.
              Read by crawlers that run no script, so it is the same for every
              link whatever its query says; a level with a preview of its own

@@ -2106,6 +2106,19 @@
         }
     })()
 
+    // A project that opens straight on its first item (`DIRECT_PROJECTS`, in
+    // the head of index.html, and `startDirect`) has its consent taken by the
+    // task's page rather than by the landing page's form, so **the run is
+    // begun when that page says consent was given** (its `consent` message,
+    // `beginRun`) and not before: nothing is kept in the browser or sent
+    // before it, as nothing is before Start on the way in through the form,
+    // and the frame's `timeOnset` is that moment. A run of such a project
+    // carried on after a reload has been begun already, and its frame is told
+    // so (`?consent=given`), so that the page skips its form. A run begun
+    // through the landing page's form is not, and the task asks for consent
+    // again: what that form describes is not that study.
+    const DIRECT_RUN = typeof DIRECT_PROJECTS !== "undefined" && DIRECT_PROJECTS.indexOf(battery) !== -1
+
     function renderFrame(question) {
         const layer = $("takeover")
         layer.hidden = false
@@ -2120,12 +2133,17 @@
         frame.className = "frame"
         frame.dataset.key = question.key
         frame.title = question.title || ""
-        frame.src = frameOverride || question.src
+        const src = new URL(frameOverride || question.src, location.href)
+        if (DIRECT_RUN && keeping) src.searchParams.set("consent", "given")
+        frame.src = src.href
         layer.replaceChildren(frame)
     }
 
     function dropFrame() {
         const layer = $("takeover")
+        // The class that held it up from the first paint (see index.html's
+        // head), which would hold it up hidden too.
+        document.documentElement.classList.remove("direct")
         if (layer.hidden) return
         layer.hidden = true
         layer.classList.remove("takeover--leaving")
@@ -2140,6 +2158,16 @@
         if (!frame || event.source !== frame.contentWindow) return
         const message = event.data || {}
         if (message.task !== question.task) return
+        if (message.kind === "consent") {
+            if (!keeping) beginRun()
+            if (!log[question.key]) log[question.key] = {}
+            log[question.key].timeOnset = new Date().toISOString()
+            keep()
+            return
+        }
+        // Nothing of a run not yet begun is taken: on a direct run that would
+        // be data given before consent, which the page never sends anyway.
+        if (!keeping) return
         if (message.kind === "trial") {
             if (!log[question.key]) log[question.key] = {}
             const so = log[question.key].response
@@ -4554,7 +4582,10 @@
     // Agreeing to take part carries on down rather than going back up: pressing
     // the button opens more water under the form and the page keeps sinking
     // into it while the quote closes over the top.
-    $("start").addEventListener("click", () => {
+    // The run begins, whichever way in: the Start button under the consent
+    // form, or a project that opens straight on its first item
+    // (`startDirect`).
+    function beginRun() {
         // Consent has been given and the run is about to begin, which is where
         // the answers start going out as they are given rather than at the end,
         // and where it is kept as it goes. A run kept from before is let go of:
@@ -4584,6 +4615,25 @@
                 })
                 .catch((e) => console.warn(e))
         }
+    }
+
+    // **A project that opens straight on its first item** (`DIRECT_PROJECTS`,
+    // in the head of index.html): no landing page, no consent form, no quote
+    // and no sinking, but its first item put up — a task over the whole
+    // window, the study's own page, which takes its consent itself. The run is
+    // begun when that page says consent was given (`DIRECT_RUN`, `framed`),
+    // not here. The back button is held from the first gesture on this page,
+    // as on a run carried on, since one that lands on the task's page inside
+    // the frame is not seen here.
+    function startDirect() {
+        showScreen("survey")
+        renderQuestion()
+        jump(0)
+        for (const kind of ["pointerdown", "keydown"]) document.addEventListener(kind, trapHistory, { once: true })
+    }
+
+    $("start").addEventListener("click", () => {
+        beginRun()
 
         document.body.classList.add("sinking")
         // Reading the height settles the water that class just opened, so the
@@ -4746,10 +4796,32 @@
     // link, a shared one included, and is picked up where it was left.
     const visitingLevel = !RESUMED && results.readLevelLink()
     const visiting = !RESUMED && !visitingLevel && results.readCardLink()
+    //
+    // A project that opens straight on its first item (`startDirect`) comes
+    // next. A run kept in this browser from the very same link is not let go
+    // of there, but carried on, by loading the link again with this tab
+    // marked, as the reload it stands in for: the page that comes up asks
+    // whose run it is (`welcomeBack`), and starting again from there comes
+    // back here with nothing kept. One kept from another link is let go of,
+    // as Start lets it go.
+    const direct = DIRECT_RUN && !visitingLevel && !visiting
     if (RESUMED) carryOn()
+    else if (direct && KEPT_RUN && KEPT_RUN.search === location.search) {
+        try {
+            sessionStorage.setItem(RESUME_TAB, "1")
+        } catch (e) {}
+        location.reload()
+        return
+    } else if (direct) startDirect()
     else {
         offerResume()
         if (visitingLevel) results.showLevelVisit(visitingLevel)
         else if (visiting) results.showVisit(visiting)
     }
+    // The dark the head of index.html put over everything for a project that
+    // opens on its first item is left to `dropFrame` while a task is up in it
+    // (taking it off would play the layer's fade in again over the page
+    // behind), and taken off here when there is none: the page is not
+    // starting that way after all.
+    if ($("takeover").hidden) document.documentElement.classList.remove("direct")
 })()

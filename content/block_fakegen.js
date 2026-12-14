@@ -6,14 +6,19 @@
 // rated for beauty and meaning. The task, its stimuli and its captions live in
 // their own repository (RealityBending/FakeGen, `experiment/`) and are served
 // from its own site, on the same domain as this one; nothing of it is copied
-// here. This file is the level around it: a briefing, the task in a frame
-// (`type: "frame"`, `renderFrame` in js/app.js), and the screen after it, with
-// the credit and the debrief.
+// here. This file is the level around it: the task in a frame over the whole
+// window (`type: "frame"`, `renderFrame` in js/app.js), and the screen after
+// it, with the credit and the debrief. The task's instructions are on its own
+// page, not in a briefing here, so that it reads as one page from the start.
 //
 // Asked by its own timeline (`?project=fakegen`, `TIMELINE_FAKEGEN` in
-// content/timeline.js): the task, then the demographics, all three at once, then
-// this file's interlude, after which the rest of the test is optional, General
-// first.
+// content/timeline.js), which opens straight on the task (`DIRECT_PROJECTS` in
+// the head of index.html): no landing page, no consent form and no quote
+// before it. FakeGen's page takes consent itself, for the Abyss levels after
+// it too, and the run is begun only when it says so (`DIRECT_RUN` in
+// js/app.js). Then the demographics, all
+// three at once, then this file's interlude, after which the rest of the test
+// is optional, General first.
 //
 // What the frame saves is FakeGen's own records, one a painting, as the answer
 // of one item (`FakeGen_Paintings`): a list, where every other answer is one
@@ -42,16 +47,6 @@ function fakegenCredit(run) {
 }
 
 defineBlock("fakegen", [
-    {
-        type: "briefing",
-        key: "Briefing_FakeGen",
-        text:
-            "<h2>The Gallery</h2>" +
-            "<p>You are going to see a series of paintings, one at a time. Each comes with a caption, like the " +
-            "notice beside a painting in a museum, saying what it is and who made it.</p>" +
-            "<p>Read the caption, then click on it (or tap it) to see the painting, and say how beautiful and how " +
-            "meaningful you find it. There are no right or wrong answers: it is your own taste that matters.</p>",
-    },
     {
         key: "fakegen",
         name: "The Gallery",
