@@ -31,6 +31,7 @@ A change usually needs one file out of one of them.
 | `content/timeline.js` | **The frame the rest of `content/` is written into, and what is asked when.** **There is a timeline per battery**, `TIMELINE_ALL` (everything, General then every other level in one fork of three, and what a link naming none walks) and `TIMELINE_MINT` (the study the ethics application is written for, asked only by `?project=mint`) and `TIMELINE_EMOREG` (`mint` with Storm & Calm and Truth & Lies added to its core, for the dissertations of 2026–27, asked only by `?project=emoreg`; see **The students**), written out in full each rather than one derived from the other, and `BATTERIES` naming them; also `ASIDE`, the levels `all` holds and does not ask, `HELD_TOGETHER`, the blocks that come and go as one (see **Batteries**), and `DEMOGRAPHICS`, the three blocks written on no level that open the run's first three places, whatever levels stand in them (see **The demographics open places**). A timeline is one entry per level, in order, naming that level's blocks — moving a block is moving its name from one line to another, and a block named nowhere here is never asked — **except an entry written `interlude: true`**, which is no level but blocks asked between the level before it and the one after (the interim on `mint`, see **The interim**). Each level also carries a `key` and a `name`: the key is what the saved file is written under (`ratings`, `qualityControl`) and never changes for the sake of the person reading it, the name is what the gauge's hover card, the results panel and the level screen call it (`levelName`, `levelTitle` in `app.js`) and is prose that may — and may carry `fork: n`, which puts it in order with the levels written next to it under the same `n`, the person choosing among `n` at a time (see **The fork**). A run of levels wrapped in `shuffle()` is asked in an order drawn for them instead (see **The drawn order**), which is why a timeline ends `.flat()`. Also `shuffle()` itself, which **draws nothing outside a browser** and hands the written order back — `data/synthetic/codebook.js` and `docs/build_slides.py` read this file too, and what they describe is what is asked rather than one draw of it. Also `WATER_SHARE`, the share of the scored levels that are in the water rather than in the rock (see **Beneath the floor**) — where the seabed falls is a share and not a flag on any level. Its colour on the gauge is not content — the stops run through one gradient by position (`levelColour`). Also `defineBlock()` and the `QUESTIONNAIRES` / `BLOCKS` the block files fill, `answerKey()` (the hash an item with a right answer carries in place of it — see **Right answers**, below), and, at the head of the file, an annotated skeleton of every field a block may carry. **Read that before editing anything in `content/`**; it says what the fields are, and this file says why. |
 | `content/block_*.js` | Every question, scale, colour and norm, **split by block** — one stretch of the run that moves as a piece — so the file to open is the thing being changed rather than the position it happens to be asked in. **Content changes go here and nowhere else.** Each is one `defineBlock("name", [ … ])` over an ordered list of entries: briefings and questionnaires, each carrying its own `key`. |
 | `content/block_UNUSED.js` | Questionnaires written but not asked, commented out, waiting on whatever they want before they can go in. Nothing in it defines a block, so nothing in it can be reached. |
+| `content/block_fakegen.js` | **A study whose task lives in another repository** (prototype, December 2026): FakeGen's paintings, run in a frame from `realitybendinglab.com/FakeGen/experiment/` (see **A task in a frame**), with the briefing before it and the interlude after it (`fakegen_interim`, the credit and the debrief). Asked by `?project=fakegen` alone. |
 | `content/block_pcs.js` | **Notes towards a level on phenomenological control, and nothing else yet** (November 2026): no block is defined and the file has no tag in `index.html`, so nothing loads it. Its header is the literature — what PC is, cold control theory, the PCS's ten items, scoring and norms, its correlates — and the plan for an everyday trait questionnaire of PC to ask in the PCS's place, the PCS being a recorded procedure this test cannot run. The idea started under **Control** in `README.md`. Waking it is a `defineBlock`, a tag and a name on a level. |
 | `js/account.js` | **The participant's account on the lab's hub, a copy of the hub's client** (`RealityBending/me`, edited there and never here; see **The account is the lab's, not this test's**). One global, `ACCOUNT` — `on` (the link carries `?account`, a pilot no participant meets), `signIn`, `claim`, `save` (the state and the dashboard's summary in one request), `loadState`, `dropState`, `code` (the account's code, written into every file as `account`), `offersEmail`, `deleteAccount` (the dashboard's, never called here) — plain `fetch` against Firebase and no SDK. Its tag names the app (`data-app="abyss"`). `app.js` calls it from `stow()`, `summary()`, `fetchKept()`, the Start button and the end of the run; `js/resume.js`'s `forgetRun` drops the state with the browser's copy, which is why it is loaded before that file. |
 | `js/resume.js` | **A run left partway through, kept in this browser, and the draws it was made from** (see **Carrying on**). Loaded before `content/`, since the seed has to be known before the timeline draws anything. It reads the kept run out of `localStorage` (`KEPT_RUN`, dropped once a week old or of another `RESUME_SHAPE`), decides whether this load carries it on (`RESUMED`: the tab was marked live and the link is the one the run began from), seeds `chance()` from it or afresh (`RUN_SEED`), and gives `forgetRun()`. Every draw that shapes a run comes off `chance()` — `shuffle()` in `content/timeline.js`, `formatMint`, and the item order and test-mode thinning in `app.js` — and nothing else in the file touches the run: what is kept and put back is `keep()` and `restore()` in `app.js`. Not an IIFE, for `draw.js`'s reason. |
@@ -153,7 +154,7 @@ around it at once:
 | Level 2–4 | `mint` (a briefing, then the items) → Brain-Body Axis. **One of the three levels of the core fork** (`fork: 2` over a drawn order), so it is met second, third or fourth as the draw and then the person decide |
 | Level 2–4 | `bait` — a briefing, the AI knowledge, technical-understanding and usage singles (the understanding single carries a key of its own, `BAIT_Understanding`, so it cannot stack onto the old `BAIT_UnderstandingAI` it replaces), then the shuffled BAIT statements (the union of the 2.1B and 2.2 administrations, under the harmonised item names of the pooled validation, plus its attention check). Scored as the BAIT-8 — AI Realism, AI Enthusiasm, AI Apprehension — and read back as one of three archetypes (see below) |
 | Level 2–4 | `mood` and `health` in a random order, then `hitop`. `mood` is a briefing, then `phq4` and `sleep` (the SQS single, asked and scored but shown nowhere; the CDS-2 and the PCL-2 sit commented out in the same file) and `health` is a briefing, then the list of psychiatric diagnoses and treatments (`psychiatric`, keyed `Psychiatric_Diagnoses` / `Psychiatric_Treatment` and asked and saved but scored and fed back nowhere; the SSS-8 and the somatic medical history sit commented out in the same file). Then `hitop`: a briefing (widening from the last few weeks to the last year, and saying what follows is asked as spectra rather than categories) and the HiTOP-BR (`hitopbr`), 45 statements about the last twelve months on a 4-point scale, scored as six spectra. `phq4` and `hitopbr` are read back together as **the climb** (see below), the level's one section — three of the spectra and the PHQ-4's fortnight drawn into one hill; the other three spectra, sleep and self-rated health are fed back nowhere. (A row per spectrum reads like a verdict, so there is none.) **The spectra carry plainer names than the HiTOP's own** — Bodily Complaints, Emotional Intensity, Unusual Experiences, Solitude, Impulsivity, Dominance, for Somatoform, Internalizing, Thought Disorder, Detachment, Disinhibition, Antagonism — one for one, so nothing about the scoring changes; the mapping is written above the norms in the block file. The one questionnaire whose norms are **not** invented — they are the development-sample means and SDs of Simms et al. (2026) — kept for analysis, and written `profile: false` too, so the six stay off the whole-run web. Item keys are the package's item numbers under the app's prefix (`HITOP_01`…`HITOP_45`), so a saved file scores with `score_hitopbr()` once the columns are renamed `HBR_nn` |
-| Between 4 and 5 | `interim`, on `mint` alone — **no level**, an interlude between the core and the rest (see **The interim**, below): a briefing celebrating the end of the main part of the study, `Interim_SurveyAccuracy`, `Interim_SurveyComparison` and `Interim_Comments` (the closing's three questions, under keys of their own), and `Briefing_Onward`: the debrief, the SONA credit link for a run from `?source=SONA`, and the cards on which the first of the optional levels is chosen. Asked at the head of level 5 whatever stands there, and counted in none of its accounting |
+| Between 4 and 5 | `interim`, on `mint` alone — **no level**, an interlude between the core and the rest (see **The interim**, below): a briefing celebrating the end of the main part of the study, `Interim_SurveyAccuracy`, `Interim_SurveyComparison` and `Interim_Comments` (the closing's three questions, under keys of their own), and `Briefing_Onward`: the SONA credit link first for a run from `?source=SONA` (and a pill on the banner after it until pressed), the debrief, and the cards on which the first of the optional levels is chosen. Asked at the head of level 5 whatever stands there, and counted in none of its accounting |
 | Level 5–9 | `hexaco` → Character: a briefing, then the HEX-ACO-18 (`hexaco18`, 18 items, the HEXACO on its own 5-point scale, named "Character" on screen). **Read back in full**, as a spider chart with a row per domain, and its six domains take axes on the whole-run web. The domains carry **plain names** — Honesty-Humility and Emotionality as published, then Sociability, Patience, Diligence and Curiosity for eXtraversion, Agreeableness, Conscientiousness and Openness — because a dimension is one name across the run and the FIPI has the Big Five words on level 1, and because the HEXACO's constructs are not the Big Five's anyway (its Agreeableness is patience and forgiveness); the mapping is written above the questionnaire in the block file, and the item keys still name the facet. The Mini-IPIP6 (`ipip6`) sits commented out in the same file. **Dealt in among the HEXACO's items is the KSE-G** (`KSEG_Positive_1`…`KSEG_Negative_3`), six social-desirability statements — three exaggerating positive qualities, three minimising negative ones — there to blend in, which is why they are items of that questionnaire rather than a questionnaire of their own. They carry **no `dimension`**: nothing reads a score off them, the total is taken at analysis time with the Negative three reversed, and one handed back would only teach the next answer. The BSDS sits commented out beside them, one of its items being the KSE-G's almost word for word |
 | Level 5–9 | `archetypes` — a briefing, then the **Open Source Archetype Indicator – Pearson-Marr (OSAI-PM)**: twelve three-item scales after Pearson and Marr's twelve-archetype framework (Idealist, Sage, Seeker, Revolutionary, Magician, Warrior, Realist, Jester, Lover, Creator, Ruler, Caregiver), an open paraphrase written from public descriptions of the framework rather than from the PMAI's items, to be validated independently of it. The only scored questionnaire in the app **written without norms on purpose**, and the only one fed back anyway: read back as a wheel (see below) |
 | Level 5–9 | `primals` — a briefing, then two questionnaires asked back to back on one scale: the **PI-18** (`pi18`, Clifton & Yaden, 2021), the validated short form of the 99-item Primals Inventory — eighteen statements about the character of the world on its own 0-5 agreement scale, seven reverse-keyed, **written in the fixed order the short form was validated in** (`shuffle: false`, the only questionnaire in the app that holds its own order), read back as **the sea** (see below) and nothing else — no rows, no standings, one vote on the picture; and the five **tertiary primals that cluster under none of those three** (`primals_tertiary` — Acceptable, Changing, Hierarchical, Interconnected, Understandable), 22 items taken whole from the PI-99, which is what the inventory's own instructions recommend for reaching them. The two are separate questionnaires because they are two instruments asked two ways, and because the broader primals are meant to precede the narrower ones. The inventory's headline primal, overall **Good** world belief, is *not* a fourth set of items but a composite of the PI-18's own (all six Safe, all seven Enticing, `PI_Alive_1` and `PI_Alive_4`) — an item here carries one dimension, so rather than ask anything twice or teach the engine a second way to score, Good is left to analysis time: the keys name the primal and count within it (`PI_Safe_1`) with Clifton's own label beside each in the block file, so his published code computes it from a saved file after one rename. Safe, Enticing and Alive take axes on the whole-run web; the five neutral primals are written **both** `profile: false` and `results: false`, so they are asked, scored and saved and fed back nowhere — five percentile rows under the sea would be a second, plainer answer to the question the picture has just answered. The level is therefore one section, and `markLone` hides its name |
@@ -199,6 +200,12 @@ timeline were measured when the demographics were on General, Brain-Body
 Axis and Mood & Health**, which the next pilot's timings will correct.
 `data/synthetic/codebook.js` places them by the same rule, for a run no link
 started on, so the deck's Content table writes them at levels 1, 2 and 3.
+**A timeline may write them in an interlude instead** (`fakegen`, December
+2026), which then asks all three there, in the order written, and nowhere
+else: `fakegen` asks them after its task and before its credit. They stay
+the place's (counted towards the level after the interlude, as any
+demographics are towards theirs) rather than the interlude's, so `INTERLUDED`
+leaves them out; `codebook.js` restates the rule.
 
 **The interim.** `mint` is a core the ethics application asks of everybody
 and an optional rest, and the interim (`content/block_interim.js`) is the
@@ -212,20 +219,32 @@ then `Interim_SurveyAccuracy`, `Interim_SurveyComparison` and
 `Interim_Comments` — the closing's three questions, asked again under keys of
 their own, so that somebody who stops after the core has answered them and
 each stretch of the run has its own answer — and last `Briefing_Onward`, which is three things on one screen, so
-that most people, who stop here, meet one screen and not three. First **the
+that most people, who stop here, meet one screen and not three. First, for
+a run from SONA alone, **the SONA credit**; then **the
 debrief** the ethics application promises everybody who finishes the study,
 in two paragraphs (the aim, what interoception is, the MINT's format drawn at
 random, that the results are descriptions and no diagnosis, confidentiality,
 the two contacts on the consent sheet, and the Samaritans, Mind and the
 University's wellbeing pages as support, its links opening in a new tab),
 read before the choice to stop (a run on `all`, which has no interim, reads
-it at the foot of the consent form instead); then the SONA credit, for a run from SONA;
-then "What next?", saying that everything from here is optional, **whose way
+it at the foot of the consent form instead); then "What next?", saying that everything from here is optional, **whose way
 on is the choice of the first optional level** rather than a button — the
 cards under the box. **A run whose link says `?source=SONA`** (any case) is
-offered its credit between the debrief and the choice: a box with a button
-linking to SONA in a new tab, the participant code on the end, and "earn no
-further credit" in the "What next?" line under it, as the consent sheet promises. The text is worded from the run for that (see
+offered its credit before anything else on the screen, as "Step 1 · before
+you go on" (the choice being "Step 2 · optional", `.briefing__step`): a box lit
+green with a graduation cap, "Claim your SONA credit", a line saying it is
+theirs whatever they do next and to claim it before closing the page, and a
+button linking to SONA in a new tab, the participant code on the end, and
+"earn no further credit" in the "What next?" line, as the consent sheet
+promises. **It stood between the debrief and the cards until December 2026**,
+in a gold box, which put the button below the fold on a laptop and more than
+a screen down on a phone; 99 of the 129 SONA runs that reached the screen by
+then closed the tab on it, and credits were missed. **Once its link is
+pressed** the box says so instead ("Credit claimed", a tick, and the link
+again as "press here again" in case SONA did not open): both states are
+written in the text, `pressedCredit` in `app.js` turns one into the other a
+moment after the press (`briefing__credit--claimed`), and the text, drawn
+again, reads `run.credited` (whether `timeCredit` holds a press). The text is worded from the run for that (see
 **A question may word itself from an earlier answer**); nobody else sees any
 of it. **The link** (`SONA_CREDIT`, at the head of
 `content/block_interim.js`) is the client-side completion URL of the study on
@@ -246,8 +265,20 @@ staged at once, since the tab is often closed straight after (a link opened
 from the right-click menu is not seen). Before then a press was recorded
 nowhere, and a participant who reached the screen and never pressed it — a
 credit "Awaiting Action" on SONA, which then has to be granted by hand — may
-not have read the screen. A SONA participant who goes on without claiming it
-is not offered it again at the end of the run. It is written on the timeline between the two forks as an
+not have read the screen. **A SONA participant who goes on without claiming it
+is reminded until they do** (December 2026; before, nothing offered it again):
+the briefing carries `credit`, a function of the run giving the link or null,
+and once that briefing has been left without a press, a pill on the banner
+(`#unclaimed`, `drawUnclaimed`, `.unclaimed` in `style.css`) — a green dot
+beating out of it and "Claim your credit ↗", "Credit" alone on a phone and
+beside the account — offers the same link on every screen after it, the
+level screens and the end of the run included, until it is pressed, here or
+there. A press on the pill is recorded like one in the box. It is not drawn
+over the briefing itself, which offers the credit first, and is drawn on every
+item and every screen swap, so a run carried on finds it again. It goes in
+the banner's right-hand corner, where the account would be; beside the
+centred name it fits from a 320px phone up (measured December 2026), so a
+longer word wants measuring again. It is written on the timeline between the two forks as an
 **interlude** (`{ interlude: true, blocks: ["interim"] }`), which is no level:
 `PLAN` takes it off the level list and puts it at the head of the first place
 written after it, as that place's `opening` and ahead of any demographics
@@ -383,7 +414,8 @@ never be drawn before the answer it words itself from is there. Wording a
 question is not answering one — the accessor only reads. **It is handed the
 run as well**, a second argument (`runFacts` in `app.js`): `run.participant`
 and `run.source`, the code and the source already made safe where the link
-was read, so they may go into an `href`. The interim's onward briefing is the
+was read, so they may go into an `href`, and `run.credited`, whether a credit
+link has been pressed yet. The interim's onward briefing is the
 one text that reads it, to offer the SONA credit (see **The interim**).
 
 **Types.** Every item has a `type`, which is the whole of what decides how it
@@ -457,6 +489,36 @@ one refused.)
 A Likert scale and a list of countries are both `"choice"`: they differ in what
 is written on the buttons and in nothing the engine can see, and giving them
 separate types would be a distinction with no behaviour behind it.
+
+**A task in a frame** (`type: "frame"`, `renderFrame`; prototype, December
+2026) is a whole experiment of another of the lab's repositories run as one
+item: its page, served from its own site (`format.src`), in an `<iframe>`
+**over the whole window** (`#takeover`, z-index 60: over the banner, the shelf
+and the gauge, under the welcome-back card; a 10px rim of the dark round it,
+none on a phone), so that it is met as a page of its own rather than as a part
+of the descent (asked for so, December 2026), which runs its own trials
+and tells this page about them by `postMessage`, signed with `format.task` —
+`trial`, one record as it is done, staged at once (written into `log` and not
+`responses`, so the item is not counted answered), and `end`, every record,
+which `answer()` takes as the item's answer: **a list of the task's own
+records**, the one answer in the file that is neither a value nor a list of
+values, which `preprocess.R` does not yet read. Only the frame's own window is
+listened to (`event.source`). The layer sits outside `#app`, since a transform
+or filter left on the survey screen by its animations would hold a fixed box
+inside it; the survey screen goes on underneath with the item on it, empty,
+and the layer fades back to it over the answer's hold and is dropped with the
+item (`dropFrame`, from `renderQuestion` and `showScreen`). The frame **is kept
+while the item is drawn again**, and is **a wall for the back button both
+ways** (`backTo`), since leaving it drops the
+trials done and coming back starts the task over — as a reload does: a run
+carried on restarts the task from its first trial in a new frame. A local copy
+of the Abyss can point every frame at a local copy of the task with
+`?frame=<address>`, honoured only when both are on localhost. The one there
+is FakeGen's paintings (`content/block_fakegen.js`, the `fakegen` project): the
+task, its stimuli and its captions stay in `RealityBending/FakeGen`, served at
+`realitybendinglab.com/FakeGen/experiment/`, and that page tells only a page
+on the lab's own sites or localhost (`HOSTS` in its `experiment.js`). Nothing
+scores the list yet, so the level opens no results and is not on the gauge.
 
 **One screen, one item, one answer**, and nothing yet puts two on a screen.
 The shelved sexuality scenarios are asked twice (a fantasy and an
@@ -2695,6 +2757,16 @@ wrote). A lookup across every timeline (`everywhere`) meets them in the order
 must be written alike on each, which is the rule above. **A project's name
 wants to be a word**: a number is put ahead of every other key, and read back
 as a number by R and Excel out of its `clean/` file.
+**`fakegen`** (`TIMELINE_FAKEGEN`, prototype, December 2026) is a study whose
+task is FakeGen's, in a frame (see **A task in a frame**): the task, then the
+three demographics together and its own interlude (`fakegen_interim`: a
+thank-you, one seriousness question, then the credit, a draft debrief and the
+way on), then General and `all`'s fork less `ASIDE`. **It draws nothing of
+its own**: its fork is `all`'s entries, copied, in the order `all` has just
+drawn them, so adding it moved no draw after it and kept runs still deal out
+the same. General is not in the fork because the level before a fork's first
+chosen slot must be scored and the task's level is not. Its credit
+(`FAKEGEN_CREDITS`) is empty until the study has one.
 `data/synthetic/codebook.js` walks `mint` and no other, so the deck's Content
 table (which the ethics application points at) and a synthetic run describe
 the study's test rather than the default. Files

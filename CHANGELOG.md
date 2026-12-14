@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.1 — 14 December 2026
+
+The SONA credit is harder to miss. Nothing asked changes, and a run kept partway through carries on.
+
+- **The credit comes first on the screen that ends the core**, as "Step 1 · before you go on", in a green box over
+  the debrief, with "What next?" and the cards as "Step 2 · optional" under it. It stood between the debrief and the
+  cards, below the fold on a laptop and more than a screen down on a phone. Once its link is pressed, the box says
+  "Credit claimed" and keeps the link as a way to press it again.
+- **A SONA run that goes on without pressing it is reminded**: a "Claim your credit ↗" pill on the banner, on every
+  screen after, until it is pressed. A press there is saved in `timeCredit` like one in the box.
+
 ## 1.1.0 — 12 December 2026
 
 Between semesters, after the first SONA collection of the MINT follow-up closed. `mint` asks what it asked under

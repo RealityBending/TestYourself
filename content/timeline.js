@@ -38,7 +38,10 @@
              text: "<h2>…</h2><p>…</p>", // what the next stretch is about. Its
                                          // continue response and timings are recorded.
              celebrate: true,            // optional: a milestone rather than a pause,
-           },                              // lit in gold, sprays out of its heading
+                                         // lit in gold, sprays out of its heading
+             credit: (run) => "https://…", // optional: a platform's credit offered on
+           },                              // it, or null; once it is left unpressed, a
+                                         // pill on the banner offers it until pressed
          {
              key: "example",             // what a score is traced back by
              name: "Interoception",      // what the results screen calls it
@@ -151,7 +154,9 @@
    Types: `"choice"` and `"input"` are read off the format. `"multi"`,
    `"curve"`, `"slider"` and `"grid"` (see `gridOf` in block_sex.js) are
    written, on the item or its questionnaire, and `"briefing"` only on a block
-   entry.
+   entry. `"frame"` is a task served by another page, run in a frame and
+   answered by its messages, with `format: { src, title, task }` (see
+   block_fakegen.js).
    ========================================================================== */
 
 // Every questionnaire and block, filled in by the block files loaded after
@@ -335,7 +340,30 @@ const TIMELINE_ALL = [
 // timeline that writes one of them asks it (the `emoreg` project asks the
 // `lies` and `emoreg` blocks).
 // `?only=`, `?skip=` and `?start=` are under **Batteries** in AGENTS.md.
-const BATTERIES = { mint: TIMELINE_MINT, emoreg: TIMELINE_EMOREG, all: TIMELINE_ALL }
+// **`fakegen`** (prototype, December 2026): a study whose task is another
+// repository's — FakeGen's paintings, in a frame (content/block_fakegen.js) —
+// asked first, then the demographics, all three together, written in the
+// interlude so that they come after the task and before the credit, then the
+// study's own interlude. What follows is optional: General, then the rest as one
+// fork of three. General is not in the fork because the level before a fork's
+// first chosen slot has to be scored (app.js throws otherwise), and the task's
+// level is not. Asked only by `?project=fakegen`.
+//
+// **It draws nothing of its own**: the fork is `all`'s, in the order `all` has
+// just drawn, less the levels `all` holds aside. Every draw comes off one seeded
+// stream (`chance()`), so a timeline that shuffled here would move every draw
+// after it — the item orders and the MINT's format among them — and a run kept
+// partway through would no longer deal out the same (1.1.0's `emoreg` did that).
+const FAKEGEN_FORK = ["BrainBody", "AIExpertise", "MoodHealth", "Character", "Archetypes", "World", "Regulation", "Opinions"]
+const TIMELINE_FAKEGEN = [
+    { key: "FakeGen", name: "The Gallery", blocks: ["fakegen"], minutes: 8 },
+    { interlude: true, blocks: ["demographics1", "demographics2", "demographics3", "fakegen_interim"] },
+    { key: "General", name: "General", blocks: ["fipi", "singles"], minutes: 3 },
+    TIMELINE_ALL.filter((entry) => FAKEGEN_FORK.indexOf(entry.key) !== -1).map((entry) => Object.assign({}, entry)),
+    { key: "Closing", name: "Closing", blocks: ["closing"] },
+].flat()
+
+const BATTERIES = { mint: TIMELINE_MINT, emoreg: TIMELINE_EMOREG, all: TIMELINE_ALL, fakegen: TIMELINE_FAKEGEN }
 const ASIDE = ["hyborian", "dark", "lies", "deeds", "wronged", "sex", "emoreg"]
 
 // The demographics open the run's first three levels, one apiece and in this

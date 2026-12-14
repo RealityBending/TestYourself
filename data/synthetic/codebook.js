@@ -62,12 +62,20 @@ const timeline = written.filter((entry) => !entry.interlude)
 // both places, so a change to one wants the same here.
 const places = timeline.filter((entry) => entry.blocks.indexOf("closing") === -1)
 const opening = places.map(() => [])
-const interluded = written.filter((entry) => entry.interlude).flatMap((entry) => entry.blocks)
+// A timeline may write the demographics in an interlude (`fakegen`), which then
+// asks them there and nowhere else; they still count as the place's, not as
+// the interlude's (`INTERLUDED` in app.js).
+const interluded = written
+    .filter((entry) => entry.interlude)
+    .flatMap((entry) => entry.blocks)
+    .filter((name) => content.DEMOGRAPHICS.indexOf(name) === -1)
 for (const interlude of written.filter((entry) => entry.interlude)) {
     const after = places.findIndex((entry) => entry.written > interlude.written)
     if (after !== -1) opening[after].push(...interlude.blocks)
 }
-content.DEMOGRAPHICS.forEach((name, at) => opening[Math.min(at, places.length - 1)].push(name))
+content.DEMOGRAPHICS.forEach((name, at) => {
+    if (!opening.some((one) => one.indexOf(name) !== -1)) opening[Math.min(at, places.length - 1)].push(name)
+})
 places.forEach((entry, at) => (entry.blocks = opening[at].concat(entry.blocks)))
 
 // An item out of a demographics block or an interlude belongs to the place and

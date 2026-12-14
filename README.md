@@ -151,7 +151,9 @@ Not asked yet. "Partly there" names what the test already asks on the same groun
 | Unusual experiences    | Altered states of consciousness, psychedelic use               |                                                                                                                                                               |                                                                                                                  |
 | Reality                | Fake news and reality                                          | A level of its own: see below                                                                                                                                 | CMQ's Suspicion (Where You Stand), BAIT (AI Attitudes)                                                           |
 | Identity               | Masculine–feminine                                             |                                                                                                                                                               |                                                                                                                  |
+| Appearance             | Face shape and features                                        | A level of its own, with BMI and perhaps a photo: see **What does your face say about you?**, below                                                           |                                                                                                                  |
 | Hormones               | Menstrual cycle phase, contraceptive use, last sexual activity | For females. Needs a line saying why it is asked (conscious experience is shaped by hormonal state, which influences cognition and emotion) and a way to skip |                                                                                                                  |
+| Body                   | Intuitive eating                                               | IES-2 (Tylka & Kroon Van Diest, 2013), the second version: 23 items, four subscales. Its Reliance on Hunger and Satiety Cues is the interoceptive part        | MINT's satiety items (Brain-Body Axis)                                                                           |
 | Sleep                  | Parasomnias and boundary failures                              | IOWA / MPS. **Ask Giulia about the validation of her scale**                                                                                                  |                                                                                                                  |
 | Sleep                  | Sleep health                                                   | SATED                                                                                                                                                         | SQS single (Mood & Health)                                                                                       |
 | Sleep                  | Dreams                                                         | DIQ                                                                                                                                                           |                                                                                                                  |
@@ -436,6 +438,61 @@ folding them into Mind & Heart would make a level already three questionnaires l
   which somebody on a phone on a bus does not have. The proxies, if neither: the SSS (Kotov et al., 2004, under
   Suggestibility above), absorption (the TAS; Tellegen & Atkinson, 1974) and the Creative Imagination Scale (Wilson &
   Barber, 1978), whose suggestions are scored by the person who heard them.
+
+**What does your face say about you?**, a possible level of its own: physiognomy, the oldest personality test there is, put
+to the test. The temperament card on General already shows Lavater's faces and says the idea has been debunked; this would
+be its sequel, asking what somebody's face is like, telling them what face-reading old and new would make of it, and setting
+that against what the rest of the run measured. Some of its claims are not quite dead, which is what makes it worth asking.
+The literature below is from memory: check before citing.
+
+- *What it asks*: the face as the person sees it, a feature at a time, each rated on a slider over a drawn face that changes
+  as it moves — a mask going from oval to square, from faint brows to heavy ones, from lopsided to symmetrical — so that what
+  a rating means is seen rather than read, and a "square" face means the same to everybody. Shape (oval to square, long to
+  wide, the second being the facial width-to-height ratio by eye), brows (faint to prominent), jaw, eyes (close-set to
+  wide-set), lips, nose and symmetry. The face is drawn, one neutral face for everybody, so that it shows the feature and
+  not a person. Then height and weight, for BMI: a wide face is partly a heavy one (Coetzee et al., 2010, on the facial cues
+  to weight), so anything read off width wants weight held constant before it means anything. Self-reported weight runs
+  low, which is fine for a covariate. Age and gender are in the demographics already.
+- *A new way of answering*: the slider with a face on it is a new `type`, with a line in `SCALES` and `SPRAYS` and a
+  renderer of its own, or a slider whose format carries the drawing.
+- *What it would read back*, three kinds of claim, kept apart:
+  - **The old physiognomy**: what the face-readers of the 1700s, and their Greek and Chinese forebears, said a square jaw
+    or heavy brows meant. Unfounded, and said so, as on the temperament card.
+  - **The new physiognomy**, the borderline research: the facial width-to-height ratio with aggression and unethical
+    behaviour in men (Carré & McCormick, 2008; Haselhuhn & Wong, 2012), small in Geniole et al.'s (2015) meta-analysis and
+    nothing with self-reported traits in Kosinski's (2017) 137,000 people; symmetry with extraversion (Pound et al., 2007);
+    and distinctive, thick brows with grandiose narcissism (Giacomin & Rule, 2019). Each with its effect size beside it.
+  - **What strangers would guess**, perhaps the better frame. People agree about a face at a glance — trustworthy,
+    dominant, competent (Willis & Todorov, 2006; Oosterhof & Todorov, 2008) — and are mostly wrong (Todorov, 2017, *Face
+    Value*). "This is what people assume about you before you speak" is a claim about impressions, which holds, rather
+    than about character, which does not, so it needs no disclaimer, and it is the more useful thing to know.
+  - Each claim then set against what the person's other levels measured (Sociability, Patience and Honesty-Humility on
+    Character, Pride if Light & Dark is asked): "your face says…, your answers say…". That comparison is the payoff, and
+    what would be shared.
+- *The disclaimer and the vote*: a vote under each prediction is the star sign's Barnum probe again, and a line saying the
+  research is mostly debunked would move the votes, which is why the star card says nothing about astrology. So either the
+  verdict comes after the vote, the comparison with what was measured doing the debunking, or the level is not a probe and
+  the disclaimer goes first. Decide before writing it.
+- *A photo, to check*: the person uploads a picture of their face, the same features are measured off it, and they are told
+  how right they were about their own face — self-perception as a performance, like the confidence item under **Fake news
+  and reality**. People pick a flattered version of their own face as the real one (Epley & Whitchurch, 2008), so the
+  likely finding is that they see themselves as more symmetrical than they are.
+  - **Measured on the device rather than stored.** The page has no server, and a face is the most identifying thing the
+    study could hold: stored, it makes every run with a photo identifiable, which the anonymity the study is argued on
+    cannot survive, and DataPipe files everything into a Zenodo deposit that is meant to be published. A face-landmark
+    model run in the browser (MediaPipe's Face Landmarker, 478 points, Apache 2.0, a few megabytes) gives the ratios and
+    the symmetry in a second, and only the numbers leave the page. It would be the page's second dependency, so vendored
+    and pinned like DataPipe's client, with the level going on without it. Keeping the photos themselves, to measure them
+    again or have raters judge them, wants a server and an application of its own.
+  - **What a phone photo can be trusted for**: a selfie at arm's length distorts the face (a nose about 30% wider at 30 cm
+    than at 1.5 m; Ward et al., 2018), and a turned head or a smile changes every ratio, so it wants a frontal, neutral,
+    evenly lit picture from a set distance, checked before it is measured: the landmarker gives the head's pose, and its
+    blendshapes say whether the face is smiling.
+- *Kept out*: anything read off a face about sexual orientation, politics or criminality, which is where the
+  machine-learning end of the field has gone (Wu & Zhang, 2016; Wang & Kosinski, 2018) and where the claims are the most
+  contested and the most harmful to repeat.
+- *Before it goes in*: in no ethics application. Height and weight are health data under Article 9, like the psychiatric
+  list on Mood & Health.
 
 ## Pop-Culture Hooks
 

@@ -815,6 +815,19 @@
         with a cause from one without — the reason the two are asked
         together — so nothing on screen may call it a victim mentality, and
         a reading, if there is ever one, is a feeling and not a verdict.
+        WHAT IT TAKES OF THE TIV, AND WHAT IT DOES NOT. The TIV's 22 items
+        are six apiece for need for recognition, moral elitism and lack of
+        empathy and four for rumination, under one second-order factor on
+        which moral elitism loads weakest (.54, against about 1 for the
+        other three, in Gabay et al.'s model). The eight items here reach
+        need for recognition (wronged more than most, the wrong never
+        acknowledged), touch rumination (`Victimhood_People_Unpaid`) and
+        moral elitism (the reversed `Victimhood_People_Share`, one's own
+        part in a falling-out denied) at an item each, and leave out lack
+        of empathy, which is Coldness on this level already (the TriPM
+        items in `sd4`). So Grievance is the sense of being wronged and not
+        the TIV, and is never read or reported as it; the TIV itself, whole,
+        is the measure to ask if a study wants the trait as published.
 
      3. VULNERABLE NARCISSISM, the trait — `hsns`: four of the Hypersensitive
         Narcissism Scale's ten (Hendin & Cheek, 1997, JRP 31; 5-point

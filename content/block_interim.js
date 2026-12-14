@@ -4,8 +4,10 @@
 // SONA's own survey code only when the study's link on SONA brings it, so
 // that link has to say `?pid=%SURVEY_CODE%` beside `&source=SONA&project=mint`
 // — without it the code is one the app made, and SONA grants nothing for it.
-// Offered only to a run whose link says `?source=SONA` (any case), under the
-// debrief and over the choice to go on (`Briefing_Onward`).
+// Offered only to a run whose link says `?source=SONA` (any case), first thing
+// on the screen that ends the core (`Briefing_Onward`), over the debrief and
+// the choice to go on, and after it on the banner for as long as it is not
+// pressed (`credit` on that briefing).
 //
 // **It is written encoded**, reversed and then base64, because its
 // `credit_token` is what lets SONA grant the credit and this file is public.
@@ -137,15 +139,25 @@ defineBlock("interim", [
     // before the choice to stop or go on. Its links open in a new tab, so
     // following one leaves the run where it is.
     //
-    // A run whose link says `?source=SONA` is offered its credit under it,
-    // since this is where most people stop: a link to SONA in a new tab, their
-    // code on the end of it (`sonaCredit`, above), and the line the consent
-    // sheet and the ethics application promise, that going on earns no more
-    // of it. The text is worded from the run (`run.source`,
-    // `run.participant`) for that, as an item is worded from an answer. The
-    // link is written `data-credit`, which is what has its presses saved
-    // (`timeCredit` in js/app.js): SONA knows whether the credit was granted,
-    // and the file is the only place to say whether its link was pressed.
+    // A run whose link says `?source=SONA` is offered its credit before
+    // anything else on it, since this is where most people stop: a link to
+    // SONA in a new tab, their code on the end of it (`sonaCredit`, above), as
+    // step 1, the choice of what comes next being step 2, with the line the
+    // consent sheet and the ethics application promise, that going on earns no
+    // more of it. It stood between the debrief and the cards until December
+    // 2026, which put it below the fold on a laptop and more than a screen down
+    // on a phone, and SONA participants who stopped here left without it. The
+    // text is worded from the run (`run.source`, `run.participant`) for that,
+    // as an item is worded from an answer. The link is written `data-credit`,
+    // which is what has its presses saved (`timeCredit` in js/app.js): SONA
+    // knows whether the credit was granted, and the file is the only place to
+    // say whether its link was pressed. Once it has been (`run.credited`), the
+    // box says so instead and keeps the link as a way to press it again; both
+    // are written, and the engine turns one into the other on the press.
+    //
+    // `credit` is the same link, or nothing for a run that is owed none: what
+    // the engine reads to go on offering it on the banner, on every screen
+    // after this one is left, until it is pressed.
     //
     // The way on is not a button but the choice of what comes next
     // (`onward`): while a fork is still to fill the place this opens, its
@@ -157,9 +169,34 @@ defineBlock("interim", [
         type: "briefing",
         key: "Briefing_Onward",
         onward: true,
+        credit: (run) => (/^sona$/i.test(run.source) ? sonaCredit(run.participant) : null),
         text: (answer, run) => {
             const sona = /^sona$/i.test(run.source)
+            const link = sona ? sonaCredit(run.participant) : ""
             return (
+                (sona
+                    ? '<div class="briefing__credit' +
+                      (run.credited ? " briefing__credit--claimed" : "") +
+                      '">' +
+                      '<div class="briefing__credit-ask">' +
+                      '<span class="briefing__credit-icon" aria-hidden="true">🎓</span>' +
+                      '<p class="briefing__step">Step 1 · before you go on</p>' +
+                      "<h2>Claim your SONA credit</h2>" +
+                      "<p>You have finished the main part, so the credit is yours whatever you do next. Claim it before " +
+                      "you close this page: it opens SONA in a new tab and leaves this one where it is.</p>" +
+                      '<a class="btn" data-credit href="' +
+                      link +
+                      '" target="_blank" rel="noopener">Claim your SONA credit ↗</a>' +
+                      "</div>" +
+                      '<div class="briefing__credit-done">' +
+                      '<span class="briefing__credit-tick" aria-hidden="true">✓</span>' +
+                      "<h2>Credit claimed</h2>" +
+                      '<p>Thank you. If SONA did not open, <a data-credit href="' +
+                      link +
+                      '" target="_blank" rel="noopener">press here again</a>.</p>' +
+                      "</div>" +
+                      "</div>"
+                    : "") +
                 "<h2>About this study</h2>" +
                 "<p>This study is validating a new questionnaire of <b>interoception</b>: how you sense and make " +
                 "sense of the signals from inside your body, such as your heartbeat, your breathing or your stomach, " +
@@ -176,16 +213,8 @@ defineBlock("interim", [
                 "to listen, and so are the University of Sussex's " +
                 '<a href="https://student.sussex.ac.uk/wellbeing/" target="_blank" rel="noopener">health and ' +
                 "wellbeing services</a> for its students.</p>" +
-                (sona
-                    ? '<div class="briefing__credit">' +
-                      "<p>Your SONA credit is for the main part, which you have finished, so it is yours whatever you " +
-                      "do next. Claim it now, in a new tab, before you go on or close this page.</p>" +
-                      '<a class="btn" data-credit href="' +
-                      sonaCredit(run.participant) +
-                      '" target="_blank" rel="noopener">Claim your SONA credit ↗</a>' +
-                      "</div>"
-                    : "") +
                 '<div class="briefing__next">' +
+                (sona ? '<p class="briefing__step">Step 2 · optional</p>' : "") +
                 "<h3>What next?</h3>" +
                 "<p>The test goes on, and every level will reveal something new about you. They are optional" +
                 (sona ? " and earn no further credit" : "") +

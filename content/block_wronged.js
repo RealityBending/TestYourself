@@ -120,7 +120,10 @@ defineBlock("wronged", [
     // less than one's due) and cynical distrust (the Cook-Medley hostility
     // scale's "most people will use somewhat unfair means to gain profit").
     // None of the three is asked as published, so nothing here is pooled
-    // with their data. Two faces, four items each, one reversed on each, all
+    // with their data. Of the TIV's four components the items reach need
+    // for recognition, touch rumination and moral elitism at an item each
+    // and leave out lack of empathy (Coldness, in `sd4`), so Grievance is
+    // not the TIV and is never reported as it (THE RECEIVING END). Two faces, four items each, one reversed on each, all
     // shuffled together so that four statements about the system do not
     // arrive in a row and say what they measure; one dimension until a crowd
     // says the faces are two, which an analysis can split off the keys'

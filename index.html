@@ -77,6 +77,23 @@
              dashboard brings it back. -->
         <a class="me" id="account" href="../me/?account" hidden></a>
 
+        <!-- A platform's credit not yet claimed, on the banner beside the
+             account, once the screen that offers it has been left without it
+             (`drawUnclaimed`, app.js): the same link, so a press here is
+             recorded like a press there, and it goes once there is one. -->
+        <a
+            class="unclaimed"
+            id="unclaimed"
+            data-credit
+            target="_blank"
+            rel="noopener"
+            title="Your SONA credit is not claimed yet: claim it on SONA, in a new tab"
+            hidden
+            ><span class="unclaimed__dot" aria-hidden="true"></span
+            ><span class="unclaimed__label">Claim your credit</span
+            ><span class="unclaimed__short">Credit</span><span class="unclaimed__arrow" aria-hidden="true">↗</span></a
+        >
+
         <!-- The bar down the left: the other half of the gauge. Where the gauge
              says how far down the descent has got, this says what it has turned
              up — it opens with nothing on it but the way into the profile, and
@@ -550,6 +567,12 @@
             </section>
         </main>
 
+        <!-- A task served by another page (`type: "frame"`), over the whole
+             window, banner, shelf and gauge included: the task is its own
+             page rather than a part of the descent. Filled by renderFrame,
+             emptied by dropFrame. -->
+        <div class="takeover" id="takeover" hidden></div>
+
         <!-- The water that breaks across the middle of the screen when a level is
              finished. The level is put together behind it as it crosses. -->
         <div class="curtain" id="curtain" role="presentation" hidden>
@@ -724,6 +747,7 @@
         <script src="content/block_wronged.js"></script>
         <script src="content/block_emoreg.js"></script>
         <script src="content/block_interim.js"></script>
+        <script src="content/block_fakegen.js"></script>
         <script src="content/block_closing.js"></script>
         <script src="content/block_UNUSED.js"></script>
         <script src="js/draw.js"></script>

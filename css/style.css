@@ -1996,35 +1996,248 @@ h1 {
     text-decoration-color: currentColor;
 }
 
-/* The SONA credit, under the debrief: the one thing on that screen a
-   participant from SONA came for, so a box and a button of its own, set apart
-   from the prose round it. */
+/* The SONA credit, the first thing on the screen that ends the core: the one
+   thing there a participant from SONA came for, so step 1, over the debrief,
+   in a box of its own lit green, the colour of a thing to collect — not the
+   gold of the prose's own accents, nor the app's blue the level cards under
+   it are in, which it would otherwise read as one more way on beside. Under
+   the debrief until December 2026, in the gold, where it was missed. */
 .briefing__credit {
-    margin: 22px 0 0;
-    padding: 18px 20px 20px;
-    border-radius: 16px;
-    border: 1px solid rgba(217, 164, 65, 0.4);
-    background: rgba(217, 164, 65, 0.07);
+    margin: 0 0 30px;
+    padding: 24px 22px;
+    border-radius: 18px;
+    border: 1.5px solid rgba(110, 231, 168, 0.6);
+    background: radial-gradient(120% 90% at 50% 0%, rgba(34, 197, 94, 0.22), rgba(34, 197, 94, 0.05) 70%);
+    box-shadow:
+        0 0 0 5px rgba(34, 197, 94, 0.07),
+        0 24px 60px -30px rgba(34, 197, 94, 0.8);
     text-align: center;
 }
 
-.briefing__body .briefing__credit p {
-    margin: 0 0 14px;
-    font-size: 15px;
+.briefing__credit-icon {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-size: 34px;
+    line-height: 1;
 }
 
-/* Green, the colour of a thing to collect, so it is not read as one more way
-   on beside the level cards under it, which are in the app's own blue. */
+.briefing__body .briefing__credit h2 {
+    margin: 6px 0 8px;
+    color: #d1fae5;
+}
+
+.briefing__body .briefing__credit p {
+    max-width: 30em;
+    margin: 0 auto 18px;
+    font-size: 15.5px;
+    text-wrap: balance;
+}
+
+/* The two steps the screen is, for a run that is offered the credit: the
+   credit, then the choice of what comes next. */
+.briefing__body .briefing__step {
+    margin: 0 0 6px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.briefing__body .briefing__credit .briefing__step {
+    max-width: none;
+    margin: 0;
+    font-size: 11px;
+    color: #6ee7a8;
+}
+
 .briefing__body .briefing__credit .btn {
     display: inline-block;
+    padding: 15px 28px;
+    font-size: 17px;
+    font-weight: 700;
     color: var(--bg);
     text-decoration: none;
     background: linear-gradient(135deg, #6ee7a8, #22c55e);
-    box-shadow: 0 16px 44px -18px #22c55e, inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow:
+        0 16px 44px -18px #22c55e,
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .briefing__body .briefing__credit .btn:hover {
-    box-shadow: 0 22px 54px -18px #22c55e, inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    box-shadow:
+        0 22px 54px -18px #22c55e,
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Pressed (`pressedCredit`, app.js, or a run whose credit was pressed
+   before, drawn again): the box says so, quieter, and keeps the link as a
+   way to press it again. */
+.briefing__credit-done,
+.briefing__credit--claimed .briefing__credit-ask {
+    display: none;
+}
+
+.briefing__credit--claimed .briefing__credit-done {
+    display: block;
+}
+
+.briefing__credit--claimed {
+    padding: 16px 20px;
+    border-color: rgba(110, 231, 168, 0.3);
+    background: rgba(34, 197, 94, 0.06);
+    box-shadow: none;
+}
+
+.briefing__body .briefing__credit--claimed h2 {
+    margin: 8px 0 4px;
+    font-size: 22px;
+}
+
+.briefing__body .briefing__credit--claimed p {
+    margin: 0 auto;
+    font-size: 14.5px;
+}
+
+.briefing__credit-tick {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #22c55e;
+    color: var(--bg);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+    animation: claimed 0.5s var(--ease) both;
+}
+
+@keyframes claimed {
+    from {
+        transform: scale(0);
+    }
+    60% {
+        transform: scale(1.2);
+    }
+}
+
+@media (max-width: 560px) {
+    .briefing__body .briefing__credit .btn {
+        display: block;
+    }
+}
+
+/* The credit not yet claimed, once the screen offering it has been left
+   (`drawUnclaimed`, app.js): a pill on the banner, beside the account where
+   there is one, in the credit's green, with a dot beating out of it, the
+   gold dot on the account's own pill being the model. The whole of it is
+   the link. */
+.unclaimed {
+    position: fixed;
+    top: calc((var(--banner) - 30px) / 2);
+    right: calc(var(--sidebar) + 12px);
+    z-index: 29;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 13px 0 11px;
+    border: 1px solid rgba(110, 231, 168, 0.55);
+    border-radius: 999px;
+    background: rgba(6, 30, 18, 0.88);
+    color: #bbf7d0;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+        border-color 0.2s,
+        background 0.2s;
+}
+
+.unclaimed[hidden] {
+    display: none;
+}
+
+.unclaimed:hover,
+.unclaimed:focus-visible {
+    border-color: #6ee7a8;
+    background: rgba(22, 101, 52, 0.75);
+}
+
+.unclaimed__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #6ee7a8;
+    animation: unclaimed 1.8s ease-out infinite;
+}
+
+@keyframes unclaimed {
+    from {
+        box-shadow: 0 0 0 0 rgba(110, 231, 168, 0.75);
+    }
+    to {
+        box-shadow: 0 0 0 9px rgba(110, 231, 168, 0);
+    }
+}
+
+.unclaimed__short {
+    display: none;
+}
+
+/* Beside the account, a word rather than a sentence and no arrow, or the
+   two together would run into the name in the middle (`unclaimed--short`,
+   drawUnclaimed). */
+.unclaimed--short {
+    gap: 6px;
+    padding: 0 10px 0 9px;
+}
+
+.unclaimed--short .unclaimed__label,
+.unclaimed--short .unclaimed__arrow {
+    display: none;
+}
+
+.unclaimed--short .unclaimed__short {
+    display: inline;
+}
+
+/* In the corner beside the centred title, as the account is, and the same
+   word: on a phone 360px wide that is all the room there is beside the name. */
+@media (max-width: 760px) {
+    .unclaimed {
+        right: 10px;
+        gap: 6px;
+        padding: 0 10px 0 9px;
+    }
+
+    .unclaimed__label,
+    .unclaimed__arrow {
+        display: none;
+    }
+
+    .unclaimed__short {
+        display: inline;
+    }
+}
+
+@media (max-width: 340px) {
+    .unclaimed {
+        right: 6px;
+        gap: 5px;
+        padding: 0 7px;
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .unclaimed__dot {
+        animation: none;
+    }
 }
 
 /* Keep your results (`drawKeep`, app.js): the offer to add an email to the
@@ -2750,6 +2963,62 @@ h1 {
 
 .curve--held .curve__hint {
     opacity: 0;
+}
+
+/* ------------------------------ the frame ------------------------------- */
+
+/* A task served by another page (`type: "frame"`, `renderFrame`) takes the
+   window over: a layer over the banner, the shelf and the gauge (under the
+   welcome-back card, which has to be answered first), the page in it nearly
+   edge to edge, with a rim of the dark round it on a screen wide enough to
+   spare one, so that it reads as a page of its own laid over the descent. It
+   fades in, and fades back out over the hold an answer gets (`ADVANCE_DELAY`)
+   once the task has ended. The page draws its own background and answers
+   nothing but through its messages; it keeps its parts at fixed places on its
+   own screen, which is why its size is the window's (`dvh`, without a phone's
+   toolbars) rather than a column's. */
+.takeover {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    padding: 10px;
+    background: var(--bg);
+    /* No fill: a held animation would hold the opacity the leaving fade moves. */
+    animation: fade 0.4s ease;
+    transition: opacity 0.3s ease;
+}
+
+.takeover[hidden] {
+    display: none;
+}
+
+.takeover--leaving {
+    opacity: 0;
+}
+
+.frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 10px;
+    background: #fff;
+}
+
+/* The page under the layer stays where it is. */
+body.taken-over {
+    overflow: hidden;
+}
+
+/* A phone has no room to spare for a rim. */
+@media (max-width: 760px) {
+    .takeover {
+        padding: 0;
+    }
+
+    .frame {
+        border-radius: 0;
+    }
 }
 
 /* ------------------------------ the slider ------------------------------ */

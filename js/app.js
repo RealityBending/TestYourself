@@ -23,7 +23,7 @@
 
     // Saved into every response file, so a data export can always be matched
     // back to the code that produced it. Logged in CHANGELOG.md.
-    const APP_VERSION = "1.1.0"
+    const APP_VERSION = "1.1.1"
 
     const $ = (id) => document.getElementById(id)
     const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -147,7 +147,15 @@
     // rather than on one (`interlude: true`), so no link can start on one or
     // bring one in, and a place keeps one where it is when a fork moves the
     // level after it.
-    const INTERLUDED = everywhere.filter((entry) => entry.interlude).flatMap((entry) => entry.blocks)
+    // The demographics are the exception: a timeline may write them in an
+    // interlude, to ask them there, all at once, in place of opening the first
+    // three places (`fakegen`, which asks them after its task and before its
+    // credit). They are still the place's and still count towards its level,
+    // as everywhere else, so they are not counted as an interlude's.
+    const INTERLUDED = everywhere
+        .filter((entry) => entry.interlude)
+        .flatMap((entry) => entry.blocks)
+        .filter((name) => DEMOGRAPHICS.indexOf(name) === -1)
 
     // A link may name a level by its `key` where it would name a block, which
     // is how the hub's dashboard asks for one (`?start=Character&skip=General`,
@@ -281,8 +289,11 @@
             if (after) after.opening.push(...interlude.blocks)
         }
         if (!places.length) places.push(walked[walked.length - 1])
+        // A demographics block an interlude has already placed is asked there
+        // and nowhere else.
+        const opened = walked.flatMap((entry) => entry.opening)
         DEMOGRAPHICS.forEach((name, at) => {
-            if (asked.has(name)) places[Math.min(at, places.length - 1)].opening.push(name)
+            if (asked.has(name) && opened.indexOf(name) === -1) places[Math.min(at, places.length - 1)].opening.push(name)
         })
         return walked
     })()
@@ -477,6 +488,9 @@
                         type: "briefing",
                         onward: entry.onward === true,
                         celebrate: entry.celebrate === true,
+                        // A platform's credit offered on it, as a function of
+                        // the run (`drawUnclaimed`).
+                        credit: typeof entry.credit === "function" ? entry.credit : null,
                         options: [],
                         shuffle: false,
                         block: name,
@@ -598,6 +612,12 @@
                                 tooHigh: format.tooHigh,
                                 color: format.color,
                                 hovercolors: format.hovercolors,
+                                // A task served by another page (`type: "frame"`):
+                                // its address, its name to a screen reader and the
+                                // `task` its messages are signed with.
+                                src: format.src,
+                                title: format.title,
+                                task: format.task,
                                 showIf: item.showIf,
                                 check: item.check,
                                 correct: item.correct,
@@ -911,8 +931,16 @@
     // handed out, both already made safe above — the participant code to
     // `[A-Za-z0-9_-]`, the source to words — which is how the interim's last
     // screen offers a SONA participant the link that grants their credit,
-    // their code on the end of it, and nobody else anything.
-    const runFacts = Object.freeze({ participant: participant, source: source })
+    // their code on the end of it, and nobody else anything. And whether that
+    // link has been pressed yet (`credited`), so that the screen, drawn again,
+    // says it was.
+    const runFacts = Object.freeze({
+        participant: participant,
+        source: source,
+        get credited() {
+            return timeCredit.length > 0
+        },
+    })
 
     function worded(text) {
         return typeof text === "function" ? text((key) => responses[key], runFacts) : text
@@ -1245,12 +1273,14 @@
 
     function showScreen(name) {
         screen = name
+        if (name !== "survey") dropFrame()
         // The landing screen is laid out differently from the rest — full width,
         // above the water, and with no bar beside it — so the body carries which
         // one is up.
         document.body.dataset.screen = name
         for (const s of document.querySelectorAll(".screen")) s.classList.remove("screen--active", "screen--arriving")
         $("screen-" + name).classList.add("screen--active")
+        drawUnclaimed()
     }
 
     function markSelection(value) {
@@ -2035,6 +2065,95 @@
         } else show()
     }
 
+    // A task served by another page (`type: "frame"`): one of the lab's own
+    // experiments, kept in its own repository and served from its own site,
+    // put on screen in a frame — FakeGen's paintings
+    // (content/block_fakegen.js). The page is the whole of the item: it runs
+    // its own trials and tells this one about them (`postMessage`), each
+    // message signed with the item's `task`: `trial`, one trial as it is done,
+    // and `end`, all of them, which is the item's answer, saved as the list of
+    // the task's own records. The trials told before the end are staged as
+    // they come (`framed`), so that a tab closed halfway through leaves them in
+    // the deposit, as a run left partway leaves its answers.
+    //
+    // **The frame takes the whole window over** (`#takeover`, a layer over
+    // the banner, the shelf and the gauge, outside `#app` so that no
+    // transform on the survey screen can hold it in): the task is its own
+    // page, met as one, rather than a part of the descent dressed as an item.
+    // The survey screen goes on underneath with the item on it, empty, and is
+    // what the layer fades back to once the task has ended. Nothing of the
+    // Abyss is in reach meanwhile, which is the point.
+    //
+    // The frame is kept while the same item is drawn again, since a new one
+    // would start the task over, and goes with the item (`dropFrame`, from
+    // renderQuestion and showScreen). For the same reason a frame is a wall
+    // for the back button both ways (`backTo`): leaving it would drop the
+    // trials done, and coming back to it would start it again.
+    //
+    // A local copy of the Abyss may point every frame at a local copy of the
+    // task's page (`?frame=<address>`, on localhost itself), so that a change
+    // to the task can be tried in here before it is pushed. Nowhere else is a
+    // link let near the frame's address.
+    const LOCAL = /^(localhost|127\.0\.0\.1)$/
+    const frameOverride = (() => {
+        const wanted = query.get("frame")
+        if (!wanted || !LOCAL.test(location.hostname)) return null
+        try {
+            const url = new URL(wanted)
+            return LOCAL.test(url.hostname) ? url.href : null
+        } catch (e) {
+            return null
+        }
+    })()
+
+    function renderFrame(question) {
+        const layer = $("takeover")
+        layer.hidden = false
+        layer.classList.remove("takeover--leaving")
+        document.body.classList.add("taken-over") // the page under it stops scrolling
+        const kept = layer.querySelector(".frame")
+        if (kept && kept.dataset.key === question.key) return // the same item drawn again
+        // A new frame is a new start, so trials staged from an earlier one (a
+        // run carried on after a reload) are no longer what it will send.
+        if (responses[question.key] === undefined && log[question.key]) delete log[question.key].response
+        const frame = document.createElement("iframe")
+        frame.className = "frame"
+        frame.dataset.key = question.key
+        frame.title = question.title || ""
+        frame.src = frameOverride || question.src
+        layer.replaceChildren(frame)
+    }
+
+    function dropFrame() {
+        const layer = $("takeover")
+        if (layer.hidden) return
+        layer.hidden = true
+        layer.classList.remove("takeover--leaving")
+        layer.replaceChildren()
+        document.body.classList.remove("taken-over")
+    }
+
+    function framed(event) {
+        const question = questions[index]
+        if (screen !== "survey" || !question || question.type !== "frame") return
+        const frame = $("takeover").querySelector(".frame")
+        if (!frame || event.source !== frame.contentWindow) return
+        const message = event.data || {}
+        if (message.task !== question.task) return
+        if (message.kind === "trial") {
+            if (!log[question.key]) log[question.key] = {}
+            const so = log[question.key].response
+            log[question.key].response = (Array.isArray(so) ? so : []).concat([message.trial])
+            stageItems([question.key])
+        } else if (message.kind === "end" && Array.isArray(message.trials)) {
+            // The layer fades back to the survey screen over the hold an
+            // answer gets, and is dropped when the next item is drawn.
+            if (answer(message.trials)) $("takeover").classList.add("takeover--leaving")
+        }
+    }
+
+    window.addEventListener("message", framed)
+
     // A renderer per type of question, and beside it the thing each type is
     // answered by — which is where the spray comes out of. Only a choice
     // carries its value in a selector: a written answer is somebody's own
@@ -2042,7 +2161,15 @@
     // several answers is finished by pressing Continue rather than by any one
     // of them. A new way of answering is a `type` written in content/ and a
     // line in each of these, and nothing else moves.
-    const SCALES = { choice: renderChoice, input: renderEntry, multi: renderMulti, curve: renderCurve, slider: renderSlider, grid: renderGrid }
+    const SCALES = {
+        choice: renderChoice,
+        input: renderEntry,
+        multi: renderMulti,
+        curve: renderCurve,
+        slider: renderSlider,
+        grid: renderGrid,
+        frame: renderFrame,
+    }
 
     const SPRAYS = {
         choice: (value) => document.querySelector('.option[data-value="' + value + '"]'),
@@ -2051,6 +2178,7 @@
         multi: () => $("options").querySelector(".option--go"),
         curve: () => $("options").querySelector(".curve__mark"),
         slider: (value) => $("options").querySelector('.option[data-value="' + value + '"]') || $("options").querySelector(".slider__mark"),
+        frame: () => null, // the layer fades out instead: a spray would be drawn under it
     }
 
     // How long an answer stays on screen before the next item, where a type
@@ -2140,11 +2268,14 @@
         const question = questions[index]
         const survey = $("screen-survey")
         const pausing = isBriefing(question)
+        if (question.type !== "frame") dropFrame() // a task over the window goes with its item
 
         // Drives the item's background, its selected response and the progress bar.
         document.documentElement.style.setProperty("--selected", question.color || "var(--accent)")
 
-        $("text").hidden = pausing
+        // A task in a frame says what it is about on its own page, so a stem
+        // over it is only written where the content gives one.
+        $("text").hidden = pausing || (question.type === "frame" && !question.text)
         $("scale").hidden = pausing
         $("briefing").hidden = !pausing
         $("briefing-paths").hidden = true // until a briefing that offers them says otherwise
@@ -2174,8 +2305,9 @@
             markSelection(responses[question.key])
         }
 
-        $("back").disabled = previousShown(index - 1) === -1
+        $("back").disabled = backTo() === -1
         renderCountdown(question)
+        drawUnclaimed()
         if (passing) popMark(passing)
         passing = null
 
@@ -2933,6 +3065,29 @@
         pill.href = toHub(false)
     }
 
+    // A platform's credit not yet claimed, offered again on the banner: where
+    // the run is owed one (`credit` on a briefing, content/block_interim.js:
+    // SONA's, for a run from SONA), once that briefing has been left without
+    // its link being pressed — gone on to the optional levels, or come back to
+    // later — on every screen after it, until the link is pressed, here or
+    // anywhere. Not over the briefing itself, which offers it first. Beside the
+    // account, where there is one, rather than under it. Drawn on every item
+    // and every screen, and on a press.
+    function drawUnclaimed() {
+        const pill = $("unclaimed")
+        const item = questions.find((question) => question.credit)
+        const link = item ? item.credit(runFacts) : null
+        const left = item && log[item.key] && log[item.key].response != null
+        const over = screen === "survey" && questions[index] === item
+        const owed = !!link && !timeCredit.length && !!left && !over && screen !== "intro" && screen !== "card"
+        pill.hidden = !owed
+        if (!owed) return
+        pill.href = link
+        const account = $("account")
+        pill.classList.toggle("unclaimed--short", !account.hidden)
+        pill.style.right = account.hidden ? "" : Math.round(innerWidth - account.getBoundingClientRect().left + 8) + "px"
+    }
+
     // Whether keeping the account with an email is offered here: an
     // anonymous account (the hub's `offersEmail`, which says no to one that
     // has ever arrived from Prolific), on a link that is not Prolific's.
@@ -3447,8 +3602,17 @@
         advance()
     }
 
+    // Where going back from the item on screen lands, or -1 for nowhere. A task
+    // in a frame is a wall both ways (`renderFrame`): leaving it would drop the
+    // trials done so far, and coming back to it would start it again.
+    function backTo() {
+        if (questions[index].type === "frame") return -1
+        const previous = previousShown(index - 1)
+        return previous !== -1 && questions[previous].type === "frame" ? -1 : previous
+    }
+
     function goBack() {
-        const previous = locked ? -1 : previousShown(index - 1)
+        const previous = locked ? -1 : backTo()
         if (previous === -1) return
         index = previous
         renderQuestion()
@@ -4439,15 +4603,28 @@
     // opens the platform in a new tab, and the tab this is in is as often as
     // not closed straight after. The link itself goes where it goes; this only
     // says when. Opening it from the right-click menu is not seen.
+    //
+    // Once pressed, the box it was in says so (`briefing__credit--claimed`)
+    // and the reminder on the banner goes, a moment after the press, so that
+    // the link has opened before it is taken from under the pointer.
+    const CLAIMED_DELAY = 180 // ms
     function pressedCredit(e) {
-        if (!e.target.closest || !e.target.closest("[data-credit]")) return
+        const link = e.target.closest && e.target.closest("[data-credit]")
+        if (!link) return
         if (e.type === "auxclick" && e.button !== 1) return
         timeCredit.push(new Date().toISOString())
         keep()
         stageFrame()
+        setTimeout(() => {
+            const box = link.closest(".briefing__credit")
+            if (box) box.classList.add("briefing__credit--claimed")
+            drawUnclaimed()
+        }, CLAIMED_DELAY)
     }
-    $("briefing-body").addEventListener("click", pressedCredit)
-    $("briefing-body").addEventListener("auxclick", pressedCredit)
+    for (const where of [$("briefing-body"), $("unclaimed")]) {
+        where.addEventListener("click", pressedCredit)
+        where.addEventListener("auxclick", pressedCredit)
+    }
 
     $("back").addEventListener("click", goBack)
     $("briefing-go").addEventListener("click", passBriefing)
