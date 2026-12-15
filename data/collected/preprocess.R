@@ -121,7 +121,7 @@
 #                 `file` on each, as in data.csv), which is the shape a mixed
 #                 model or a per-item plot wants, and the only place the times
 #                 an item was shown are kept. Written every time (it was a
-#                 `--long` flag until December 2026; the flag is still read,
+#                 `--long` flag until December 2026; the flag is ignored,
 #                 and does nothing). Anything `preprocessed/` holds that this
 #                 did not write is removed — `cleaning.qmd`'s `screened.csv`
 #                 among them — so nothing made from an older table can sit
@@ -1073,11 +1073,11 @@ if (check_only) {
 #
 # 3. LEVELS ARE THE EXPERIENCE, NOT THE DATA. A level is how the run is paced
 #    and dressed for the person taking it; its number is drawn and partly
-#    chosen, so it means nothing across people. `levels.csv` is there for
-#    reading a level number back where one turns up, and for the per-level
-#    quality control. **What to group by instead**: `questionnaire`, which every
-#    item now carries, and `order`, which is where that item fell for that
-#    person. `completion.csv` is that grouping already done.
+#    chosen, so it means nothing across people. `levels_walked` is there for
+#    reading a level number back where one turns up, and the `QC_<level key>_*`
+#    columns for the per-level quality control. **What to group by instead**:
+#    `questionnaire`, which every item carries in `responses.csv`, and `order`,
+#    which is where that item fell for that person.
 #
 # 4. THE ITEM ORDER IS PER RUN, and that is what `order` is for: the run is
 #    shuffled and forked, so two people met the same item in different places.

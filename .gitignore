@@ -95,7 +95,7 @@ assets/theories/source/*.jpg
 
 # The MNI152 template the MINT's brain is cut from: fourteen megabytes, fetched
 # again from TemplateFlow by assets/mint/source/cut.py whenever it is missing.
-# What it cuts, assets/mint/brain.jpg, is committed.
+# What it cuts, assets/mint/brain.png, is committed.
 assets/mint/source/*.nii.gz
 
 # The Hyborian Age's hero pictures as generated, four to five megabytes each.

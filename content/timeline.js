@@ -267,12 +267,11 @@ const TIMELINE_MINT = [
 // and a block may share a name, the one picked by `?project=` and the other
 // by `?start=`. Both are in ASIDE, which
 // keeps them off `all`; a timeline written for a study asks what it writes.
-// NOT IN ANY ETHICS APPLICATION YET, and nothing about it is live. The
-// consent form's paragraph on the core is `mint`'s on purpose: 30 minutes
-// and the same credit, which `mint`'s core (about 15 minutes on SONA)
-// overpays and this one, two levels longer, comes nearer. The interim's
-// debrief and its SONA credit link are `mint`'s too, and are not right for
-// this run: they want the students' application before anybody is sent here.
+// Approved on 14 December 2026 (2026-3537-4402): a run of it reads its own
+// consent sheet (`data-project="emoreg"` in index.html), its own debrief and
+// a prize draw (content/block_interim.js). The SONA credit link on the
+// interim is still `mint`'s study's, and a SONA study asking `emoreg` would
+// want its own there.
 const TIMELINE_EMOREG = [
     { key: "General", name: "General", blocks: ["fipi", "singles"], minutes: 3 },
     shuffle([

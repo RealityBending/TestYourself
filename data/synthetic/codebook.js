@@ -39,7 +39,7 @@ const content = new Function(source + "\nreturn { QUESTIONNAIRES, BLOCKS, BATTER
 
 // The `mint` timeline by default, which is what this describes for the deck's
 // Content table and a synthetic run: the test as it is sent to people. Another
-// is named as the one argument (`bun data/synthetic/codebook.js 27`), which is
+// is named as the one argument (`bun data/synthetic/codebook.js emoreg`), which is
 // how `data/collected/cleaning.qmd` learns which items a project asks. ASIDE
 // is taken off `all` alone, as app.js takes it off (a study's timeline that
 // writes one of those levels asks it), and a level left with no block is

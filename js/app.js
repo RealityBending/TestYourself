@@ -545,8 +545,10 @@
                     // An item may feed more than one dimension: `dimension` a
                     // list, and each option's `score` an object naming what it
                     // is worth to each. That is how a grid, two scales at one
-                    // press, is scored on both of them (the deeds', in
-                    // content/block_dark.js). The first dimension named is the
+                    // press, would be scored on both of them: written for the
+                    // deeds' grids (content/block_deeds.js), which no longer
+                    // use it, each deed feeding one side, and kept for the day
+                    // a grid's rows are scored too. The first dimension named is the
                     // item's own; the others are carried as `also` and read
                     // through views of the item in the scoring below.
                     const feeds = [].concat(item.dimension || [])
@@ -707,11 +709,10 @@
     // in content/timeline.js already does) rather than written out: every
     // item key of the run is several kilobytes, and the kept run goes to the
     // participant's account at the end of every level, in a request a closing
-    // tab caps at 64 KiB. A run kept before then, with it written out, is
-    // checked against the whole.
+    // tab caps at 64 KiB.
     const dealtWhole = formatMint + " " + questions.map((question) => question.key).join(" ")
     const dealt = dealtWhole.length + "-" + answerKey("dealt", dealtWhole)
-    if (RESUMED && RESUMED.dealt !== dealt && RESUMED.dealt !== dealtWhole) {
+    if (RESUMED && RESUMED.dealt !== dealt) {
         console.warn("The run kept in this browser was taken on another version of the test; starting afresh")
         forgetRun()
         location.reload()
@@ -725,7 +726,7 @@
     // thing that knows which readings there are — and every one of them is
     // written into the saved file, null until somebody votes on it.
     const feedback = {}
-    // `Level_<N>` -> how much that level's results were liked, 1 to 5, or null.
+    // A level's `key` -> how much that level's results were liked, 1 to 5, or null.
     // Written like `feedback`: a key per scored level, filled in below once the
     // run is known, so an unrated level and an unreached one read the same.
     const ratings = {}
@@ -1092,10 +1093,18 @@
         file.qualityControl = {}
         for (const level of levels) file.qualityControl[levelKey(level)] = qualityControl(level)
 
-        // The run's items in order, each level screen standing after the last
-        // item of the level it showed, which is where the person met it. A
-        // level screen already carries the shape a saved item has, so the
-        // only thing it wants here is its place in the count.
+        file.items = walk().map(itemEntry)
+        file.feedback = feedback
+        file.ratings = ratings
+
+        return file
+    }
+
+    // The run's items in order, each level screen standing after the last
+    // item of the level it showed, which is where the person met it. A
+    // level screen already carries the shape a saved item has, so the
+    // only thing it wants here is its place in the count.
+    function walk() {
         const walked = []
         let standing = null
         const leave = () => {
@@ -1110,46 +1119,45 @@
             walked.push(question)
         }
         leave()
+        return walked
+    }
 
-        const screens = new Set(levelItems)
-
-        // Each item says which questionnaire asked it. Without that, working out
-        // whether somebody has a complete PI-18 means knowing which keys belong
-        // to it — and the keys do not say: the `singles` questionnaire alone
-        // holds ten different prefixes and `Demographics_` spans three
-        // questionnaires, so a prefix is a guess rather than a mapping. It is
-        // what the run already stamped on the item during the flatten walk, so
-        // nothing is worked out twice and nothing can disagree. A level screen
-        // belongs to no questionnaire and says so.
-        file.items = walked.map((entry, position) => {
-            if (screens.has(entry)) {
-                return {
-                    key: entry.key,
-                    questionnaire: null,
-                    order: position + 1,
-                    response: entry.response,
-                    timeOnset: entry.timeOnset,
-                    timeResponse: entry.timeResponse,
-                }
-            }
-            const logged = log[entry.key] || {}
+    // One entry of the file's `items[]`, from its place in the walk. The file
+    // and the staging both make their entries here (`stageItems`), so a staged
+    // item is the file's own entry for it and cannot drift from it.
+    //
+    // Each item says which questionnaire asked it. Without that, working out
+    // whether somebody has a complete PI-18 means knowing which keys belong
+    // to it — and the keys do not say: the `singles` questionnaire alone
+    // holds ten different prefixes and `Demographics_` spans three
+    // questionnaires, so a prefix is a guess rather than a mapping. It is
+    // what the run already stamped on the item during the flatten walk, so
+    // nothing is worked out twice and nothing can disagree. A level screen
+    // belongs to no questionnaire and says so.
+    function itemEntry(entry, position) {
+        if (levelItems.indexOf(entry) !== -1) {
             return {
                 key: entry.key,
-                // A briefing belongs to its block rather than to any
-                // questionnaire, so it has none to name — written as null
-                // rather than left out, since a key absent from some items and
-                // present in others is a shape an analysis has to guard.
-                questionnaire: entry.questionnaire || null,
+                questionnaire: null,
                 order: position + 1,
-                response: said(entry, logged.response),
-                timeOnset: logged.timeOnset || null,
-                timeResponse: logged.timeResponse || null,
+                response: entry.response,
+                timeOnset: entry.timeOnset,
+                timeResponse: entry.timeResponse,
             }
-        })
-        file.feedback = feedback
-        file.ratings = ratings
-
-        return file
+        }
+        const logged = log[entry.key] || {}
+        return {
+            key: entry.key,
+            // A briefing belongs to its block rather than to any
+            // questionnaire, so it has none to name — written as null
+            // rather than left out, since a key absent from some items and
+            // present in others is a shape an analysis has to guard.
+            questionnaire: entry.questionnaire || null,
+            order: position + 1,
+            response: said(entry, logged.response),
+            timeOnset: logged.timeOnset || null,
+            timeResponse: logged.timeResponse || null,
+        }
     }
 
     /* ------------------------------- scoring ----------------------------- */
@@ -2470,20 +2478,40 @@
     // being asked count: a branch nobody went down is not owed an answer.
     function levelProgress(level) {
         const asked = askedIn(level)
-        const answered = asked.filter((question) => responses[question.key] !== undefined).length
+        return progressOf(level, asked.length, asked.filter((question) => responses[question.key] !== undefined).length)
+    }
+
+    function progressOf(level, size, answered) {
         // A level skipped is passed and not earned: the descent goes on past
         // it (what is left of it is asked of nobody), but it lights no stop in
         // gold, mints no badge and has no results to read. Its ring is empty.
-        if (levelSkipped(level)) return { answered: answered, size: asked.length, share: 0, unlocked: false, skipped: true }
+        if (levelSkipped(level)) return { answered: answered, size: size, share: 0, unlocked: false, skipped: true }
         return {
             answered: answered,
-            size: asked.length,
+            size: size,
             // A level can be asked nothing — every kept item behind a closed
             // branch, in a thinned test run — and owing no answers is complete,
             // not a division by zero.
-            share: asked.length ? Math.round((answered / asked.length) * 100) : 100,
-            unlocked: answered === asked.length,
+            share: size ? Math.round((answered / size) * 100) : 100,
+            unlocked: answered === size,
         }
+    }
+
+    // Every scored level's progress from one walk of the run, where asking
+    // `levelProgress` a level at a time walks the run once a level: what a
+    // redraw of the gauge and the shelf reads, which counted every level four
+    // times over on every answer. The same items count as in `askedIn`.
+    function everyProgress() {
+        const tally = new Map(scoredLevels.map((level) => [level, { size: 0, answered: 0 }]))
+        for (const question of questions) {
+            const one = tally.get(question.level)
+            if (!one || isBriefing(question) || between(question) || !shown(question)) continue
+            one.size++
+            if (responses[question.key] !== undefined) one.answered++
+        }
+        const progress = new Map()
+        for (const [level, one] of tally) progress.set(level, progressOf(level, one.size, one.answered))
+        return progress
     }
 
     // The whole run read as a descent: answering everything reaches the bottom
@@ -2587,12 +2615,12 @@
     // slower stretch of water rather than a longer piece of line. A level with
     // nothing scored in it takes no share of the descent — the closing item is
     // asked at the bottom, not below it.
-    function descentShare() {
+    function descentShare(progressed = everyProgress()) {
         if (!scoredLevels.length) return 0
 
         let reached = 0
         for (const level of scoredLevels) {
-            const progress = levelProgress(level)
+            const progress = progressed.get(level)
             reached += progress.size ? progress.answered / progress.size : 1
         }
         return reached / scoredLevels.length
@@ -2602,12 +2630,12 @@
     // each level beneath an equal stretch of the rock under it, filled as far
     // as the level is answered. The share of the line above is not this — the
     // line gives every scored level the same length, water or rock.
-    function metresReached() {
+    function metresReached(progressed = everyProgress()) {
         // A run with no water levels starts on the seabed, so its metres are
         // rock from the first answer and sound as such.
         let reached = waterLevels.length ? 0 : DEEPEST
         for (const level of scoredLevels) {
-            const progress = levelProgress(level)
+            const progress = progressed.get(level)
             const filled = progress.size ? progress.answered / progress.size : 1
             // A battery may hold levels of one kind only, so neither count divides on its own.
             reached += filled * (beneath(level) ? BEDROCK / rockLevels.length : waterLevels.length ? DEEPEST / waterLevels.length : 0)
@@ -2615,14 +2643,10 @@
         return Math.round(reached)
     }
 
-    function depth() {
+    function depth(progressed = everyProgress()) {
         const asked = questions.filter((question) => !isBriefing(question) && shown(question))
         const answered = asked.filter((question) => responses[question.key] !== undefined).length
-        return { answered: answered, size: asked.length, share: descentShare(), metres: metresReached() }
-    }
-
-    function metres() {
-        return sounding(depth().metres)
+        return { answered: answered, size: asked.length, share: descentShare(progressed), metres: metresReached(progressed) }
     }
 
     // The water darkens as the descent goes on: `--descent` is 0 at the surface
@@ -2734,7 +2758,6 @@
             button.querySelector(".sidebar__level-card-depth").textContent = sounding(levelDepth(level))
             // Where the run has a core, a stop says which side of it it is on.
             if (CORE_BEFORE !== -1) {
-                button.classList.toggle("sidebar__level--core", inCore(level))
                 button.querySelector(".sidebar__level-card-eyebrow").textContent += inCore(level) ? " · Required" : " · Optional"
             }
 
@@ -2801,7 +2824,10 @@
     // every one of them opens, one still locked showing a blurred taste of what
     // finishing gives.
     function renderSidebar() {
-        const soFar = depth()
+        // Every level's progress, counted once for the gauge, its stops and
+        // the shelf alike.
+        const progressed = everyProgress()
+        const soFar = depth(progressed)
         renderDepth(soFar)
 
         // How far along the line the fill reaches, whichever way it runs.
@@ -2823,7 +2849,7 @@
 
         for (const button of $("levels").children) {
             const level = Number(button.dataset.level)
-            const progress = levelProgress(level)
+            const progress = progressed.get(level) || levelProgress(level)
             const showing = panel === "results" && openLevel === level
             const now = current === null && !progress.unlocked && !progress.skipped
             if (now) current = level
@@ -2850,7 +2876,7 @@
         // The shelf is the other face of the same fact — a level finished
         // lights its stop and mints its badge — so the two bars are drawn
         // together and nothing has to remember to call both.
-        renderShelf()
+        renderShelf(progressed)
     }
 
     /* ------------------------------ the shelf ----------------------------- */
@@ -2871,7 +2897,7 @@
     // earned before, and they are found there rather than won again.
     let shelved = false
 
-    function renderShelf() {
+    function renderShelf(progressed = everyProgress()) {
         const wrap = $("badges")
 
         for (const level of scoredLevels) {
@@ -2879,7 +2905,7 @@
             // Going back and changing the answer a branch hangs off can take
             // a level's last answer away with it, so a badge is only ever
             // there while the level behind it is finished.
-            if (!levelProgress(level).unlocked) {
+            if (!progressed.get(level).unlocked) {
                 if (had) had.remove()
                 continue
             }
@@ -3581,16 +3607,20 @@
         keep()
 
         markSelection(value)
+
+        // The spray comes out of whatever this kind of item is answered by. It
+        // is measured before the gauge and the shelf are redrawn: read after
+        // their writes, where it comes out of would have the browser lay the
+        // whole page out an extra time on every answer.
+        const chosen = SPRAYS[question.type](value)
+        if (chosen) burst(chosen)
+
         renderSidebar() // every answer moves the descent on, including the last one
 
         // When a level was left with nothing outstanding. Stamped here rather
         // than on the level screen, which the last level of the run never shows,
         // and taken again if a branch reopens the level and it is finished twice.
         if (levelProgress(question.level).unlocked) levelTimes[question.level] = new Date().toISOString()
-
-        // The spray comes out of whatever this kind of item is answered by.
-        const chosen = SPRAYS[question.type](value)
-        if (chosen) burst(chosen)
 
         // The answer stays lit and the burst clears before the item goes; what
         // is left of the delay is the fade out of it.
@@ -3964,17 +3994,19 @@
         stageFrame()
     }
 
-    // An item is staged as the file's own entry for it, found in the file rather
-    // than made again here, for the same reason. One answered a second time —
-    // gone back to, or a branch closing behind it and taking its answer with it
-    // — is staged again, so what is read is the last record under that key, and
-    // a branch closed after the fact reads as the null it ends as.
+    // An item is staged as the file's own entry for it, made by the function
+    // that makes the file's (`itemEntry`), for the same reason — and only for
+    // the items staged: building the whole file to pick one entry out of it was
+    // most of the work an answer did. One answered a second time — gone back
+    // to, or a branch closing behind it and taking its answer with it — is
+    // staged again, so what is read is the last record under that key, and a
+    // branch closed after the fact reads as the null it ends as.
     function stageItems(keys) {
         if (!session) return
-        const items = container().items
+        const walked = walk()
         for (const key of keys) {
-            const entry = items.find((one) => one.key === key)
-            if (entry) stage("item", entry)
+            const position = walked.findIndex((one) => one.key === key)
+            if (position !== -1) stage("item", itemEntry(walked[position], position))
         }
     }
 
@@ -4008,9 +4040,6 @@
             timeCredit: timeCredit,
             screenLayout: display.screenLayout,
             screenLayouts: display.screenLayouts,
-            // What the landing page says when it offers the run back.
-            done: scoredLevels.filter((level) => levelProgress(level).unlocked).length,
-            of: scoredLevels.length,
             index: index,
             levelShowing: levelShowing,
             levelLeft: levelLeft,
@@ -4601,7 +4630,12 @@
     // The landing page's taste of the far end: the figures the levels close
     // on, one at a time in one frame, each drawn from stand-ins, cycling only
     // while the intro is up and the tab is looked at. Under
-    // prefers-reduced-motion the first one stays.
+    // prefers-reduced-motion the first one stays. It is drawn only on a load
+    // that can show the landing page — not on a run carried on, nor on a
+    // project that opens straight on its task — and stops cycling once the run
+    // begins (`beginRun`), the landing page being gone for good.
+    let showcasing = null
+
     function showcase() {
         const frame = $("why-frame")
         const slides = results.renderShowcase()
@@ -4616,7 +4650,7 @@
         if (still() || slides.length < 2) return
 
         let at = 0
-        setInterval(() => {
+        showcasing = setInterval(() => {
             if (screen !== "intro" || document.hidden) return
             frame.children[at].classList.remove("why__slide--on")
             at = (at + 1) % slides.length
@@ -4734,6 +4768,7 @@
         // this one takes its place.
         openSession()
         $("resume").hidden = true
+        clearInterval(showcasing)
         keeping = true
         keep()
         // An account to keep the run on, where the link asks for one: signed
@@ -4931,7 +4966,6 @@
     renderSidebar()
     fitGauge()
     if (window.ResizeObserver) new ResizeObserver(fitGauge).observe($("levels"))
-    showcase() // a taste of the far end, beside the case for making one
 
     // A shared card is the whole page when there is one: the test is still
     // underneath it, waiting behind "Take the test yourself". Either the whole
@@ -4959,6 +4993,10 @@
         return
     } else if (direct) startDirect()
     else {
+        // A taste of the far end, beside the case for making one: drawn here,
+        // the one way on in which the landing page is shown (a shared card
+        // hands over to it with "Take the test yourself").
+        showcase()
         offerResume()
         if (visitingLevel) results.showLevelVisit(visitingLevel)
         else if (visiting) results.showVisit(visiting)

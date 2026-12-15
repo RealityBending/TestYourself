@@ -55,6 +55,13 @@ the same day (2026-3537-4402). On 15 December `mint` gained two optional levels;
   more than about eight levels, a laptop window too short for the levels it holds), only the level being answered keeps
   its numbered stop, and the others shrink to dots, gold once finished and dim ahead. Pointing at a dot brings its
   stop and card back, and a dot is pressed anywhere in its stretch of the line.
+- **Less work on every answer**, with nothing saved or shown changing: an answer is staged without the whole file
+  being built to pick its entry out, the gauge and the shelf count each level's progress once rather than four times,
+  and the spray is measured before they are redrawn, so the page is not laid out twice. About 1.5 ms of work an
+  answer on a desktop, where it was 6 to 12. The landing page's figures are drawn only on a load that can show it,
+  and stop cycling once the run begins. Dead code and styles are out (`metres()`, the kept run's `done` and `of`,
+  the check for runs kept before 10 October, `.compass__note`, and the faces' styles, kept now in
+  `js/figures/faces.js`), and `content/block_UNUSED.js`, which holds no code, is no longer loaded.
 
 ## 1.1.0 — 12 December 2026
 

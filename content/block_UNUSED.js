@@ -2,8 +2,9 @@
    content/block_UNUSED.js — questionnaires that are written but not asked.
    Nothing here defines a block, so nothing here can be reached; this is where
    something waits until it is ready rather than being deleted and written
-   twice. Moving one out means giving it a block file of its own and a name on
-   a level of content/timeline.js.
+   twice. Moving one out means giving it a block file of its own, with its
+   <script> tag in index.html, and a name on a level of content/timeline.js.
+   This file has no tag: it holds no code, and nothing loads it.
 
    GJS — Global Job Satisfaction, the single-item version (Wanous et al.,
    1997). DISABLED because it puts the question to everybody without asking

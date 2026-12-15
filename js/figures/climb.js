@@ -1,8 +1,8 @@
 /* =========================================================================
    The last year as a climb. A figure in profile stands at the foot of a hill,
    and four things about the year are drawn into the scene rather than told:
-   how steep the hill is (Emotional Intensity), who is on it with you (Social
-   Withdrawal), the pack on your back (Bodily Complaints), and the weather
+   how steep the hill is (Emotional Intensity), who is on it with you
+   (Solitude), the pack on your back (Bodily Complaints), and the weather
    (the PHQ-4's last two weeks, so the fortnight sits on the same picture as
    the year). Three of the four are read as a standing among the HiTOP-BR's
    development sample — those norms are real, and the spectra pile up at their

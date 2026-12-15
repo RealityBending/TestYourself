@@ -237,7 +237,7 @@ def table(rows):
     return "\n".join(out)
 
 
-def written(rows, items, version):
+def written(rows, items):
     pages = []
     for page in PAGES:
         text = page.read_text(encoding="utf-8")
@@ -266,7 +266,7 @@ def main():
 
     book = codebook()
     rows, items = build(book)
-    pages, js = written(rows, items, book.get("version"))
+    pages, js = written(rows, items)
 
     stale = (
         any(text != page.read_text(encoding="utf-8") for page, text in zip(PAGES, pages))

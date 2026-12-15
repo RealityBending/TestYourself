@@ -1,10 +1,10 @@
 /* ==========================================================================
-   content/block_sex.js — a level on sexuality. ASKED ONLY BY `?project=all`:
-   it is on the timeline, as a level of its own (`Sexuality`) in the second
-   fork, but it is in NOT_YET_COVERED in content/timeline.js, so the `default`
-   battery — what a link naming none asks — leaves it out. It is not in the
-   ethics application, and no link a participant is sent may name `all`.
-   Moving it into `default` takes THE BLOCKERS, below, first.
+   content/block_sex.js — a level on sexuality. ASKED BY NO BATTERY: it is on
+   `all`'s timeline, as a level of its own (`Sexuality`) in its fork, so that
+   it has a place, a key and a name, but it is in ASIDE in content/timeline.js,
+   so a run meets it only through a link naming it (`?start=sex`, or the entry
+   page `start/sex/`), which walks it first. It is in no approved ethics
+   application. Asking it of anybody takes THE BLOCKERS, below, first.
 
    The file is in three parts: what is asked (this header, then the block),
    then NOTES — the thinking so far, kept beside the block it is about rather
@@ -1023,7 +1023,7 @@ defineBlock("sex", [
        findings there is, and without it the fall reads as age.
      - WHERE IT BELONGS. It is useful to the whole run (mood, health,
        loneliness in the climb's Solitude), and `demographics3` is where it
-       would go; it is here because the `default` battery's demographics are
+       would go; it is here because the `mint` battery's demographics are
        the group's shared set, which the ethics application says (A3), and a
        move there is an amendment and a line in docs/build_slides.py's ROWS.
 

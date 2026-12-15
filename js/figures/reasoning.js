@@ -8,8 +8,9 @@
    four are read against each other and against nobody, which is the whole of
    what the level feeds back. The four dimensions do carry norms in
    `content/`, but nothing here reads them — they are written so that the
-   whole-run profile web can draw an average person across all of its axes,
-   and this section goes on giving no percentile and no count. What the arms
+   whole-run profile web can draw an average person across all of its axes
+   (and words a standing on them as a style, see `shortOf`), and this section
+   goes on giving no percentile and no count. What the arms
    are and what leading with one tends to mean live here, since they are how
    the figure is read and not anything that was asked.
    ========================================================================= */
@@ -237,10 +238,11 @@ function makeReasoning(shared) {
 
     // What a style is, in words. The whole-run web hovers every other axis as
     // a standing against other people; these four carry norms now (so that the
-    // average person can be drawn across the whole web) but must not be read
-    // back as a percentile, which is the one number this level is written not
-    // to give. So the web asks here instead, and gets the same phrase the
-    // compass puts on its own arms.
+    // average person can be drawn across the whole web), and the web reads
+    // them back as a standing too, but on a style and not an ability: it asks
+    // here for the phrase the compass puts on its own arms and says how much
+    // somebody leans on it ("you use it less than 97% of people do",
+    // `summarise` in results.js), never a percentile against a bare name.
     function shortOf(dimension) {
         const one = ARMS.find((each) => each.dimension === dimension)
         return one && one.short

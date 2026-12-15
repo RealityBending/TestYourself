@@ -211,11 +211,15 @@ placed <- unique(unlist(lapply(books, function(book) {
 version_before <- function(v) is.na(v) | !nzchar(v) | vapply(v, function(x) is.na(x) || !nzchar(x) || utils::compareVersion(x, FIRST_RELEASE) < 0, TRUE)
 # The level keys of a run, by place: a place holds a different level for everybody.
 walked_in <- setNames(strsplit(wide$levels_walked, SEP, fixed = TRUE), wide$file)
+# Each run's rows of the long tables, split out once: filtering the whole of
+# `long` for every run made the page's time grow with the square of the runs.
+given_of <- split(given, given$file)
+long_of <- split(long, long$file)
 
 measured <- lapply(seq_len(nrow(wide)), function(row) {
   one <- wide$file[row]
-  answers <- given[given$file == one, ]
-  shown <- long[long$file == one, ]
+  answers <- given_of[[one]] %||% given[0, ]
+  shown <- long_of[[one]] %||% long[0, ]
   times <- answers$rt_ms[!is.na(answers$rt_ms)]
   # A median answer a level, and the median of those, so that every level weighs
   # the same however many items it has. Levels rather than questionnaires: a
@@ -233,7 +237,6 @@ measured <- lapply(seq_len(nrow(wide)), function(row) {
   span <- if (nrow(shown) && any(!is.na(shown$time_response)))
     as.numeric(difftime(max(when(shown$time_response), na.rm = TRUE), min(when(shown$time_onset), na.rm = TRUE), units = "mins")) else NA
   battery <- wide$battery[row]
-  walked <- length(strsplit(wide$levels_walked[row] %||% "", SEP, fixed = TRUE)[[1]])
 
   # Each level the run answered, measured on its own items alone: the level's
   # median answer, its attention check, and its scales given one answer
@@ -294,7 +297,6 @@ measured <- lapply(seq_len(nrow(wide)), function(row) {
     cv = if (length(times) >= MIN_TIMED) sd(times) / mean(times) else NA,
     finished = sum(!is.na(unlist(wide[row, finished_cols]))),
     known = battery %in% projects,
-    subset = battery %in% projects && walked < length(books[[battery]]$levels),
     headless = identical(wide$viewport_width[row], "0"),
     no_source = is.na(wide$source[row]) || wide$source[row] %in% c("", "Unknown"),
     # Out of test mode, so `preprocess.R` kept it, but the link says what it was.
@@ -345,7 +347,6 @@ dropped_by <- list(
   "glance" = runs$answers > 0 & !runs$completed & runs$finished == 0 & runs$answers < GLANCE_ITEMS &
     !is.na(runs$minutes) & runs$minutes < GLANCE_MINUTES,
   "scripted" = runs$headless | (!is.na(runs$cv) & runs$cv < STEADY_CV),
-  "tryout" = runs$subset,
   "no source" = runs$no_source,
   "test link" = runs$test_source,
   "unknown project" = !runs$known
@@ -494,7 +495,6 @@ if (file.exists("issues.csv")) {
 - **empty**: Start pressed, nothing answered;
 - **glance**: stopped with no level finished, after fewer than `r GLANCE_ITEMS` answers given inside `r GLANCE_MINUTES` minutes;
 - **scripted**: a headless browser (a window 0 pixels wide) or answer times too even for a person (SD under `r STEADY_CV` of the mean);
-- **tryout**: fewer levels than its project's timeline holds, a hand-picked subset (`?only=`, `?skip=`);
 - **no source**: the link named none (`?source=` empty, saved as "Unknown"), so nobody sent it: a test, a link passed on, somebody guessing the address;
 - **test link**: the link says it is a test (`?source=test`) though the run is not in test mode, so `preprocess.R` kept it;
 - **unknown project**: a project (`battery`) that `content/timeline.js` no longer has.
@@ -982,9 +982,9 @@ long <- long[long$file %in% wide$file, ]
 codebook <- books[["mint"]]
 level_keys <- vapply(codebook$levels, function(one) one$key, "")
 level_names <- vapply(codebook$levels, function(one) one$name, "")
-# The levels no battery asks (Light & Dark, Storm & Calm, ...): a link naming
-# one brings it in, so a deposit holds their answers though the codebook walks
-# none of them. Named here so that they are not taken for levels the test no
+# The levels the codebook's battery does not ask (Light & Dark, the Hyborian
+# Age, ...): a link naming one brings it in, so a deposit holds their answers
+# though the codebook walks none of them. Named here so that they are not taken for levels the test no
 # longer asks.
 aside_keys <- vapply(codebook$aside, function(one) one$key, "")
 aside_names <- vapply(codebook$aside, function(one) one$name, "")
@@ -1003,10 +1003,15 @@ Everything from here on is over the `r sum(counted)` runs that are a participant
 # codebook says which they are (`between`): they are left out of every level's
 # time.
 between_keys <- unlist(lapply(codebook$items, function(item) if (isTRUE(item$between)) item$key))
+# Each counted run's row of `wide` and rows of `long`, found once rather than by
+# filtering the whole table for every run (`long` is fewer runs from here on, so
+# it is split again).
+row_of <- setNames(seq_len(nrow(wide)), wide$file)
+long_of <- split(long, long$file)
 levels_of <- function(one) {
-  row <- wide[wide$file == one, ]
+  row <- wide[row_of[[one]], ]
   walked <- strsplit(row$levels_walked, SEP, fixed = TRUE)[[1]]
-  items <- long[long$file == one, ]
+  items <- long_of[[one]] %||% long[0, ]
   items <- items[order(items$order), ]
   # A run that pressed Start and answered nothing has a row and no items.
   if (!nrow(items)) return(NULL)
@@ -1029,7 +1034,7 @@ items <- do.call(rbind, lapply(wide$file, levels_of))
 # Only finished levels are timed, or the moment somebody gave up would count.
 finished <- function(one, key) {
   column <- paste0("QC_", key, "_TimeFinished")
-  column %in% names(wide) && !is.na(wide[wide$file == one, column])
+  column %in% names(wide) && !is.na(wide[[column]][row_of[[one]]])
 }
 
 # Wall time from the level's first onset to its last response, briefings in
@@ -1112,9 +1117,11 @@ core_keys <- level_keys[seq_along(level_keys) < interim_at]
 # the last of the core's levels, which reads the same whether the run had an
 # interim to stop at or was a pilot's from before there was one.
 core_done <- length(core_keys) > 0 & vapply(wide$file, function(one) all(vapply(core_keys, function(key) finished(one, key), TRUE)), TRUE)
+items_of <- split(items, items$file)
 went_on <- vapply(wide$file, function(one) {
-  walked <- strsplit(wide$levels_walked[wide$file == one], SEP, fixed = TRUE)[[1]]
-  after <- items[items$file == one & !items$screen & !items$between & !is.na(items$onset), ]
+  walked <- strsplit(wide$levels_walked[row_of[[one]]], SEP, fixed = TRUE)[[1]]
+  mine <- items_of[[one]] %||% items[0, ]
+  after <- mine[!mine$screen & !mine$between & !is.na(mine$onset), ]
   any(after$position > max(match(core_keys, walked), -Inf, na.rm = TRUE))
 }, TRUE)
 
@@ -1243,11 +1250,11 @@ if (nrow(joined)) {
 # finished. Pilots are drawn apart, since before 1.0 there was no interim to stop
 # at and nothing said the rest was optional.
 went <- do.call(rbind, lapply(wide$file[core_done], function(one) {
-  walked <- strsplit(wide$levels_walked[wide$file == one], SEP, fixed = TRUE)[[1]]
+  walked <- strsplit(wide$levels_walked[row_of[[one]]], SEP, fixed = TRUE)[[1]]
   after <- walked[seq_along(walked) > max(match(core_keys, walked))]
   after <- after[after %in% scored_keys]
   data.frame(done = sum(vapply(after, function(key) finished(one, key), TRUE)), held = length(after),
-             group = if (pilots[wide$file == one]) "Pilots (before 1.0)" else "Study (1.0 on)")
+             group = if (pilots[row_of[[one]]]) "Pilots (before 1.0)" else "Study (1.0 on)")
 }))
 ```
 
@@ -1397,9 +1404,9 @@ rated <- lapply(levels_n$level, function(key) {
 
 shown <- data.frame(
   Level = levels_n$level,
-  # A level no battery asks (Light & Dark, Storm & Calm) is met only through a
-  # link naming it; one neither the codebook nor ASIDE holds (How You Think) was
-  # walked by a pilot and is not asked now.
+  # A level the codebook's battery does not ask (Light & Dark, the Hyborian Age)
+  # is met only through a link naming it; one neither the codebook nor ASIDE
+  # holds (How You Think) was walked by a pilot and is not asked now.
   kind = ifelse(levels_n$level %in% aside_keys, "aside",
                 ifelse(!levels_n$level %in% level_keys, "gone",
                        ifelse(core_here & levels_n$level %in% core_keys, "core", "optional"))),
@@ -1465,9 +1472,10 @@ CORE_VERSION <- "1." # the app versions a part's runs may come from (a prefix)
 QUANTILES <- c(0.1, 0.9)
 span_of <- function(keys) {
   ok <- done[done$level %in% keys, ]
+  ok_of <- split(ok, ok$file)
   runs <- wide$file[wide$battery %in% CORE_BATTERY & startsWith(ifelse(is.na(wide$version), "", wide$version), CORE_VERSION)]
   per <- vapply(runs, function(one) {
-    mine <- ok[ok$file == one, ]
+    mine <- ok_of[[one]] %||% ok[0, ]
     if (!all(keys %in% mine$level) || any(mine$minutes > BREAK)) NA_real_ else sum(mine$minutes)
   }, 0)
   per <- per[!is.na(per)]

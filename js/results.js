@@ -242,13 +242,12 @@ function makeResults(engine) {
     const STAR = "M12 2.6l2.7 5.9 6.4.7-4.8 4.4 1.3 6.4L12 16.8 6.4 20l1.3-6.4L2.9 9.2l6.4-.7z"
 
     // Under everything a level opened: what the person made of it, out of five.
-    // It is filed under the level screen's own key, since it is a reading of
-    // that screen rather than of any one questionnaire on it, and pressing the
-    // star already given takes the rating back the way a vote unvotes. Nothing
-    // asks for it and nothing is held shut by it.
+    // It is a reading of the level's screen rather than of any one questionnaire
+    // on it, and pressing the star already given takes the rating back the way
+    // a vote unvotes. Nothing asks for it and nothing is held shut by it.
     function starRating(level) {
         // Filed under whatever the engine files a level's stars under — the
-        // level's name, as it happens, but that is app.js's business and not
+        // level's `key`, as it happens, but that is app.js's business and not
         // this file's.
         const key = ratingKey(level)
         const box = document.createElement("div")
@@ -362,7 +361,6 @@ function makeResults(engine) {
         reachOf: reachOf,
         standFrom: standFrom,
         comparison: comparison,
-        summarise: summarise,
         teaseReach: teaseReach,
         teaseValue: teaseValue,
         sentence: sentence,

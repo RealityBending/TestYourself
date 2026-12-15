@@ -210,3 +210,94 @@ function makeFaces(shared) {
 
     return { MOOD_HEALTH: MOOD_HEALTH, MOOD_HEALTH_OF: MOOD_HEALTH_OF, renderFaces: renderFaces }
 }
+
+/* Its styles, taken out of css/results.css while this file is not loaded, so that the
+   shipped sheet carries no dead rules: put them back there, after the soma's, when the
+   faces are woken.
+
+   .face__ring {
+       fill: none;
+       stroke: var(--chart);
+       stroke-width: 7;
+       stroke-linecap: round;
+       filter: drop-shadow(0 0 9px var(--chart));
+       animation: fade 0.6s ease both;
+   }
+
+   .face__mean {
+       stroke: var(--mean);
+       stroke-width: 2.5;
+       stroke-linecap: round;
+   }
+
+   .faces {
+       display: flex;
+       flex-wrap: wrap;
+       justify-content: center;
+       align-items: start;
+       gap: 32px;
+       margin: 4px 0;
+   }
+
+   .face {
+       display: grid;
+       justify-items: center;
+       gap: 8px;
+       width: 220px;
+       margin: 0;
+   }
+
+   .face svg {
+       width: 100%;
+       max-width: 140px;
+       height: auto;
+   }
+
+   .face__track {
+       fill: none;
+       stroke: rgba(255, 255, 255, 0.08);
+       stroke-width: 7;
+   }
+
+   .face__eye {
+       fill: var(--chart);
+   }
+
+   .face__mouth {
+       fill: none;
+       stroke: var(--chart);
+       stroke-width: 2.6;
+       stroke-linecap: round;
+   }
+
+   .face__name {
+       margin: 0;
+       font-size: 11px;
+       font-weight: 700;
+       letter-spacing: 0.18em;
+       text-transform: uppercase;
+       color: var(--muted);
+       text-align: center;
+   }
+
+   .face__reading {
+       margin: 0;
+       font-size: 13px;
+       font-weight: 600;
+       color: var(--text);
+       text-align: center;
+   }
+
+   .face__told {
+       margin: 0;
+       font-size: 12.5px;
+       font-style: italic;
+       color: var(--muted);
+       text-align: center;
+   }
+
+   And joined back onto the rules that blur a locked figure, in a panel and on a fork's card:
+
+   .result--locked .faces svg
+   .level__path .result--locked .faces svg
+*/

@@ -36,7 +36,7 @@
 # numbers the page needs back — the woodcut's cross, the ecliptic's radius on
 # the sky — are printed, to be copied into theories.js. **The one thing not
 # found is where each zodiac figure stands on Duerer's ring**, which is
-# `SKY_SIGNS` in theories.js, read off by eye against a drawn scale: Duerer drew
+# `sky` on each of `SIGNS` in theories.js, read off by eye against a drawn scale: Duerer drew
 # the constellations where they stood, a good way off the thirty-degree signs
 # his lines mark, so the lines say nothing about where the figures are. Run from
 # the repository root:

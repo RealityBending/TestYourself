@@ -3,9 +3,10 @@
    timeline, November 2026) and this one block: a briefing and the LPQ
    whole, with eight items of our own on other people's lies dealt into it,
    closing on the chameleon
-   (js/figures/chameleon.js). ASKED BY NO BATTERY, like the level it came
-   out of: it is in ASIDE, so a run meets it only through `?start=lies`,
-   which walks it first.
+   (js/figures/chameleon.js). ASKED BY `emoreg`, in its core, and by `mint`,
+   among the optional levels after the interim (since 15 December 2026),
+   under the students' ethics approval (2026-3537-4402). It is in ASIDE for
+   `all`, whose runs meet it only through `?start=lies`, which walks it first.
 
    IT WAS A BLOCK OF LIGHT & DARK until November 2026, drawn against the
    deeds so that neither was always met first. Two things took it out. The
@@ -53,7 +54,9 @@ defineBlock("lies", [
     // here because a level a link can open on is a level somebody may meet
     // with nothing in front of it, and this one asks them about their own
     // lies. As in the other two it DOES NOT SAY THE COMMITTEE HAS APPROVED
-    // THIS, because it has not: the level is not in the ethics application.
+    // THIS. The other two levels are in no application; this one is approved,
+    // under the students' (2026-3537-4402), so saying so here would part its
+    // wording from theirs, which is a decision still to be made.
     //
     // It says nowhere where in the run it falls, and nothing about the deeds:
     // Light & Dark may not be in this run at all.

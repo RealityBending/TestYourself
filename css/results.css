@@ -880,13 +880,12 @@
     user-select: none;
 }
 
-/* Every locked figure blurs the same way — a chart and a row of faces alike.
+/* Every locked figure blurs the same way.
    Level 1's two are left in focus: locked, the plane draws no point and lights
    no quarter of its own (the light goes round all four) and the sky lights no
    sign and has no glyph at its pole (it turns), so there is nothing on either
    to give away, and the two old pictures are the hook. */
-.result--locked .result__chart svg,
-.result--locked .faces svg {
+.result--locked .result__chart svg {
     filter: blur(5px);
     opacity: 0.5;
 }
@@ -896,8 +895,7 @@
    enough to read anything off it. The teaser has already taken every row,
    reading and number out of the card (`NOT_TEASED`), and the figure itself
    is drawn from stand-in values that mean nothing. */
-.level__path .result--locked .result__chart svg,
-.level__path .result--locked .faces svg {
+.level__path .result--locked .result__chart svg {
     filter: blur(2.5px);
     opacity: 0.8;
 }
@@ -1667,100 +1665,6 @@
     }
 }
 
-/* The ring a face fills, and the average person's tick on it. */
-.face__ring {
-    fill: none;
-    stroke: var(--chart);
-    stroke-width: 7;
-    stroke-linecap: round;
-    filter: drop-shadow(0 0 9px var(--chart));
-    animation: fade 0.6s ease both;
-}
-
-.face__mean {
-    stroke: var(--mean);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-}
-
-/* -------------------------- a reading, as a face ------------------------- */
-
-/* Mood and Health — the PHQ-4's distress and the self-rated health single
-   (and Stress, the PCL-2, while it is asked) — read as a face apiece instead of a row: the same
-   ring a MINT organ fills, sad at one end and pleased at the other, coloured
-   along the way, with one general reading of what that tends to mean and the
-   same agree/disagree every other prediction gets. */
-.faces {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: start;
-    gap: 32px;
-    margin: 4px 0;
-}
-
-.face {
-    display: grid;
-    justify-items: center;
-    gap: 8px;
-    width: 220px;
-    margin: 0;
-}
-
-.face svg {
-    width: 100%;
-    max-width: 140px;
-    height: auto;
-}
-
-.face__track {
-    fill: none;
-    stroke: rgba(255, 255, 255, 0.08);
-    stroke-width: 7;
-}
-
-/* The ring, and the average person's tick on it, are drawn by the soma's own
-   rules above — a face fills the same ring an organ does. */
-
-.face__eye {
-    fill: var(--chart);
-}
-
-.face__mouth {
-    fill: none;
-    stroke: var(--chart);
-    stroke-width: 2.6;
-    stroke-linecap: round;
-}
-
-.face__name {
-    margin: 0;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted);
-    text-align: center;
-}
-
-.face__reading {
-    margin: 0;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text);
-    text-align: center;
-}
-
-/* What that general reading tends to mean, the same voice a dimension's own
-   row or a soma organ's reading is told in. */
-.face__told {
-    margin: 0;
-    font-size: 12.5px;
-    font-style: italic;
-    color: var(--muted);
-    text-align: center;
-}
-
 /* --------------------------- two old theories --------------------------- */
 
 /* Level 1's figure: two sentences, then two readings older than any
@@ -2205,8 +2109,8 @@
 /* What a figure on level 1 shows when it is hovered, in the shared tooltip:
    an old picture — a sign out of the German woodcut, or the head Lavater drew
    for a temperament, which is oval — perhaps a name, and a line that begins
-   "Did you know?". (`.lore` and not `.face`, which is the Mood & Health faces'
-   and still in this sheet.) */
+   "Did you know?". (`.lore` and not `.face`, which is the Mood & Health faces',
+   parked in js/figures/faces.js.) */
 .lore {
     display: grid;
     justify-items: center;
@@ -4038,16 +3942,6 @@
 .compass__least {
     font-style: normal;
     opacity: 0.8;
-}
-
-/* What the figure is and is not, then the one question on it. */
-.compass__note {
-    margin: 16px 0 0;
-    max-width: 58ch;
-    font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--muted);
-    opacity: 0.7;
 }
 
 .compass__ask {

@@ -59,7 +59,7 @@ or a CI step.
 **`ROWS` in that script is the one hand-written thing**, and has to be: a row's
 reference ("Gosling et al., 2003") is nowhere in `content/`, and the table's
 unit is the *instrument* where the content's is the *questionnaire* — `singles`
-is one questionnaire holding ten scales, `hexaco18` holds the HEX-ACO-18 and the
+is one questionnaire holding eleven scales, `hexaco18` holds the HEX-ACO-18 and the
 KSE-G, `control` holds four two-item proxies.
 
 That mapping is **checked rather than trusted**: every item the app asks must be
@@ -85,7 +85,7 @@ restate is read out of the table by `docs.js`: how many items a card offers
 (each row carries `data-questionnaires`, the keys it draws from, and a card
 names one in `data-opens`) and what a level on the run asks (the table's first
 column against the level's `data-level`). The lines from the cards to the
-levels are one svg stretched across the run, written in elevenths of its
+levels are one svg stretched across the run, written in twelfths of its
 width, so a level added to or taken off the run moves every join.
 
 **`figures/hitop_model.png` is not ours**: it is ColinFreilich's HiTOP model

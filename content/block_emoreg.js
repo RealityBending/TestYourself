@@ -2,13 +2,13 @@
    content/block_emoreg.js — a level on emotion regulation, written for a
    student's dissertation (November 2026; Rowan's, with Rashi's loneliness
    items in it, AGENTS.md **The students**). ASKED BY THE `emoreg` PROJECT
-   ALONE (named for this block), in its core:
-   it is on `all`'s timeline as a level of its own (`EmoReg`, "Storm & Calm")
-   in its fork, so that it has a place, a key and a name, but it is in ASIDE
-   in content/timeline.js, so `all` does not ask it and `mint` does not hold
-   it; off the `emoreg` project a run meets it only through a link naming it,
-   `?start=emoreg`, which walks it first. It is not in the ethics
-   application yet.
+   (named for this block), in its core, and by `mint`, among the optional
+   levels after the interim (since 15 December 2026), both under the
+   students' ethics approval (2026-3537-4402). It is on `all`'s timeline as a
+   level of its own (`EmoReg`, "Storm & Calm") in its fork, so that it has a
+   place, a key and a name, but it is in ASIDE in content/timeline.js, so
+   `all` does not ask it: a run of `all` meets it only through a link naming
+   it, `?start=emoreg`, which walks it first.
 
    FOUR QUESTIONNAIRES, one stretch: how much trouble feelings give somebody
    (the DERS-16), how lonely they feel (the ONS's national measure: the

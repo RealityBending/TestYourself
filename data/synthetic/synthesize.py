@@ -633,7 +633,7 @@ def render_items(book, persona):
     return shown, "\n".join(out)
 
 
-def request_for(book, persona, model, effort, condition, system, shown, grain):
+def request_for(persona, model, effort, condition, system, shown, grain):
     # The answers come back as a list of key-and-value pairs rather than as an
     # object with a property per item: three hundred required properties
     # compile to a grammar over the API's limit (a 400, October 2026), with or
@@ -736,7 +736,7 @@ def build(book, made, model, effort, condition, grain):
     for persona in made:
         shown, items = render_items(book, persona)
         system = instructions(condition, grain) + (items if grain == "all" else "")
-        requests.append(request_for(book, persona, model, effort, condition, system, shown, grain))
+        requests.append(request_for(persona, model, effort, condition, system, shown, grain))
     path = WORK / "requests.jsonl"
     path.write_text("\n".join(json.dumps(r) for r in requests) + "\n", encoding="utf-8")
 
