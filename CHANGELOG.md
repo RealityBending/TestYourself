@@ -3,7 +3,8 @@
 ## 1.1.1 — 14 December 2026
 
 The SONA credit is harder to miss, and `emoreg` is ready for its students' links, its ethics application approved
-the same day (2026-3537-4402). Nothing asked changes, and a run kept partway through carries on.
+the same day (2026-3537-4402). On 15 December `mint` gained two optional levels; its core asks what it asked. The
+14 December deploy carried on a run kept partway through, and the 15 December one let it go.
 
 - **The credit comes first on the screen that ends the core**, as "Step 1 · before you go on", in a green box over
   the debrief, with "What next?" and the cards as "Step 2 · optional" under it. It stood between the debrief and the
@@ -26,6 +27,12 @@ the same day (2026-3537-4402). Nothing asked changes, and a run kept partway thr
 - **How You Think is in four rounds from easy to hard**, each round one problem of each kind, by the share right in
   Condon & Revelle (2014), where it was shuffled; its briefing says the problems get harder. It is on no timeline yet,
   so nobody meets it.
+- **Two more optional levels on `mint`** (15 December): Truth & Lies (the LPQ) and Storm & Calm (the DERS-16, the
+  ONS's loneliness measure and the RESS), approved under `emoreg`'s application, join the levels after the interim.
+  A `mint` run's optional set is seven levels, offered three at a time as before, and the run is eleven scored levels,
+  the first seven in the water. Pushed first as a fork of two among the fork of three, which stopped most `mint`
+  pages from starting (Start did nothing) from 09:06 to 09:13 UTC. The two extra draws let go of every run kept
+  partway through, on every project.
 
 ## 1.1.0 — 12 December 2026
 

@@ -1013,12 +1013,12 @@ h2 {
     stroke: #06b6d4;
 }
 
-/* The run: ten levels, each one column of ten — which is what the joins
+/* The run: twelve levels, each one column of twelve — which is what the joins
    above are measured in, so the parts take shares of the width in proportion
    to their levels and nothing between them takes any. */
 .run {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(0, 1fr);
     align-items: start;
 }
 
@@ -1036,7 +1036,7 @@ h2 {
 }
 
 .run__part--more .run__levels {
-    --levels: 5;
+    --levels: 7;
 }
 
 .run__levels > li {
@@ -1388,11 +1388,11 @@ h2 {
     }
 
     .run__part--more .run__levels {
-        --levels: 3;
+        --levels: 4;
     }
 
     .run__part--end .run__levels > li {
-        width: calc(33.333% - 8px);
+        width: calc(25% - 8px);
         margin-inline: auto;
     }
 }

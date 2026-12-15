@@ -107,6 +107,19 @@ ROWS = [
     ("Climate, animals and the environment", ["views"], ["Opinion_Planet_", "Opinion_Animals_"]),
     ("Beauty against purpose", ["views"], ["Opinion_Beauty_"]),
     ("Words Can Harm Scale, items 6 and 8 and one reversed item, adapted (WCHS; Pratt et al., 2026)", ["views"], ["Opinion_Words_"]),
+    (
+        "Lying Profile Questionnaire (LPQ; Makowski et al., 2023)",
+        ["lpq"],
+        ["Lie_Ability_", "Lie_Frequency_", "Lie_Negativity_", "Lie_Contextuality_"],
+    ),
+    ("Lie detection and lie prevalence", ["lpq"], ["Lie_Detection_", "Lie_Prevalence_"]),
+    ("Difficulties in Emotion Regulation Scale, 16-item version (DERS-16; Bjureberg et al., 2016)", ["ders16"], None),
+    (
+        "Three-Item Loneliness Scale (Hughes et al., 2004) and the ONS direct question (Office for National Statistics, 2018)",
+        ["loneliness", "loneliness_direct"],
+        None,
+    ),
+    ("Regulation of Emotion Systems Survey (RESS; De France & Hollenstein, 2017)", ["ress"], None),
     ("Interim items, at the end of the core", ["interim"], None),
     ("Closing items", ["closing"], None),
 ]

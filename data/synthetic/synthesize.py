@@ -131,6 +131,8 @@ FIGURE_VOTES = {
     "cerq": ["Heart", "Mind"],
     "cmq": ["Stance", "Beliefs"],
     "views": ["Stance", "Beliefs"],
+    # Truth & Lies, on `mint` since 15 December 2026. Storm & Calm files none.
+    "lpq": ["Lying"],
 }
 
 # Who the model is asked to be, in one sentence of plain words — "You are a

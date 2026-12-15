@@ -231,7 +231,9 @@ const WATER_SHARE = 2 / 3
 
 // `mint`, the study the ethics application covers (`?project=mint`): General,
 // the core as a drawn fork of two, the interim, the rest as a drawn fork of
-// three.
+// three. Truth & Lies and Storm & Calm joined the rest on 15 December 2026,
+// approved under `emoreg`'s application; written `fork: 3` like the others,
+// since a level of another width standing alone among them is a fork of one.
 const TIMELINE_MINT = [
     { key: "General", name: "General", blocks: ["fipi", "singles"], minutes: 3 },
     shuffle([

@@ -249,15 +249,18 @@ for (const key of run) {
     }
 }
 
-// The levels no battery asks (`ASIDE`), which a link naming one brings in
-// (`?start=dark`), so that a deposit holds their answers though nothing above
-// describes them. Not walked and not numbered, a `mint` run never meeting
-// them, but named, with every key they record, so that a reader of the answers
-// can tell an item asked off `mint` from one the test no longer asks.
+// The `ASIDE` levels this battery does not walk, which a link naming one
+// brings in (`?start=dark`), so that a deposit holds their answers though
+// nothing above describes them. Not walked and not numbered, a run of this
+// battery never meeting them, but named, with every key they record, so that
+// a reader of the answers can tell an item asked off this battery from one
+// the test no longer asks. One this battery walks is described above instead
+// (Truth & Lies and Storm & Calm on `mint` and `emoreg`).
 const isAside = (name) => content.ASIDE.indexOf(name) !== -1
+const walked = (key) => timeline.some((entry) => entry.key === key)
 const aside = []
 for (const entry of Object.values(content.BATTERIES).flat()) {
-    if (entry.interlude || !entry.blocks.some(isAside) || aside.some((one) => one.key === entry.key)) continue
+    if (entry.interlude || !entry.blocks.some(isAside) || walked(entry.key) || aside.some((one) => one.key === entry.key)) continue
     const blocks = entry.blocks.filter(isAside)
     const keys = blocks.flatMap((name) => {
         if (!content.BLOCKS[name]) throw new Error("timeline.js asks for a block that is not defined: " + name)
