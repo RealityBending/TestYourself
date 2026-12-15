@@ -336,6 +336,16 @@ const TIMELINE_ALL = [
     // test met early may lose somebody from the whole run, and met last it
     // can lose nothing but itself. Its briefing offers to skip it.
     // { key: "Reasoning", name: "How You Think", blocks: ["icar"], minutes: 7 },
+    // The Unknown (content/block_lovecraftian.js, December 2026), in ASIDE
+    // like the four above: here for its place, key and name, and asked only
+    // through `?start=lovecraftian`. WRITTEN AFTER THE FORK AND NOT IN IT, on
+    // purpose: one more level in the `shuffle()` above is one more draw off
+    // the seeded stream, which moves every draw after it, on every project,
+    // and a run kept partway through would no longer deal out the same
+    // (`fakegen`'s reason, below). A link brings it to the front, out of any
+    // fork, so where it is written changes nothing a run meets. Its minutes
+    // are a guess, sixteen items at what the known levels take a screen.
+    { key: "Lovecraftian", name: "The Unknown", blocks: ["lovecraftian"], minutes: 3 },
     { key: "Closing", name: "Closing", blocks: ["closing"] },
 ].flat()
 
@@ -372,7 +382,7 @@ const TIMELINE_FAKEGEN = [
 ].flat()
 
 const BATTERIES = { mint: TIMELINE_MINT, emoreg: TIMELINE_EMOREG, all: TIMELINE_ALL, fakegen: TIMELINE_FAKEGEN }
-const ASIDE = ["hyborian", "dark", "lies", "deeds", "wronged", "sex", "emoreg"]
+const ASIDE = ["hyborian", "dark", "lies", "deeds", "wronged", "sex", "emoreg", "lovecraftian"]
 
 // The demographics open the run's first three levels, one apiece and in this
 // order, whatever those levels hold, so that every run asks them at the same

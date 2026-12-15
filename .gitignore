@@ -102,3 +102,10 @@ assets/mint/source/*.nii.gz
 # Nothing fetches them again, so they live in Dropbox alone; what
 # assets/hyborian/source/cut.py cuts them into is committed.
 assets/hyborian/source/*.jpg
+
+# The unknown's role-card pictures as generated, a few megabytes each. Nothing
+# fetches them again, so they live in Dropbox alone, beside prompts.md (which
+# is committed); what assets/lovecraftian/source/cut.py cuts them into is committed.
+assets/lovecraftian/source/*.jpg
+assets/lovecraftian/source/*.jpeg
+assets/lovecraftian/source/*.png

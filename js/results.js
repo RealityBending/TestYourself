@@ -386,6 +386,7 @@ function makeResults(engine) {
     const kinks = makeKinks(shared)
     const volcano = makeVolcano(shared)
     const hyborian = makeHyborian(shared)
+    const lovecraftian = makeLovecraftian(shared)
     const balance = makeBalance(shared)
     const chameleon = makeChameleon(shared)
 
@@ -395,6 +396,7 @@ function makeResults(engine) {
     const CLIMB_FIRST = RUN.find((one) => climb.CLIMB_OF.indexOf(one) !== -1)
     const HEADS_FIRST = RUN.find((one) => heads.HEADS_OF.indexOf(one) !== -1)
     const STANCE_FIRST = RUN.find((one) => stance.STANCE_OF.indexOf(one) !== -1)
+    const LOVECRAFTIAN_FIRST = RUN.find((one) => lovecraftian.LOVECRAFTIAN_OF.indexOf(one) !== -1)
 
     /* ---------------------------- spider chart ---------------------------- */
 
@@ -991,6 +993,18 @@ function makeResults(engine) {
                 const opened = openSection(into, titleOf(name), colourOf(hyborian.HERO_ON[0]), locked)
                 opened.section.classList.add("result--bare")
                 opened.body.appendChild(hyborian.renderHyborian(locked))
+                continue
+            }
+
+            // The Unknown's two pages, one section for the questionnaires
+            // the role is read from, drawn where the first of them falls
+            // and skipped where the other would; no norms, so through
+            // `dimensionsIn`, and bare, the pages being boxes enough.
+            if (lovecraftian.LOVECRAFTIAN_OF.indexOf(name) !== -1) {
+                if (name !== LOVECRAFTIAN_FIRST || !onLevel(dimensionsIn(name), level) || (!locked && !lovecraftian.ready())) continue
+                const opened = openSection(into, titleOf(name), colourOf(lovecraftian.ROLE_ON[0]), locked)
+                opened.section.classList.add("result--bare")
+                opened.body.appendChild(lovecraftian.renderLovecraftian(locked))
                 continue
             }
 
@@ -1891,6 +1905,11 @@ function makeResults(engine) {
                 if (!hyborian.ready()) continue
                 return hyborian.badge()
             }
+            // The role's head, out of its drawing.
+            if (lovecraftian.LOVECRAFTIAN_OF.indexOf(name) !== -1) {
+                if (!lovecraftian.ready()) continue
+                return lovecraftian.badge()
+            }
             if (name === wheel.WHEEL_OF) {
                 if (!wheel.leading().length) continue
                 return crop(figureIn(wheel.renderWheel(false)), 220, 176, 220)
@@ -1983,6 +2002,9 @@ function makeResults(engine) {
             else if (name === archetype.ARCHETYPE_OF) add(archetype.ARCHETYPE_KEY, archetype.ARCHETYPE_KEY)
             // The god's card is not shown for now, so it files no vote.
             else if (name === hyborian.HYBORIAN_OF) add(hyborian.HERO_KEY, hyborian.HERO_KEY)
+            else if (lovecraftian.LOVECRAFTIAN_OF.indexOf(name) !== -1) {
+                if (name === LOVECRAFTIAN_FIRST) add(lovecraftian.ROLE_KEY, lovecraftian.ROLE_KEY)
+            }
             else if (name === wheel.WHEEL_OF) add(wheel.WHEEL_KEY, wheel.WHEEL_KEY)
             else if (name === reasoning.REASONING_OF) add(reasoning.REASONING_KEY, reasoning.REASONING_KEY)
             else if (name === sea.SEA) add(sea.SEA_KEY, sea.SEA_KEY)

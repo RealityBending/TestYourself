@@ -123,7 +123,7 @@ FIGURE_VOTES <- list(
   pi18 = "World", archetypes = "Archetype", icar16 = "Reasoning",
   control = c("Heart", "Mind"), ers = c("Heart", "Mind"), cerq = c("Heart", "Mind"),
   cmq = c("Stance", "Beliefs"), views = c("Stance", "Beliefs"),
-  kinks = "Kinky", sisses = "Desire", hyborian = c("Hero", "God"), deeds = "Sides", lpq = "Lying"
+  kinks = "Kinky", sisses = "Desire", hyborian = c("Hero", "God"), deeds = "Sides", lpq = "Lying", hunger = "Role", dread = "Role"
 )
 
 # What the run says about itself, kept in every project's file. `test_mode` and

@@ -1,6 +1,7 @@
 """Save a level's figure, drawn by the app itself at stand-in answers, as a PNG
 for the preview card that sets it beside the level's name (kinks.png for
-sexuality.html, wheel.png for archetypes.html, soma.png for mint.html).
+sexuality.html, wheel.png for archetypes.html, soma.png for mint.html,
+notes.png for lovecraftian.html).
 
 A card's picture is either restated by hand (the opinions plane, a few dozen
 lines) or, where the figure is too much drawing to copy, taken from the app:
@@ -28,7 +29,9 @@ PAGE = "http://localhost:8123/?project=all"
 # Per figure: the questionnaires its level's results are drawn from, the
 # scores to draw them at (a dimension's mean on its own scale, or its share
 # for a scored-by-option one), the answers a figure reads item by item, the
-# part of the section to photograph and what to leave out of it.
+# part of the section to photograph and what to leave out of it. `plain` is
+# style written onto the part before it is copied, for a part the page lays
+# askew or shadows and the card wants flat, to lay out its own way.
 FIGURES = {
     # Ten of the twenty-four turn somebody on, six of those lived out: a little
     # kinkier than most, since "more vanilla than" runs off the card's edge.
@@ -57,6 +60,18 @@ FIGURES = {
         "part": ".soma__stage > .soma__figure",
         # Its halos are SVG filters, which snapshot() bands headless; photographed instead, without the leads to the readings.
         "direct": ".soma__leads",
+    },
+    # The Unknown's page of notes, for the Cultist: hungry to know, at ease
+    # with not being sure, drawn to the dark. The card sets it beside the
+    # role's drawing, which it takes from assets/lovecraftian/ itself, and
+    # turns and shadows the two pages its own way, so the notes are copied
+    # flat.
+    "notes": {
+        "run": ["hunger", "dread"],
+        "scores": {"Hunger to Know": 6.4, "Need for Certainty": 2.5, "Taste for the Dark": 5.0},
+        "answers": None,
+        "part": ".lovecraftian__notes",
+        "plain": "transform:none;box-shadow:none;animation:none;border-radius:0",
     },
 }
 
@@ -130,6 +145,7 @@ async (figure) => {
 
     const part = box.querySelector(figure.part)
     if (!part || !part.offsetWidth) return null
+    if (figure.plain) part.style.cssText += ";" + figure.plain
     // A figure drawn through SVG filters, which snapshot() bands in this headless
     // browser (not on screen), is left on the page to be photographed instead, on nothing so that it sits on
     // the card's own dark.

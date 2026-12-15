@@ -3087,19 +3087,19 @@ h1 {
 
 /* A task served by another page (`type: "frame"`, `renderFrame`) takes the
    window over: a layer over the banner, the shelf and the gauge (under the
-   welcome-back card, which has to be answered first), the page in it nearly
-   edge to edge, with a rim of the dark round it on a screen wide enough to
-   spare one, so that it reads as a page of its own laid over the descent. It
-   fades in, and fades back out over the hold an answer gets (`ADVANCE_DELAY`)
-   once the task has ended. The page draws its own background and answers
-   nothing but through its messages; it keeps its parts at fixed places on its
-   own screen, which is why its size is the window's (`dvh`, without a phone's
-   toolbars) rather than a column's. */
+   welcome-back card, which has to be answered first), the page in it edge to
+   edge, with no rim or rounded corners, so that it looks just as it does run
+   on its own (a rim of the dark round it, on wide screens, was tried and
+   dropped: it showed the task as embedded). It fades in, and fades back out
+   over the hold an answer gets (`ADVANCE_DELAY`) once the task has ended. The
+   page draws its own background and answers nothing but through its
+   messages; it keeps its parts at fixed places on its own screen, which is
+   why its size is the window's (`dvh`, without a phone's toolbars) rather
+   than a column's. */
 .takeover {
     position: fixed;
     inset: 0;
     z-index: 60;
-    padding: 10px;
     background: var(--bg);
     /* No fill: a held animation would hold the opacity the leaving fade moves. */
     animation: fade 0.4s ease;
@@ -3127,24 +3127,12 @@ html.direct .takeover {
     width: 100%;
     height: 100%;
     border: 0;
-    border-radius: 10px;
     background: #fff;
 }
 
 /* The page under the layer stays where it is. */
 body.taken-over {
     overflow: hidden;
-}
-
-/* A phone has no room to spare for a rim. */
-@media (max-width: 760px) {
-    .takeover {
-        padding: 0;
-    }
-
-    .frame {
-        border-radius: 0;
-    }
 }
 
 /* ------------------------------ the slider ------------------------------ */

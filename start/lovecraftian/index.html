@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- A way into the test that opens on The Unknown, with a preview of its own.
+     The level is asked by no battery (ASIDE in content/timeline.js), so this
+     page, or a link carrying ?start=lovecraftian, is the only way anybody
+     meets it. A crawler reads the tags below and runs no script, so a link to
+     this page unfurls with the level's card (assets/preview/lovecraftian.jpg,
+     photographed from lovecraftian.html by make.py there) rather than the
+     test's; a person is sent straight on to the test with ?start=lovecraftian,
+     and whatever else the link carried (?source=, ?pid=, ?project=, ?test=)
+     goes with them, and a ?start= of its own is kept behind this level.
+     Nothing of the app is loaded here. Like the root page, no og:url, on
+     purpose; the image's ?v= is raised whenever the picture changes, or the
+     apps that cache a preview by its address go on showing the old one.
+     "Madness" is nowhere here (see content/block_lovecraftian.js), and nor is
+     "part of a research project", which the other entry pages say and which
+     read oddly on this one's card. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Who would you be in a tale of cosmic horror? · The Abyss Test</title>
+        <meta name="description" content="Scholar, sailor, dreamer or cultist: find out who you would be in a tale of cosmic horror, after H. P. Lovecraft." />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="The Abyss Test" />
+        <meta property="og:title" content="Who would you be in a tale of cosmic horror? · The Abyss Test" />
+        <meta property="og:description" content="Scholar, sailor, dreamer or cultist: answer 16 questions about what you do with not knowing and find out who you would be in a tale of cosmic horror, after H. P. Lovecraft. Results in 3 minutes, entirely anonymous." />
+        <meta property="og:image" content="https://realitybendinglab.com/TestYourself/assets/preview/lovecraftian.jpg?v=1" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="The Abyss: who would you be in a tale of cosmic horror? A charcoal drawing of a hooded figure by the sea and, beside it, a page of notes naming the Cultist, with three stats as tally marks" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script>
+            const query = new URLSearchParams(location.search)
+            // This level first, then any the link names after it (`?start=` or its shorthand `?st=`): start/lovecraftian/?start=a,b is ?start=lovecraftian,a,b.
+            const after = (query.get("start") || query.get("st") || "").split(",").filter((name) => name && name !== "lovecraftian")
+            query.delete("st")
+            query.set("start", ["lovecraftian"].concat(after).join(","))
+            location.replace("../../?" + query.toString())
+        </script>
+        <style>
+            body {
+                margin: 0;
+                min-height: 100vh;
+                display: grid;
+                place-items: center;
+                background: #05070d;
+                color: #d2d8e7;
+                font-family: ui-sans-serif, system-ui, sans-serif;
+            }
+
+            a {
+                color: #f3e3c3;
+            }
+        </style>
+    </head>
+    <body>
+        <p><a href="../../?start=lovecraftian">Take the Abyss Test</a></p>
+    </body>
+</html>

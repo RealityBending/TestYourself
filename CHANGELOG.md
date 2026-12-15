@@ -33,6 +33,11 @@ the same day (2026-3537-4402). On 15 December `mint` gained two optional levels;
   the first seven in the water. Pushed first as a fork of two among the fork of three, which stopped most `mint`
   pages from starting (Start did nothing) from 09:06 to 09:13 UTC. The two extra draws let go of every run kept
   partway through, on every project.
+- **The Unknown**, a first version of a level in Lovecraft's dress, reached only by `?start=lovecraftian`: sixteen
+  items (the 5DCR's Deprivation Sensitivity, the IUS-4, the Morbid Curiosity Scale's Paranormal Danger and two items
+  of the CSS-12), closing on which of eight roles somebody would play in a tale of cosmic horror, as a witness's
+  charcoal drawing and a page of notes beside it. No battery asks it and it draws nothing, so no run a participant
+  is on changes. A link to `start/lovecraftian/` opens on it and unfurls with a preview card of its own.
 
 ## 1.1.0 — 12 December 2026
 

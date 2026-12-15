@@ -5050,6 +5050,338 @@
     }
 }
 
+/* ------------------------------ the Unknown ---------------------------------
+   Two loose pages out of a witness's sketchbook (js/figures/lovecraftian.js):
+   the charcoal drawing of the role, and beside it the witness's notes, on
+   a bare page of the drawings' own paper (assets/lovecraftian/paper.jpg, a
+   picture laid behind the words by the script; drawn in gradients at first,
+   which came out paler and smoother than the pages beside it). The
+   Hyborian Age's hand in another dress, and laid out the same way: the two
+   are one size, a page's own proportions (5:7), as large as half the section
+   gives them, everything on the notes sized in `cqw` so that the page is the
+   same page at any size. They lie a little askew, each its own way, as pages
+   put down on a desk do. The notes are in a hand (whichever the device has,
+   the grid's notes' way, no font being fetched) but for the two labels and
+   the lead-in, which are the test's own voice. Locked, the drawing is blurred
+   on itself, since it sits in no `.result__chart`, and so is everything
+   earned on the notes. */
+.lovecraftian {
+    --paper: #d2c1a2;
+    --charcoal: #2a2521;
+    --sepia: #7a5a34;
+    --crayon: #9a2f22;
+    --hand: "Segoe Print", "Bradley Hand", "Noteworthy", "Chalkboard SE", cursive;
+    display: grid;
+    justify-items: center;
+    gap: 26px;
+    margin: 4px 0 8px;
+}
+
+.lovecraftian__epigraph {
+    max-width: 58ch;
+    margin: 0;
+    text-align: center;
+}
+
+.lovecraftian__epigraph-words {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 18px;
+    font-style: italic;
+    line-height: 1.5;
+    color: #e6ddcb;
+}
+
+.lovecraftian__epigraph-words::before {
+    content: "“";
+}
+
+.lovecraftian__epigraph-words::after {
+    content: "”";
+}
+
+.lovecraftian__epigraph-from {
+    margin-top: 8px;
+    font-size: 12.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--chart);
+}
+
+.lovecraftian__epigraph-from cite {
+    font-style: normal;
+}
+
+.lovecraftian__pages {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+    width: 100%;
+}
+
+.lovecraftian__drawing,
+.lovecraftian__notes {
+    --askew: -1.3deg;
+    flex: none;
+    width: clamp(240px, calc(50% - 15px), 390px);
+    aspect-ratio: 5 / 7;
+    border-radius: 2px;
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.5),
+        0 18px 40px rgba(0, 0, 0, 0.55);
+    transform: rotate(var(--askew));
+    animation: lovecraftian-lay 0.75s var(--ease) both;
+}
+
+.lovecraftian__notes {
+    --askew: 0.9deg;
+    animation-delay: 0.2s;
+}
+
+@keyframes lovecraftian-lay {
+    from {
+        opacity: 0;
+        transform: translateY(20px) rotate(calc(var(--askew) * 3));
+    }
+}
+
+.lovecraftian__drawing {
+    overflow: hidden;
+}
+
+.lovecraftian__drawing img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lovecraftian__drawing.blank {
+    filter: blur(10px);
+}
+
+/* The notes' page. Its paper is a picture behind the words (below); the
+   colour under it is that paper's own middle tone, for the moment before the
+   picture is in. The page is its own stacking context, so that the picture
+   can lie behind everything on it and still over this colour. */
+.lovecraftian__notes {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    container-type: inline-size;
+    height: auto;
+    color: var(--charcoal);
+    background: var(--paper);
+    text-align: center;
+}
+
+.lovecraftian__paper {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    user-select: none;
+    pointer-events: none;
+}
+
+/* The padding is on the words, since `cqw` on the page's own padding would
+   be read off the section rather than off the page. */
+.lovecraftian__notes > :not(.lovecraftian__paper) {
+    margin-inline: 8cqw;
+}
+
+.lovecraftian__notes > .lovecraftian__kind {
+    margin-top: 8cqw;
+}
+
+.lovecraftian__notes > .lovecraftian__traits {
+    margin-bottom: 8cqw;
+}
+
+.lovecraftian__kind {
+    margin-block: 0;
+    font-family: var(--serif);
+    font-size: 4.8cqw;
+    font-style: italic;
+    color: var(--sepia);
+}
+
+/* The name, in the witness's hand, underlined with one stroke of charcoal. */
+.lovecraftian__name {
+    position: relative;
+    align-self: center;
+    margin-block: 1cqw 0;
+    padding-bottom: 1.6cqw;
+    font-family: var(--hand);
+    font-size: 8.4cqw;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--charcoal);
+}
+
+/* Locked, the name is a stand-in, and in a hand this heavy and this large
+   the ordinary blur leaves it readable, which would pass for a reading. */
+.lovecraftian__name.blank {
+    filter: blur(9px);
+}
+
+.lovecraftian__name::after {
+    content: "";
+    position: absolute;
+    left: -3%;
+    right: -3%;
+    bottom: 0;
+    height: 0.9cqw;
+    border-radius: 50%;
+    background: linear-gradient(90deg, transparent, var(--charcoal) 12%, var(--charcoal) 80%, transparent);
+    opacity: 0.72;
+    transform: rotate(-0.8deg);
+}
+
+.lovecraftian__line {
+    margin-block: 2.6cqw 0;
+    font-family: var(--hand);
+    font-size: 4.3cqw;
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--charcoal) 86%, transparent);
+}
+
+.lovecraftian__label {
+    margin-block: 4cqw 1.8cqw;
+    padding-top: 3cqw;
+    border-top: 1px dashed color-mix(in srgb, var(--sepia) 55%, transparent);
+    font-size: 3.7cqw;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sepia);
+}
+
+.lovecraftian__stats {
+    display: grid;
+    gap: 1.2cqw;
+    margin-block: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lovecraftian__stat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 35cqw 5.5cqw;
+    align-items: center;
+    gap: 1.8cqw;
+    border-radius: 4px;
+    outline: none;
+    cursor: help;
+}
+
+.lovecraftian__stat:hover,
+.lovecraftian__stat:focus-visible {
+    background: rgba(90, 60, 25, 0.14);
+}
+
+.lovecraftian__stat-name {
+    text-align: left;
+    font-family: var(--hand);
+    font-size: 4.1cqw;
+    white-space: nowrap;
+}
+
+/* The tally: every stroke is drawn, the ones reached in charcoal, pressed
+   hard, and the rest as the faint pencil they were ruled in. A reached
+   stroke is drawn in as the page arrives, one after another. */
+.lovecraftian__tally {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.lovecraftian__mark {
+    fill: none;
+    stroke: var(--charcoal);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    opacity: 0.24;
+}
+
+.lovecraftian__mark--on {
+    stroke-width: 3;
+    opacity: 0.92;
+    stroke-dasharray: 1;
+    animation: lovecraftian-stroke 0.32s ease-out calc(0.7s + var(--beat) * 90ms) both;
+}
+
+@keyframes lovecraftian-stroke {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+
+.lovecraftian__stat-worth {
+    font-family: var(--hand);
+    font-size: 5.6cqw;
+    text-align: right;
+    color: var(--crayon);
+}
+
+.lovecraftian__traits {
+    margin-block: 0;
+    font-family: var(--hand);
+    font-size: 4.3cqw;
+    line-height: 1.45;
+}
+
+.lovecraftian__vote {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+}
+
+/* The arrivals are held behind a seal by name: the general hold weighs the
+   same as a rule of one class and comes first, so it loses to these. */
+.result--sealed .lovecraftian__drawing,
+.result--sealed .lovecraftian__notes,
+.result--sealed .lovecraftian__mark--on {
+    animation-play-state: paused;
+}
+
+@media (max-width: 600px) {
+    .lovecraftian__pages {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .lovecraftian__drawing,
+    .lovecraftian__notes {
+        width: min(100%, 360px);
+    }
+}
+
+/* The badge: a square of the drawing round the figure's head, placed by the
+   script (left, top and width, as shares of the badge). */
+.lovecraftian__badge {
+    position: absolute;
+    max-width: none;
+    height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lovecraftian__drawing,
+    .lovecraftian__notes,
+    .lovecraftian__mark--on {
+        animation: none;
+    }
+}
+
 /* =========================================================================
    The balance — the Light & Dark level's scales (js/figures/balance.js): a
    title, the scales with a crowd standing in each pan, each side's name and

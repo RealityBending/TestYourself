@@ -1,0 +1,179 @@
+<!doctype html>
+<!-- The picture a link straight into The Unknown is shown with
+     (start/lovecraftian/index.html names it as its og:image). card.html's
+     look, cooled to the level's green of a sea at night, with what the level
+     ends on beside the name: one role's two pages, the witness's drawing and
+     the notes with the stats, as the feedback screen lays them. The drawing
+     is assets/lovecraftian/cultist.jpg itself; the notes are notes.png beside
+     this, js/figures/lovecraftian.js's own render at stand-in answers, saved
+     by still.py (run it when the figure changes, then make.py), so neither is
+     restated here. Over the name, as an epigraph, the end of the first line
+     of Supernatural Horror in Literature (checked against the text, see
+     assets/lovecraftian/source/prompts.md), with Lovecraft's name straight
+     after it. It says nothing of a research project, the other cards' first
+     tag, which read oddly beside a tale of cosmic horror, and lists no roles:
+     four of the drawings fanned, under a line naming four roles, was its
+     first picture. lovecraftian.jpg beside it is this, photographed by
+     make.py. "Madness" is nowhere on it (see the head of
+     content/block_lovecraftian.js). -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>The Abyss Test: The Unknown preview card</title>
+        <style>
+            :root {
+                --bg: #04070a;
+                --muted: #cfd6d2;
+                --cream: #ece4d0;
+                --sea: #6fa89a;
+                --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+                --sans: ui-sans-serif, system-ui, sans-serif;
+            }
+
+            html,
+            body {
+                margin: 0;
+                width: 1200px;
+                height: 630px;
+                overflow: hidden;
+                background: var(--bg);
+            }
+
+            .card {
+                position: relative;
+                width: 1200px;
+                height: 630px;
+                overflow: hidden;
+                font-family: var(--sans);
+                color: var(--muted);
+                background-image: radial-gradient(55% 75% at 78% 58%, rgba(111, 168, 154, 0.2), transparent 64%),
+                    radial-gradient(90% 55% at 8% 4%, rgba(60, 96, 110, 0.18), transparent 62%),
+                    radial-gradient(140% 100% at 50% 120%, rgba(2, 3, 4, 0.9), transparent 55%),
+                    linear-gradient(180deg, #0a1114 0%, var(--bg) 45%, #020304 100%);
+            }
+
+            .logos {
+                position: absolute;
+                top: 34px;
+                left: 64px;
+                display: flex;
+                align-items: center;
+                gap: 20px;
+            }
+
+            .logos img {
+                height: 44px;
+                width: auto;
+            }
+
+            .words {
+                position: absolute;
+                left: 64px;
+                top: 196px;
+                width: 560px;
+            }
+
+            .the {
+                font-size: 19px;
+                font-weight: 600;
+                letter-spacing: 0.5em;
+                text-transform: uppercase;
+                margin: 0;
+            }
+
+            /* Lovecraft's line, over the name, and his name after it. */
+            .epigraph {
+                margin: 24px 0 0;
+                font-family: var(--serif);
+                font-size: 22px;
+                font-style: italic;
+                line-height: 1.35;
+                color: #b9c8c1;
+            }
+
+            .epigraph span {
+                margin-left: 6px;
+                font-family: var(--sans);
+                font-size: 12.5px;
+                font-style: normal;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                white-space: nowrap;
+                color: var(--sea);
+            }
+
+            .title {
+                margin: 26px 0 0;
+                font-family: var(--serif);
+                font-size: 46px;
+                font-weight: 400;
+                line-height: 1.08;
+                color: var(--cream);
+            }
+
+            .meta {
+                margin: 30px 0 0;
+                font-size: 13.5px;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+
+            .meta i {
+                font-style: normal;
+                opacity: 0.45;
+                margin: 0 5px;
+            }
+
+            /* The two pages, as the feedback screen lays them: the drawing
+               and the notes side by side, each a little askew its own way. */
+            .pages img {
+                position: absolute;
+                width: 268px;
+                height: auto;
+                border-radius: 2px;
+                box-shadow:
+                    0 1px 2px rgba(0, 0, 0, 0.5),
+                    0 22px 50px rgba(0, 0, 0, 0.75),
+                    0 0 60px rgba(111, 168, 154, 0.2);
+            }
+
+            .pages .drawing {
+                left: 634px;
+                top: 122px;
+                transform: rotate(-2.2deg);
+            }
+
+            .pages .notes {
+                left: 900px;
+                top: 134px;
+                transform: rotate(1.6deg);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <div class="logos">
+                <img src="../logo_sussex.svg" alt="" />
+                <img src="../logo_researchplus.png" alt="" />
+                <img src="../logo_rebel.png" alt="" />
+            </div>
+
+            <div class="words">
+                <p class="the">The Abyss</p>
+                <p class="epigraph">“… the oldest and strongest kind of fear<br />is fear of the unknown.” <span>— H. P. Lovecraft</span></p>
+                <h1 class="title">Who would you be<br />in a tale of cosmic horror?</h1>
+                <p class="meta"><span data-minutes="Lovecraftian">immediate results</span> <i>·</i> entirely anonymous</p>
+            </div>
+
+            <div class="pages">
+                <img class="drawing" src="../lovecraftian/cultist.jpg" alt="" />
+                <img class="notes" src="notes.png" alt="" />
+            </div>
+        </div>
+        <!-- resume.js first: the timeline draws its shuffles off its chance(). -->
+        <script src="../../js/resume.js"></script>
+        <script src="../../content/timeline.js"></script>
+        <script src="minutes.js"></script>
+    </body>
+</html>
