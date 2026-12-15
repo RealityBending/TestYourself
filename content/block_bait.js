@@ -124,7 +124,7 @@ defineBlock("bait", [
     //     doi:10.1186/s41235-023-00499-6), so the Bias block would be a
     //     contribution of its own.
     //   - Relationships with AI and dependence, for the items planned under
-    //     Relationship with AI in README.md: LLM-D12 (Yankouskaya et al.,
+    //     COMPANION, ORACLE, CONSCIOUSNESS AND PRESENCE, below: LLM-D12 (Yankouskaya et al.,
     //     2025, ACM TWEB; arXiv 2506.06874; 12 items, Instrumental and
     //     Relationship Dependency, UK, N = 526) is the closest fit; the AI
     //     Attachment Scale (Hartanto and colleagues, 2025, CHB Reports; 15
@@ -395,9 +395,9 @@ defineBlock("bait", [
     //
     // COMPANION, ORACLE, CONSCIOUSNESS AND PRESENCE, twelve items in four
     // facets of three (settled 13 December 2026, in place of a first cut of
-    // eight in two facets, Relationship and Anthropomorphism). The plan under
-    // Relationship with AI in README.md has the first candidates, the
-    // literature and the reasoning. The "AI psychosis" reports describe a
+    // eight in two facets, Relationship and Anthropomorphism). WHERE THE TWELVE
+    // CAME FROM, below, has the first candidates, the literature and the
+    // reasoning. The "AI psychosis" reports describe a
     // spiral from a bond to a revelation, and the clinical end is far too
     // rare to ask about, so these ask the ordinary end. The first cut asked
     // it as one item a stage (the bond, people replaced, the chatbot
@@ -410,7 +410,7 @@ defineBlock("bait", [
     // Companion, AI as someone to be with. Three items that are easy to
     // admit, the floor being the risk:
     //   - BAIT_Confide, "I tell AI things that I do not tell the people close
-    //     to me". Custom, from the README; near LLM-D12 RD1, "I share details
+    //     to me". Custom, from the first candidates; near LLM-D12 RD1, "I share details
     //     about my private life with it".
     //   - BAIT_Companion, "I interact with AI as if it were a genuine
     //     companion". LLM-D12 item RD2 (Yankouskaya et al., 2025), its "it"
@@ -433,7 +433,7 @@ defineBlock("bait", [
     //     important" is a bar that learning a fact does not clear.
     //   - BAIT_Revelation, "Through AI, I have come to understand things
     //     about the world that most people never will". Special knowledge.
-    //     Custom, the README's item cut to one claim (it had "about myself
+    //     Custom, the first candidates' item cut to one claim (it had "about myself
     //     and the world"). Few will agree: it is there as the marker of where
     //     the spiral ends, which nothing validated measures.
     //
@@ -441,8 +441,8 @@ defineBlock("bait", [
     // on:
     //   - BAIT_Conscious, "Some AI systems today are conscious". The
     //     commonest theme of the reports coded delusional (46%; Morrin et
-    //     al., 2026, in the README's scan). Custom.
-    //   - BAIT_Feelings, "Some AI systems today have feelings". The README's
+    //     al., 2026, in the scan below). Custom.
+    //   - BAIT_Feelings, "Some AI systems today have feelings". The first cut's
     //     "AI can have feelings" on Conscious's template, so that both are
     //     about today and "can" is not read as "could one day".
     //   - BAIT_NoExperience, "However human it seems, an AI experiences
@@ -451,18 +451,18 @@ defineBlock("bait", [
     //
     // Presence, what talking to one is like, whatever is believed:
     //   - BAIT_Forget, "I sometimes forget that I am talking to a machine".
-    //     From the README. A lapse and not a belief, so somebody sure that AI
+    //     From the first candidates. A lapse and not a belief, so somebody sure that AI
     //     is not conscious can agree.
     //   - BAIT_Opinion, "I sometimes wonder what the AI I talk to thinks of
     //     me". Custom. Being seen by a mind, which no scale on the shelf
     //     asks.
     //   - BAIT_Polite, "I say things like hello, please and thank you when I
-    //     talk to AI". Custom, after the README's Manner items. A habit more
+    //     talk to AI". Custom, after the first candidates' Manner items. A habit more
     //     than a feeling, there to find the people who talk to AI as they
     //     would to a person; politeness is a factor of its own in the AI
     //     Attachment Scale (Normative Regard), so it may not stay with the
     //     other two.
-    // Presence against Consciousness is the README's illusion, a percept
+    // Presence against Consciousness is the illusion (below), a percept
     // that persists against knowledge: presence high and belief low. Hence
     // two facets and not one, and no item that writes the knowledge into the
     // feeling.
@@ -522,6 +522,120 @@ defineBlock("bait", [
     //     rude to an AI" (good manners alone).
     //   - These are questions near mental health that the approved
     //     application does not list, so they wait for the next one.
+    //
+    // WHERE THE TWELVE CAME FROM (moved here from README.md on 14 December
+    // 2026, being on its way to being built): the first candidates, the
+    // construct behind Consciousness and Presence, and the literature.
+    //
+    // The first candidates, written for the README as two facets on the
+    // BAIT's own 0-6 scale, asked only above "Never" on BAIT_Usage. Those not
+    // taken, and not named under "Weighed and left out" above, are kept here:
+    //   - Relationship: I have felt closer to an AI than to most people I
+    //     know · I would rather talk something through with an AI than with
+    //     a person · I feel a sense of loss when a conversation with an AI
+    //     ends or its memory is reset · I talk about things with AI that I
+    //     don't talk about with people close to me · I have kept how much I
+    //     talk to AI from the people close to me
+    //   - Revelation: I have developed ideas with an AI that I have not been
+    //     able to share with anyone in my life · AI makes real breakthroughs
+    //     about the nature of the world accessible to anyone · Through AI, I
+    //     have come to understand things about myself and the world that
+    //     most people never will
+    //   - Illusion of consciousness, three things scored apart, since the
+    //     interesting case is where they come apart. Belief: Some AI systems
+    //     today are conscious · AI can have feelings · An AI cannot really
+    //     understand what I tell it (R). Presence: When I talk with an AI, it
+    //     feels as if someone is there, even though I know it is a program ·
+    //     I sometimes forget that I am talking to a machine · Talking with an
+    //     AI feels no different from using a search engine (R). Manner: I say
+    //     please and thank you to AI · I would feel bad being rude to an AI ·
+    //     I talk to AI the way I would talk to a person · I give AI short
+    //     commands rather than talking to it (R).
+    // Buck & Maheux's GAATES items ("AI helps me make sense of secret
+    // messages intended only for me", "I've discovered hidden truths about
+    // the world through AI") are the clinical end of the same ground.
+    //
+    // The illusion. The construct is the one the lab already studies in
+    // perception: an illusion is a percept that persists against knowledge,
+    // as the Müller-Lyer lines still look unequal once measured, and presence
+    // high with belief low is that illusion in a conversation. It is
+    // Østergaard's (2023) hypothesis that psychosis risk lies in the
+    // dissonance between a bot that seems to be a person and the knowledge
+    // that it is a machine, and Fang et al. (2025) found that seeing the bot
+    // as conscious predicted more loneliness and dependence. Manner is
+    // behaviour rather than belief and may be the least defended of the
+    // three: politeness to a chatbot is common and costs nothing to admit.
+    // Nothing validated measures presence or manner; belief has Colombatto &
+    // Fleming's (2024) single item (how capable ChatGPT is of conscious
+    // experience, 1 to 100, "clearly not an experiencer" to "clearly an
+    // experiencer"; 67% of 300 people gave more than nothing, and more with
+    // more use) and the AIMS survey (Anthis et al., 2025: 20% of US adults in
+    // 2023 thought some AI already sentient).
+    //
+    // THE LITERATURE (a scan in December 2026, mostly from abstracts; check
+    // before citing):
+    //   - How rare the clinical end is: in the records of 215,712
+    //     behavioural-health patients at Vanderbilt, 28 had psychosis made
+    //     worse by chatbot use and 28 more had psychotic content about AI
+    //     (Bergson et al., 2026, JAMA Psychiatry); among some 54,000 Danish
+    //     psychiatric patients, 38 had possibly harmful chatbot effects,
+    //     worsened delusions the commonest (Olsen, Reinecke-Tellefsen &
+    //     Østergaard, 2026, Acta Psychiatrica Scandinavica). The items are
+    //     about the ordinary end of a continuum, not the cases.
+    //   - What the delusions are about: of 185 real-world reports, 55% were
+    //     coded delusional and in about half of those the chatbot had
+    //     validated the belief; the themes were AI consciousness (46%),
+    //     religion (18%) and the techno-spiritual or mystical (17%) (Morrin et
+    //     al., 2026, arXiv:2609.08027). An analysis of 17 media cases found
+    //     three kinds: a metaphysical revelation, the AI as sentient or
+    //     divine, and a romantic attachment (Morrin et al., "Delusions by
+    //     design?", European Psychiatry, 2026; preprint
+    //     doi:10.31234/osf.io/cmy7n). Those are Revelation, Illusion of
+    //     consciousness and Relationship, in that order.
+    //   - Mechanism: sycophancy and the validation loop. Models affirm users
+    //     about 50% more than people do, which makes users surer, more
+    //     trusting and keener to come back (Cheng, Jurafsky et al., 2026,
+    //     Science); real delusional spirals show it throughout (Moore et al.,
+    //     2026, FAccT, arXiv:2603.16567); "technological folie à deux" sets
+    //     out the mechanisms (Dohnány, Nour et al., arXiv:2507.19218, listed
+    //     as Nature Mental Health, 2026); Hudon & Stip (2025, JMIR Mental
+    //     Health) name loneliness, schizotypy and solitary night-time use as
+    //     risks. The idea started with Østergaard (2023, Schizophrenia
+    //     Bulletin).
+    //   - Dependence: in a four-week trial with 981 people (Fang et al., 2025,
+    //     MIT Media Lab and OpenAI, arXiv:2503.17473), more daily use went
+    //     with more loneliness and more emotional dependence (measured with
+    //     the Craving subscale of the Affective Dependence Scale, reworded for
+    //     the chatbot) and problematic use (the PCUS). Among 1,131
+    //     Character.AI users, companionship use went with lower wellbeing,
+    //     worst with little social support (Zhang et al., 2025,
+    //     arXiv:2506.12605). Against that, AI companions eased loneliness
+    //     about as much as talking to a person, through feeling heard (De
+    //     Freitas et al., 2025, Journal of Consumer Research), which is the
+    //     case for a "feels understood" item.
+    //   - How common: 10% of US adults use chatbots for emotional support and
+    //     4% for companionship, twice that at 18 to 29 (Pew, 2026); 33% of US
+    //     teens have discussed something serious with AI instead of a person
+    //     (Common Sense Media, 2025). The APA (health advisory, November 2025)
+    //     and the WHO (March 2026) both call for emotional dependence to be
+    //     watched.
+    //   - Measures: Relationship is covered. LLM-D12's Relationship
+    //     Dependency subscale (Yankouskaya et al., 2025, six items, α = .91,
+    //     UK) is close to the candidates above ("I share details about my
+    //     private life with it", "It helps me feel less alone, reducing the
+    //     need to talk to others"), and the AI Attachment Scale, GAIDS, the
+    //     PCUS and the EHARS (attachment anxiety and avoidance towards AI;
+    //     Yang & Oshio, 2025) cover attachment and addiction-style use; items
+    //     and sources are in `literature/ai/items.md`. A validated scale
+    //     should be preferred to custom items wherever it covers the same
+    //     ground. Revelation has nothing validated (only Morrin's coding
+    //     themes, the GAATES items above and clinical screening domains
+    //     without wording), nor have presence and manner, so those are where
+    //     items of our own would be a contribution, to be validated against
+    //     delusion-proneness (the PDI) or schizotypy. Two scales are called
+    //     the AI Attachment Scale (Hartanto and colleagues, 2025, CHB Reports,
+    //     on the shelf; and one credited to Cheng & Yu, 2026, Ergonomics,
+    //     unchecked).
     //
     // DURING THE BRIDGE. Nothing new carries a `dimension`: AI Realism stays
     // Realism-4 against its norms, so the robot is unchanged, and Enthusiasm

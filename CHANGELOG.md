@@ -19,6 +19,13 @@ the same day (2026-3537-4402). Nothing asked changes, and a run kept partway thr
 - **A prize draw for a £50 voucher** on `emoreg`, on that screen first and again under the profile at the end of the run: the
   participant code, and a button that writes the email entering it to the two students, the code in its subject.
   `mint` and `all` are offered no draw.
+- **"Skip this level"** beside Continue on the first screen of the sexuality level and of How You Think, outside a
+  project's core: the level is passed with nothing on it asked and no results, and the briefing is saved as
+  answered "Skip this level". Going back to that screen and pressing Continue takes the level after all. No live
+  project asks either level, so it is met only on a run a `?start=sex` link brings the sexuality level into.
+- **How You Think is in four rounds from easy to hard**, each round one problem of each kind, by the share right in
+  Condon & Revelle (2014), where it was shuffled; its briefing says the problems get harder. It is on no timeline yet,
+  so nobody meets it.
 
 ## 1.1.0 — 12 December 2026
 

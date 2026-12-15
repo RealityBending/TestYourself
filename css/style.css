@@ -742,6 +742,13 @@ body[data-screen="card"] {
     box-shadow: 0 0 22px -6px rgba(217, 164, 65, 0.85);
 }
 
+/* Skipped: passed and not earned, so neither lit nor gold. The edge is
+   dashed, the one mark of a level the descent went past without asking. */
+.sidebar__level--skipped {
+    filter: saturate(0.2) brightness(0.62);
+    border-style: dashed;
+}
+
 .sidebar__level-badge {
     position: absolute;
     right: -5px;

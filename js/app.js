@@ -494,6 +494,9 @@
                         // And a prize draw, offered again at the end of the run
                         // (`drawPrize`).
                         draw: typeof entry.draw === "function" ? entry.draw : null,
+                        // And a way past the whole level it opens, beside its
+                        // Continue (`skipLevel`), on a level outside the core.
+                        skippable: entry.skippable === true,
                         options: [],
                         shuffle: false,
                         block: name,
@@ -732,6 +735,10 @@
     // taken. Saved on that level's entry in `levels`, null where there was none.
     const choices = {}
     const levelTimes = {} // level -> when its last remaining item was answered
+    // The levels somebody chose to skip, by key (`skipLevel`): keyed by what
+    // is asked rather than by place, the way the ratings are, though a level
+    // is only ever skipped once it is entered and no swap moves it after that.
+    const skippedLevels = new Set()
     const timeStart = RESUMED ? RESUMED.timeStart : new Date().toISOString()
     // When the run was carried on after being left, if it was: a gap in the
     // times, and a second session in the deposit, that the file owns up to.
@@ -864,6 +871,7 @@
     // items that are not being asked.
     function shown(question) {
         if (question.auto) return false // a test run answered it; it is never put on screen
+        if (question.skipped) return false // on a level somebody chose to skip (`skipLevel`)
         if (!question.showIf) return true
         // An answer may be several things at once — a `multi` item hands back
         // a list — so both sides are read as lists and the branch opens on any
@@ -2265,6 +2273,7 @@
         // the screen behind it, answerable by anything that finds them.
         $("options").innerHTML = ""
         $("briefing-body").innerHTML = worded(question.text)
+        $("briefing-skip").hidden = !skippableHere(question)
 
         // A briefing that marks a milestone (`celebrate`) is a reward rather
         // than a pause: lit, and the finale's three sprays out of its heading
@@ -2462,6 +2471,10 @@
     function levelProgress(level) {
         const asked = askedIn(level)
         const answered = asked.filter((question) => responses[question.key] !== undefined).length
+        // A level skipped is passed and not earned: the descent goes on past
+        // it (what is left of it is asked of nobody), but it lights no stop in
+        // gold, mints no badge and has no results to read. Its ring is empty.
+        if (levelSkipped(level)) return { answered: answered, size: asked.length, share: 0, unlocked: false, skipped: true }
         return {
             answered: answered,
             size: asked.length,
@@ -2793,12 +2806,13 @@
             const level = Number(button.dataset.level)
             const progress = levelProgress(level)
             const showing = panel === "results" && openLevel === level
-            const now = current === null && !progress.unlocked
+            const now = current === null && !progress.unlocked && !progress.skipped
             if (now) current = level
 
             // The ring round the stop sweeps to the level's share.
             button.style.setProperty("--share", progress.share)
             button.classList.toggle("sidebar__level--unlocked", progress.unlocked)
+            button.classList.toggle("sidebar__level--skipped", !!progress.skipped)
             button.classList.toggle("sidebar__level--current", now)
             button.classList.toggle("sidebar__level--open", showing)
             // The card says where the level stands: finished and readable,
@@ -2806,7 +2820,9 @@
             // the button.
             button.querySelector(".sidebar__level-card-note").textContent = progress.unlocked
                 ? "Unlocked · press to read"
-                : now
+                : progress.skipped
+                  ? "Skipped"
+                  : now
                   ? progress.answered + " of " + progress.size + " answered"
                   : "Locked · " + progress.size + " question" + (progress.size === 1 ? "" : "s") + " ahead"
             button.setAttribute("aria-expanded", showing ? "true" : "false")
@@ -2987,9 +3003,11 @@
         openFrom = from || stopFor(level)
         fromLevel(openFrom)
         $("results-title").textContent = levelTitle(level)
-        $("results-sub").textContent = sealed
-            ? "Locked · " + progress.answered + " of " + progress.size + " answered"
-            : "Reached at " + sounding(levelDepth(level))
+        $("results-sub").textContent = progress.skipped
+            ? "Skipped"
+            : sealed
+              ? "Locked · " + progress.answered + " of " + progress.size + " answered"
+              : "Reached at " + sounding(levelDepth(level))
         results.renderResults($("results-body"), level, sealed)
         openPanel("results")
     }
@@ -3236,7 +3254,7 @@
         let placed = false
         let lifted = false
 
-        $("curtain-title").textContent = "Level " + level + " complete"
+        $("curtain-title").textContent = "Level " + level + (levelSkipped(level) ? " skipped" : " complete")
         // The floor is named when it is reached, since the way on from it is
         // through it; under it the water is not what is being sounded.
         $("curtain-depth").textContent =
@@ -3287,10 +3305,16 @@
         keep()
         stow()
 
-        $("level-title").textContent = "Level " + level + " Unlocked"
+        // A level skipped (`skipLevel`) has nothing to open: its screen says
+        // so, and is there for the way on, which may be a fork's choice.
+        const skipped = levelSkipped(level)
+        $("level-title").textContent = "Level " + level + (skipped ? " Skipped" : " Unlocked")
         $("level-name").textContent = levelName(level)
 
-        results.renderResults($("level-results"), level, false)
+        if (skipped) {
+            $("level-results").innerHTML =
+                '<p class="level__skipped">You skipped this level, so it has no results. To take it after all, go back to its first screen and press Continue.</p>'
+        } else results.renderResults($("level-results"), level, false)
 
         // The way on carries a blurred taste of the level it leads to, when
         // there is one with something to open: the closing level scores
@@ -3336,7 +3360,7 @@
                 // unless it has somehow been left already, which would stamp
                 // an onset past its own response.
                 if (screen && screen.timeResponse === null) screen.timeOnset = new Date().toISOString()
-                burst($("level-title"), "#d9a441", { count: 24, reach: 90 })
+                if (!skipped) burst($("level-title"), "#d9a441", { count: 24, reach: 90 })
                 results.openSections($("level-results"), $("level-foot"))
             },
         )
@@ -3648,7 +3672,78 @@
             log[question.key] = entry
             stageItems([question.key])
         }
+        // Continuing from the briefing of a level skipped earlier is taking
+        // it after all: back to it, and on into it.
+        if (levelSkipped(question.level)) unskipLevel(question.level)
         advance()
+    }
+
+    // **Skipping a level.** A briefing written `skippable` (content/) offers,
+    // beside its Continue, a way past the whole level it opens — the
+    // reasoning test, which reads as an exam, and the sexuality level, whose
+    // questions some people will not want asked at all — so that going on
+    // with the rest of the optional levels does not mean answering one.
+    // Only outside the core: a level the study asks of everybody, and pays
+    // for, is not a level to skip, so nowhere in a project's core offers it.
+    function skippableHere(question) {
+        return isBriefing(question) && question.skippable && scoredLevels.indexOf(question.level) !== -1 && !inCore(question.level)
+    }
+
+    // Declared, not assigned, since `levelProgress` far above it reads it.
+    function levelSkipped(level) {
+        return skippedLevels.has(levelKey(level))
+    }
+
+    // Everything of the level after its briefing is then asked of nobody
+    // (`skipped`, which `shown` reads as `auto`), and anything already
+    // answered on it — somebody who went in, came back to the briefing and
+    // skipped from there — is taken away and staged as taken, as a closing
+    // branch's answers are: skipping is declining the whole level, and what
+    // was given on it before is declined with it. The briefing's own answer
+    // is the words on the button pressed, so the saved file says the level
+    // was skipped (its items being null, like a level never reached). The
+    // run then goes on the way a finished level does, through its level
+    // screen, which says it was skipped and still carries the way on, so a
+    // fork's choice due there is offered as ever.
+    function skipLevel() {
+        if (locked || screen !== "survey") return
+        const question = questions[index]
+        if (!skippableHere(question)) return
+        const level = question.level
+        skippedLevels.add(levelKey(level))
+        const taken = []
+        for (const item of questions.slice(index + 1)) {
+            if (item.level !== level || placed(item)) continue
+            item.skipped = true
+            if (responses[item.key] === undefined && !log[item.key]) continue
+            delete responses[item.key]
+            delete log[item.key]
+            // A test run's stand-ins were never staged, so their going is not.
+            if (!item.auto) taken.push(item.key)
+        }
+        const entry = log[question.key] || {}
+        entry.response = $("briefing-skip").textContent.trim()
+        entry.timeResponse = new Date().toISOString()
+        log[question.key] = entry
+        stageItems([question.key].concat(taken))
+        keep()
+        advance()
+    }
+
+    // Undone: the level's items are asked again. Those a test run answers
+    // for itself are answered again, the stand-ins having gone with the skip.
+    function unskipLevel(level) {
+        skippedLevels.delete(levelKey(level))
+        for (const item of questions) {
+            if (item.level !== level || !item.skipped) continue
+            item.skipped = false
+            if (item.auto && responses[item.key] === undefined) {
+                responses[item.key] = anyAnswer(item)
+                log[item.key] = { response: responses[item.key] }
+            }
+        }
+        keep()
+        renderSidebar() // its stop is no longer passed by, but the one being answered
     }
 
     // Where going back from the item on screen lands, or -1 for nowhere. A task
@@ -3904,6 +3999,9 @@
             forks: FORKS.map((fork) => fork.at),
             offers: FORKS.map((fork) => fork.offer),
             auto: questions.filter((question) => question.auto).map((question) => question.key),
+            // The levels skipped, and the items each left unasked.
+            skippedLevels: Array.from(skippedLevels),
+            skipped: questions.filter((question) => question.skipped).map((question) => question.key),
             responses: responses,
             log: log,
             feedback: feedback,
@@ -4043,6 +4141,10 @@
         })
         const auto = new Set(kept.auto)
         for (const question of questions) if (question.auto || auto.has(question.key)) question.auto = auto.has(question.key)
+        // A run kept before levels could be skipped has none.
+        for (const key of kept.skippedLevels || []) skippedLevels.add(key)
+        const skipped = new Set(kept.skipped || [])
+        for (const question of questions) if (skipped.has(question.key)) question.skipped = true
 
         Object.assign(responses, kept.responses)
         Object.assign(log, kept.log)
@@ -4699,6 +4801,7 @@
 
     $("back").addEventListener("click", goBack)
     $("briefing-go").addEventListener("click", passBriefing)
+    $("briefing-skip").addEventListener("click", skipLevel)
     $("download").addEventListener("click", download)
     // Every way in is also the way out: pressing a lit button shuts what it lit.
     $("profile").addEventListener("click", () => (panel === "profile" ? closePanel() : openProfile()))

@@ -901,9 +901,12 @@ function makeResults(engine) {
             const left = progress.size - progress.answered
             const note = document.createElement("div")
             note.className = "taste"
-            note.innerHTML =
-                "<span><b>" + left + " more answer" + (left === 1 ? "" : "s") + '</b> unlocks this</span><span class="taste__meter" aria-hidden="true"><i style="width:' +
-                progress.share + '%"></i></span>'
+            // A level skipped (`skipLevel` in app.js) owes no answers: the way
+            // to its results is going back and taking it, not answering on.
+            note.innerHTML = progress.skipped
+                ? "<span>You skipped this level. To take it after all, go back to its first screen and press <b>Continue</b>.</span>"
+                : "<span><b>" + left + " more answer" + (left === 1 ? "" : "s") + '</b> unlocks this</span><span class="taste__meter" aria-hidden="true"><i style="width:' +
+                  progress.share + '%"></i></span>'
             into.appendChild(note)
         }
 

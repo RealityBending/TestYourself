@@ -81,6 +81,10 @@
         missing is for the day it is put in a fork somebody did not choose
         it from: the warning is then read before Start, and the way past the
         level is still twenty-odd presses of "I'd rather not say" or the tab.
+        ANSWERED (December 2026): Briefing_Sexuality is `skippable`, so
+        outside a project's core it offers "Skip this level" beside its
+        Continue, and the level is passed with nothing on it asked (AGENTS.md,
+        Skipping a level).
      2. ARTICLE 9. Sex life and sexual orientation are special-category data
         under UK GDPR Article 9, like the opinions level's political opinions,
         and explicit items want an amendment (A5/A6). Anything whose extremes a
@@ -270,6 +274,11 @@ defineBlock("sex", [
     {
         type: "briefing",
         key: "Briefing_Sexuality",
+        // A way past the whole level beside Continue (`skipLevel` in app.js;
+        // outside the core only), for somebody who does not want to be asked
+        // about sex at all and does want to go on: THE BLOCKERS, 1, above
+        // (December 2026).
+        skippable: true,
         text:
             "<h2>Sexuality.</h2>" +
             "<p>Few things matter as much to a life and have been studied as little as sexuality. Where psychology has looked at sexuality at all, it has mostly looked at it as a problem: as deviance, dysfunction or addiction. For nearly everybody it is none of these. It is a normal, natural and important part of being alive, and it deserves to be measured as such.</p>" +

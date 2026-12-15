@@ -22,26 +22,40 @@ gets its own consent form, on which the placement student can be named.
 
 - **Core** (all participants, credited): the current `mint` core (General,
   Brain-Body Axis, AI Attitudes, Mood & Health) plus **Character** (HEX-ACO-18
-  with the KSE-G), **Archetypes** (OSAI-PM) and perhaps **The World** (PI-18
-  and the five tertiary primals). All three are already approved as optional
-  in 1.0. Only their place changes. **Perhaps also a change to an existing
-  level**: Mood & Health's health questions gain one screen of diagnosed
-  physical conditions, out of the medical history commented out there (see
-  **A medical history, perhaps**, below).
+  with the KSE-G), **Archetypes** (OSAI-PM) and **The World** (PI-18 and the
+  five tertiary primals; decided 14 December 2026). All three are already
+  approved as optional in 1.0. Only their place changes. **If the core runs
+  too long, The World goes back to optional**, which the author judges needs
+  no amendment, since it is approved as optional already. **Also a change to
+  an existing level** (decided 14 December 2026): Mood & Health's health
+  questions gain one screen of diagnosed physical conditions, out of the
+  medical history commented out there (see **The physical conditions**,
+  below). **And a change to the BAIT** (AI
+  Attitudes, already core): the item changes planned on 13 December 2026
+  under PLANNED ITEM CHANGES in `content/block_bait.js`, 31 new statements and
+  7 dropped, 27 items becoming 51 during the bridge (ten fewer for somebody
+  who never uses AI).
 - **Optional** (after the interim, unrewarded): two levels no approved
   application covers, **Your Hyborian Hero** and **Sexuality**, beside what is
-  already approved: what is left of 1.0's optional set (Mind & Heart, Where You
-  Stand, and The World if it stays optional) and **Storm & Calm** and **Truth &
-  Lies**, which the emoreg application covers. So this application is
-  submitted once emoreg's is approved, and cites its reference.
+  already approved: what is left of 1.0's optional set (Mind & Heart and Where
+  You Stand), **How You Think** (the ICAR-16, approved as optional in the
+  parent and left out of 1.0; back on 14 December 2026, now in four rounds
+  from easy to hard, skippable as a whole and **always the last optional
+  level**, outside the fork, so that a problem test met early cannot lose
+  somebody from the rest of the run; all three under Other minor changes)
+  and **Storm & Calm** and **Truth & Lies**, which the emoreg application
+  covers (approved 14 December 2026, 2026-3537-4402, which this application
+  cites).
 
 **Length.** By the timeline's `minutes` (a third of the way up the pilots'
 times, so a little under the median) the current core is 22 minutes and runs
 at about 15 on SONA. Character, Archetypes and The World add 5, 4 and 6, so
 the new core would be about 37 by `minutes` and about 30 in practice (about 24
-without The World). That is still roughly what 2 SONA credits pay for, but it
-wants checking on the first runs. The optional set would be about 30 minutes
-by `minutes`.
+without The World). The BAIT's 24 extra statements and the physical
+conditions add about 2 minutes more. The description says about 30 minutes
+for 2 SONA credits, the 1.0 rate. It wants checking on the first runs, and
+The World is what goes optional if it is over. The optional set would be
+about 37 minutes by `minutes`, How You Think's 7 included.
 
 ## What the application has to cover beyond the parent's
 
@@ -53,22 +67,53 @@ by `minutes`.
   and political items the parent already declares.
 - **5.9.1, the low-risk case, for Sexuality**: explicit items (kinks including
   consensual non-consent and humiliation, partner counts), "I'd rather not
-  say" on every item there, met only by choice since it is optional, and the
-  consent statement already written for it (`data-block="sex"` in
-  `index.html`, not yet approved). Its own blockers are listed at the head of
-  `content/block_sex.js`.
+  say" on every item there, in the optional set, which can be left at any
+  point, and the consent statement already written for it
+  (`data-block="sex"` in `index.html`, not yet approved). Since 14 December
+  2026 the level can also be skipped as a whole: its first screen offers
+  "Skip this level" beside Continue, outside the core (**Skipping a level**
+  in the root `AGENTS.md`), so somebody who goes on with the optional set is
+  never made to answer it. **Precedent at Sussex**
+  is in `examples/`: two applications from Zoltan Dienes's lab on sexual
+  fantasies. 2026-1468-2405 is approved (2026-3648-4230 says it is an exact
+  duplicate of it, "which has already been approved"), and 2026-3648-4230,
+  dated 3 December 2026, the author reports approved. Both show participants
+  erotic videos with dominant, submissive and promiscuous themes after a
+  relational-anxiety induction. **Both ticked No to being considered low
+  risk** (5.9 and 5.11, checked on the rendered pages), so they went through
+  high-risk review. The description cites them as approved studies that go
+  much further than this one, and does not call them low risk.
 - **What is shown back**: the parent promises no score, percentile or ranking
   on the symptom measures and the political items. The sexuality level shows
   standings ("kinkier than 63% of people", the volcano's three), and the
   application has to describe them. The Hyborian card shows none. Storm & Calm
   and Truth & Lies are as emoreg's application describes them.
+- **The BAIT's twelve statements on relating to AI** (Companion, Oracle,
+  Consciousness, Presence) sit near mental health ("AI psychosis" is where
+  the plan comes from) and nothing in the parent is like them. They are
+  described in plain words, as how people relate to AI chatbots, and not by
+  where they come from. They add no Article 9 category.
+- **"No item asks about suicidal ideation, self-harm or illegal activity"**
+  (the parent's 5.9.1) is kept as it stands, and so is "Sex in public, where
+  you might be seen" (`Sex_Kink_Public`). Decided on 14 December 2026: the
+  item asks about a public place, not about sex in front of unwilling people.
+  (Raised because sex where others might see can be an offence in England,
+  outraging public decency.) Light & Dark's deeds would not pass that
+  sentence (theft, hitting somebody, criminal damage), which is one reason
+  they are not in `mint2`.
+- **Accounts, only if `mint2` uses them.** The parent says no name, email
+  address or IP address is recorded. A run with `?account` keeps it on the
+  hub, where an email can be added, and offers a retake after 30 days. If
+  `mint2`'s links carry `?account`, the application has to describe it. If
+  not, nothing changes.
 - **The item list**: the parent's 4.1.1 links to the Content table in `docs/`,
   which describes `mint` 1.0 (`data/synthetic/codebook.js` walks `mint` by
   default). The new application needs a table or PDF of what `mint2` asks.
 
-## A medical history, perhaps
+## The physical conditions
 
-Not decided (6 December 2026). The 1.0 health block's medical history
+Decided on 14 December 2026: they go in, as described below (the reasoning
+was written on 6 December, when it was still a proposal). The 1.0 health block's medical history
 (`somatic` in `content/block_health.js`) is commented out: as written it was
 seven screens, one an organ, too long for what it gave. **One screen of it
 would be worth bringing back to the core**, on the evidence of the MINT's own
@@ -115,16 +160,16 @@ than five cases in study 2 is left out. About fifteen seconds.
 
 **For the application**: health data are declared already (the mental health
 history, the HiTOP-BR), so 5.7.1 gains no new category. It is described as a
-change to an existing questionnaire, the health questions, under the draft's
-"minor changes" bullet (the bracketed text under Other changes below), rather
-than as a new questionnaire.
+change to an existing questionnaire, the health questions, with a bullet and
+a paragraph of its own in the description below, rather than as a new
+questionnaire.
 
 ## The study description (draft)
 
 Organised as the changes from the approved study, then what is asked. The form
-takes plain text only. Square brackets are still to settle: the emoreg
-reference, whether The World goes in the core, the medical history, the length
-and the credit. The
+takes plain text only. Settled on 14 December 2026: The World goes in the
+core, the physical conditions go in, the length is about 30 minutes for 2 SONA
+credits, and what else changed is one list under "Other minor changes". The
 title is the approved form's own (2.1).
 
 ```
@@ -135,9 +180,13 @@ study "Placement Project: MINT questionnaire validation follow-up" (ref.
 - Making questionnaires previously approved as optional part of the
   mandatory core: the fuller personality inventory (HEX-ACO-18) with the short
   social desirability scale (KSE-G), the questions inspired by the
-  Pearson-Marr archetype indicator[, and the Primals Inventory].
+  Pearson-Marr archetype indicator, and the Primals Inventory.
+- Extending the questionnaire on beliefs about artificial intelligence (BAIT),
+  which is part of the core (see below).
+- Adding one question on diagnosed physical health conditions to the health
+  questions of the core (see below).
 - Adding new optional questionnaires (see below).
-- Making some minor changes to existing questionnaires (see below).
+- Other minor changes (see below).
 
 Mandatory questionnaires
 
@@ -151,9 +200,17 @@ credit or payment, is:
   narcissism, self-rated health, perceived stress and the valuing and seeking
   of beauty, and two self-placements (how intelligent and how attractive the
   participant thinks they are, compared with other people).
-- A questionnaire on beliefs about artificial intelligence technology (BAIT).
+- A questionnaire on beliefs about artificial intelligence technology (BAIT),
+  extended with new statements written for this study: on what AI can produce
+  in images, video, text, voices and music (how realistic it is, how easily
+  the participant can tell it apart from human work, and whether it could ever
+  match the best human work), four further statements on attitudes towards AI,
+  which kinds of AI tools the participant has used in the past month, and
+  twelve statements on how they relate to AI chatbots (confiding in them,
+  turning to them for advice, whether AI can be conscious, and what talking to
+  one feels like). Seven of the earlier statements are dropped.
 - Symptom measures: the PHQ-4, a single-item measure of sleep quality,
-  reported mental [and physical] health history, and the HiTOP Brief Report
+  reported mental and physical health history, and the HiTOP Brief Report
   (Simms et al., 2026), which measures six dimensions of psychopathology over
   the past twelve months.
 - Previously optional: a fuller personality inventory (HEX-ACO-18; Olaru &
@@ -161,15 +218,29 @@ credit or payment, is:
   Kemper et al., 2014).
 - Previously optional: questions inspired by the Pearson-Marr archetype
   indicator (PMAI).
-- [Previously optional: the short form of the Primals Inventory (PI-18;
+- Previously optional: the short form of the Primals Inventory (PI-18;
   Clifton & Yaden, 2021) and five further scales of the Primals Inventory
-  (Clifton et al., 2019).]
+  (Clifton et al., 2019).
 
 The procedure is as approved: the survey opens with demographic questions and
 the brief trait scales, and the participant then chooses the order of the
 remaining parts of the core set, two of them, drawn at random, being offered
-at each step. The core set takes about [30] minutes and is rewarded as before
-([2 SONA credits]).
+at each step. The core set takes about 30 minutes and is rewarded as before
+(2 SONA credits).
+
+Physical health conditions
+
+The health questions of the core, which ask about diagnosed mental health
+conditions and their treatment, gain one question on diagnosed physical health
+conditions: which of a short list the participant has been diagnosed with
+(cardiac arrhythmia, irritable bowel syndrome, eczema, psoriasis, asthma,
+chronic fatigue syndrome, joint hypermobility syndrome and high blood
+pressure), with "Something else", "None of these" and "I'd rather not say". A
+longer version of this list was asked in the previous validation study of the
+MINT, where diagnosed conditions of an organ went with higher scores on the
+MINT's questions about that organ; asking it again tests whether this
+replicates. Like the mental health history, these are health data, already
+declared as special category data (see 5.7.1).
 
 New optional questionnaires
 
@@ -194,37 +265,51 @@ New optional questionnaires
   category data (see 5.7.1 and 5.9.1); they are collected anonymously like the
   health and political items.
 
+These questions are considerably milder than those of studies on sexuality
+approved at Sussex this year. The studies of sexual fantasies 2026-1468-2405
+and 2026-3648-4230 show participants erotic videos with dominant, submissive
+and promiscuous themes, after asking them to spend a minute imagining
+scenarios designed to heighten relational anxiety. The set proposed here
+consists of questionnaire items only and shows no explicit material; it
+belongs to the optional part of the study, which participants may stop at any
+point; the consent form tells them beforehand that it asks explicit questions
+about their sex life; it can be skipped as a whole with one button on its
+first screen; and every question in it can be declined.
+
 The rest of the optional set is as already approved: the brief measures of
 attention and self-control, emotional reactivity and coping and the questions
-on social and political views[, and the Primals Inventory] (approved in
-2026-2817-3620), and the emotion regulation and loneliness questionnaires and
-the Lying Profile Questionnaire (approved in [emoreg reference]).
+on social and political views and the short reasoning test (ICAR-16; Condon
+& Revelle, 2014) (approved in 2026-2817-3620), and the emotion regulation and
+loneliness questionnaires and the Lying Profile Questionnaire (approved in
+2026-3537-4402).
 
-Other changes
+Other minor changes
 
-[The health questions of the core, which ask about diagnosed mental health
-conditions and their treatment, gain one question on diagnosed physical health
-conditions: which of a short list the participant has been diagnosed with
-(cardiac arrhythmia, irritable bowel syndrome, eczema, psoriasis, asthma,
-chronic fatigue syndrome, joint hypermobility syndrome and high blood
-pressure), with "Something else", "None of these" and "I'd rather not say". A
-longer version of this list was asked in the previous validation study of the
-MINT, where diagnosed conditions of an organ went with higher scores on the
-MINT's questions about that organ; asking it again tests whether this
-replicates. Like the mental health history, these are health data, already
-declared as special category data (see 5.7.1).]
+- At the end of the core and at the end of the survey, participants who say
+  they answered as accurately as they could are also asked how carefully they
+  answered compared with other online surveys they have taken.
+- Two attention-check items spell out the number they ask for ("answer two")
+  instead of writing it as a digit, and one sentence of an introduction screen
+  is reworded.
+- The short reasoning test (ICAR-16) is offered last among the optional
+  parts, is given in a fixed order, from the easiest problems to the hardest,
+  instead of a random one, and, like the questions on sexuality, can be
+  skipped as a whole with a button on its first screen.
+- The consent form and the debriefing are updated to describe the new core
+  and optional sets.
 ```
 
-**What has changed in the approved questionnaires since 23 October 2026**,
-for deciding whether "minor changes" is worth its bullet: the archetypes' and
-the CERQ's attention checks spell out "two" instead of the digit, and one
-sentence of the archetypes' introduction is reworded. Nothing in what is
-asked or how it is scored has changed. The medical history, if it goes in, is
-the one change of substance, and keeps the bullet. **The ICAR-16**, approved
-as optional, is not asked (out of 1.0), so it is left out of the optional set
-above, and a line under Other changes could say so. And the approved 4.1.1
-names "five further scales of the Primals Inventory" but not the PI-18
-itself, though the item list it links to does, so the draft above names both.
+**What "Other minor changes" covers**, being everything else that changed in
+the approved questionnaires since 23 October 2026: the archetypes' and the
+CERQ's attention checks spell out "two" instead of the digit, one sentence of
+the archetypes' introduction is reworded, and the interim and the closing ask
+the comparison question (12 December 2026; the approved form says the same two
+questions are asked again at the end, and there are now three). It also says
+that the ICAR-16, approved as optional and left out of 1.0, comes back in a
+fixed order from easy to hard (`icarRounds` in `content/block_icar.js`) and
+skippable, and that the consent form and debrief are updated. The approved 4.1.1 names "five
+further scales of the Primals Inventory" but not the PI-18 itself, though the
+item list it links to does, so the draft above names both.
 
 ## Building it (after approval, and never before 11 December 2026)
 
@@ -233,23 +318,33 @@ itself, though the item list it links to does, so the draft above names both.
   runs stay readable. The two are told apart by project and not by the app's
   `version`, which emoreg runs would share. The name is a word on purpose: a
   number sorts first among the projects and R and Excel read it as a number.
-  The ASIDE levels can be written on it: ASIDE is taken off `all` alone.
+  The ASIDE levels can be written on it: ASIDE is taken off `all` alone. How You Think (`icar`) is on no timeline today, its line on `all` commented out, so `TIMELINE_MINT2` writes it itself, **after the optional fork and outside it**, as the last level before the closing (decided 14 December 2026: a problem test met early may lose somebody from the whole run). It costs little: on the December runs 20 of the 27 that went past the core finished the run. The other way, weighed and left, was to keep it in the fork but never offer it at the first choice nor mark it recommended, which wants a change to how the cards are drawn.
 - **Not before 11 December 2026**: a new timeline adds random draws at load,
   which would make kept runs of the live `mint` SONA study start again.
-- **The medical history, if it goes in, is a change to the `health` block**:
+- **The physical conditions are a change to the `health` block**:
   `somatic` in `content/block_health.js` uncommented and cut from seven
   screens to one item. It wants its row in `ROWS` in `docs/build_slides.py`.
   **`health` is asked by every timeline**, `mint` and `emoreg` included, so
-  the change reaches them too: it goes in once `mint` is no longer recruited
-  (the SONA study 2102 closed), and once `emoreg`'s approval covers it, by
-  naming it in that application before it is sent or by an amendment after.
+  the change reaches them too. `emoreg` was approved without it (14 December
+  2026), so either it is asked on `mint2` alone (a block of its own named only
+  on `TIMELINE_MINT2`) or `emoreg` is amended.
+- **The BAIT's new items have the same problem, and harder.** The `bait`
+  block is asked by `mint`, `emoreg` and `all`, and `emoreg` was approved with
+  the BAIT as it is. The new statements are meant to be shuffled in among the
+  old ones, so they belong in the same questionnaire, and a copy of the block
+  would need a questionnaire key other than `bait`, which `ARCHETYPE_OF`, the
+  norms and the cleaning all name. The likeliest way is for `block_bait.js` to
+  include the new items only when the run's project is `mint2`, decided at
+  load the way `formatMint` is drawn there. The other way is an amendment to
+  `emoreg` (and to 2026-2817-3620 if `mint` is ever asked again).
 - **The interim**: its debrief (`content/block_interim.js`) describes 1.0 and
-  wants a 1.1 version. `runFacts` hands a text the participant and the source
-  but not the project, so it has to be added if the debrief is to depend on
-  it.
-- **SONA**: the app has one credit link (`SONA_CREDIT`), assuming one SONA
-  study live at a time. If emoreg and `mint2` are both on SONA next semester it
-  has to become one link per project.
+  wants a 1.1 version. `debriefOf` already picks a debrief by project
+  (`run.project`, added for emoreg), so this is one more entry.
+- **SONA**: `SONA_CREDIT` is the completion link of experiment 2102, which
+  closed on 11 December 2026. A SONA study for `mint2` wants its own link
+  encoded there (and 2102, and the emoreg study if there is one, as
+  disqualifiers). If emoreg and `mint2` are both on SONA at once it has to
+  become one link per project.
 - **Consent form**: the reference and the paragraph on the core depend on the
   project (`data-project` in `index.html`), so `mint2` needs its own.
 - **Data**: `data/collected/cleaning.qmd` writes `clean/mint2.csv` on its
@@ -261,20 +356,19 @@ itself, though the item list it links to does, so the draft above names both.
 ## Its relation to emoreg
 
 The emoreg application (`../emoreg/`, Storm & Calm and Truth & Lies in the
-core of `?project=emoreg`) is submitted first. Its core is the current core
-plus those two levels. `mint2` asks the same two levels as optional and
-describes them by citing emoreg's approval rather than again, so it waits for
-that approval and cites its reference.
+core of `?project=emoreg`) was approved on 14 December 2026, reference
+2026-3537-4402. Its core is the 1.0 core plus those two levels. `mint2` asks
+the same two levels as optional and describes them by citing that approval
+rather than again. It shares the `bait` and `health` blocks with `mint2`, so
+neither may change under it (see Building it).
 
 ## Still to decide
 
-- Whether The World goes in the core.
-- Whether the health questions gain the medical history, and with which
-  conditions (see **A medical history, perhaps**).
-- Whether the description keeps its "minor changes" bullet (it does if the
-  medical history goes in), and whether it says the ICAR-16 is dropped.
+- Whether `mint2`'s links carry `?account`.
+- How the BAIT's new items are kept off `emoreg` (see Building it).
 - Which study gets SONA next semester: emoreg, `mint2` or both (see SONA,
   above).
-- The credit, once the new core's length is known.
+- Whether the core's length holds on the first runs (about 30 minutes for 2
+  credits; The World goes optional if not).
 - What the sexuality level shows back, and whether its results can be shared
   (one of its blockers).

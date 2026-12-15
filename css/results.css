@@ -212,6 +212,16 @@
     opacity: 0.8;
 }
 
+/* A level skipped opened nothing: one quiet line where its results would be,
+   and the way on under it (`completeLevel`). */
+.level__skipped {
+    max-width: 520px;
+    margin: 40px auto 0;
+    text-align: center;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
 /* The way on, at the bottom of everything the level opened: it arrives last,
    once there is nothing left to watch appear. */
 .level__foot {

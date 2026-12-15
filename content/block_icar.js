@@ -16,10 +16,15 @@ defineBlock("icar", [
     {
         type: "briefing",
         key: "Briefing_Reasoning",
+        // A way past the level beside Continue (`skipLevel` in app.js; outside
+        // the core only): sixteen problems with right answers read as an exam,
+        // which is what took the level out of 1.0, and somebody who does not
+        // want one should not have to answer one to go on (December 2026).
+        skippable: true,
         text:
             "<h2>A few puzzles.</h2>" +
             "<p>Most of this test asks what you are like. These questions ask how you <b>think</b>, with sixteen short problems of four kinds: " +
-            "words, letters, patterns and shapes, each drawing on a different style of thinking. Each has one right answer.</p>" +
+            "words, letters, patterns and shapes, each drawing on a different style of thinking. Each has one right answer, and they start easy and get harder.</p>" +
             // Said outright so that everybody works under the same rules: the
             // letter series in particular invite counting along the alphabet on
             // paper, and left unsaid, some would and some would think it not
@@ -40,8 +45,19 @@ defineBlock("icar", [
     // three-dimensional rotation (R3D 3, 4, 6, 8). The keys carry the ICAR's
     // own item numbers under the app's prefix, so a saved file maps onto the
     // published item names (reason.4, letter.7, matrix.45, rotate.3 in the
-    // {psych} package) by renaming alone. Untimed, as validated; the sample
-    // test's order was randomised in validation too, so these shuffle.
+    // {psych} package) by renaming alone. Untimed, as validated.
+    //
+    // IN FOUR ROUNDS, FROM EASY TO HARD (December 2026; shuffled until then,
+    // as the sample test was in validation): each round one problem of each
+    // kind, the rounds harder each time (`icarRounds`, at the foot of the
+    // file, where the order and the difficulties it comes from are written).
+    // Easy first, as ability tests are given, so that the level does not open
+    // on a problem most people fail, which is what made it read as an exam.
+    // Not simply easiest to hardest overall: the rotations are the hardest
+    // four by far, and all four at the end, where tiredness and giving up
+    // fall, would make Spatial come out least used partly for coming last.
+    // A fixed order is a departure from how the norms were collected (SAPA
+    // gave random subsets), which matters little to a level that reads none.
     //
     // Scored right or wrong: every item carries `correct:` (the hash of its
     // right option, see timeline.js) and counts 1 or 0, so a dimension's
@@ -89,6 +105,8 @@ defineBlock("icar", [
         name: "How You Think",
         profile: true,
         instructions: "Choose the one answer you think is right",
+        // In the order `icarRounds` deals them, and not shuffled (above).
+        shuffle: false,
 
         // INVENTED PLACEHOLDERS — see the note above. A score here is a share
         // of four items right, so the scale is 0 to 1 and a mean is the share
@@ -104,7 +122,7 @@ defineBlock("icar", [
             Spatial: { mean: 0.34, sd: 0.29 },
         },
 
-        items: [
+        items: icarRounds([
             // Verbal reasoning ------------------------------------------------
             {
                 key: "ICAR_VR_04",
@@ -314,7 +332,7 @@ defineBlock("icar", [
                 correct: "e7a9543d",
                 format: { options: cubes("R3D08"), columns: 4, color: "#d75a86" },
             },
-        ],
+        ]),
     },
 ])
 
@@ -355,4 +373,41 @@ function rotationItem(file) {
         "All the cubes below have a different image on each side. Select the choice that could represent a rotation of the following cube" +
         '<img src="' + picture(file) + '" alt="A cube with three of its faces showing" class="cube" />'
     )
+}
+
+// THE ORDER THE SIXTEEN ARE ASKED IN (December 2026): four rounds, each a
+// verbal problem, a letter series, a matrix and a rotation, the kinds in the
+// order of their difficulty and each round harder than the last. Within a kind
+// the items go from the most to the least often solved in Condon & Revelle
+// (2014, Table 2, the ICAR items given in Study 1: 12,701 to 39,384 people an
+// item), the share right beside each. The two ties in that table, LN.07 and
+// LN.34 at .62 and R3D.03 and R3D.08 at .17, keep the ICAR's own numbering.
+// A function declaration, so it is hoisted above the `defineBlock` above.
+function icarRounds(items) {
+    const order = [
+        "ICAR_VR_17", // .73
+        "ICAR_LN_07", // .62
+        "ICAR_MR_47", // .62
+        "ICAR_R3D_06", // .29
+
+        "ICAR_VR_16", // .69
+        "ICAR_LN_34", // .62
+        "ICAR_MR_46", // .60
+        "ICAR_R3D_04", // .21
+
+        "ICAR_VR_04", // .67
+        "ICAR_LN_33", // .59
+        "ICAR_MR_45", // .52
+        "ICAR_R3D_03", // .17
+
+        "ICAR_VR_19", // .61
+        "ICAR_LN_58", // .42
+        "ICAR_MR_55", // .36
+        "ICAR_R3D_08", // .17
+    ]
+    const byKey = new Map(items.map((item) => [item.key, item]))
+    if (byKey.size !== order.length || order.some((key) => !byKey.has(key))) {
+        throw new Error("icarRounds: the order no longer names every ICAR item")
+    }
+    return order.map((key) => byKey.get(key))
 }

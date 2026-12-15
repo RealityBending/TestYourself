@@ -510,6 +510,10 @@
                 <div class="briefing" id="briefing" hidden>
                     <div class="briefing__body" id="briefing-body"></div>
                     <button class="btn" id="briefing-go">Continue</button>
+                    <!-- A way past the whole level, on a briefing written
+                         `skippable` outside the core (skipLevel). Its words
+                         are what the briefing is saved as answered with. -->
+                    <button class="btn btn--ghost briefing__skip" id="briefing-skip" hidden>Skip this level</button>
                 </div>
                 <!-- Or, under the briefing that ends an interlude while a fork
                      is still to fill the place after it, the levels offered
