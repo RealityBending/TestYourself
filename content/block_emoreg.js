@@ -338,13 +338,18 @@ defineBlock("emoreg", [
             { key: "RESS_Relaxation_4", dimension: "Calming Down", text: "Decreasing the tension in my body" }, // 24
 
             // The level's attention check, dealt in among the twenty-four and
-            // worded as they are, a thing done. It asks for "Sometimes": off
-            // both ends, where a thumb goes without reading, and off the
-            // middle.
+            // worded as they are, a thing done. It asks for "Most of the
+            // time": off both ends, where a thumb goes without reading, and
+            // off the middle. The answer is named in the sentence as plain
+            // words, without quotation marks, which stood out among the items
+            // and gave the check away before it was read (December 2026; it
+            // asked for "Sometimes", in quotes, until then, and the count of
+            // failed checks a file saves is worked out against what that run
+            // was asked).
             {
                 key: "RESS_AttentionCheck",
-                check: 2,
-                text: "Choosing \"Sometimes\" here, to show that I am reading these",
+                check: 4,
+                text: "Choosing most of the time for this one, to show that I am reading these",
             },
         ],
     },

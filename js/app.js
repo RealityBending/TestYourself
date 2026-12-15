@@ -2765,6 +2765,25 @@
         }
     }
 
+    // Whether the line has room for a bead a level. The levels are spaced
+    // evenly along it, so the room each has is its length over their number;
+    // under what a bead wants (`--stop-room`, which the stylesheet sets for
+    // each layout) the line is crowded, and every stop but the one being
+    // answered is drawn as a dot (`.sidebar__levels--tight`). `--pitch` is
+    // that room, which a dot is pressed anywhere in. Measured on the layout
+    // box, which nothing scales, and again whenever the gauge changes size:
+    // a window made shorter, a phone turned, the gauge appearing after the
+    // landing page, where it is hidden and measures nothing.
+    function fitGauge() {
+        const nav = $("levels")
+        const length = NARROW.matches ? nav.offsetWidth : nav.offsetHeight
+        if (!length || !scoredLevels.length) return
+        const pitch = length / scoredLevels.length
+        const room = parseFloat(getComputedStyle(nav).getPropertyValue("--stop-room")) || 48
+        nav.style.setProperty("--pitch", Math.floor(pitch) + "px")
+        nav.classList.toggle("sidebar__levels--tight", pitch < room)
+    }
+
     // What a stop says about its level: the name on its card, and its label
     // to a screen reader. Written when the gauge is built and again when a
     // fork swaps two levels — the number on a stop stays, and the level
@@ -4910,6 +4929,8 @@
 
     buildSidebar()
     renderSidebar()
+    fitGauge()
+    if (window.ResizeObserver) new ResizeObserver(fitGauge).observe($("levels"))
     showcase() // a taste of the far end, beside the case for making one
 
     // A shared card is the whole page when there is one: the test is still

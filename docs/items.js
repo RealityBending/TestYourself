@@ -349,7 +349,7 @@ const ITEMS = {
         "I continually think how horrible the situation has been",
         "I feel that others are responsible for what has happened",
         "I feel that basically the cause lies with others",
-        "To show that I am reading these statements, I will answer two on this one [attention check]"
+        "To show that I am reading these statements, I will answer four on this one [attention check]"
     ],
     "r31": [
         "In politics people sometimes talk of \"left\" and \"right\". Where would you place yourself on this scale, where 0 means the left and 10 means the right?"
@@ -482,7 +482,7 @@ const ITEMS = {
         "Engaging in activities to distract myself",
         "Identifying different angles to see the situation",
         "Decreasing the tension in my body",
-        "Choosing \"Sometimes\" here, to show that I am reading these [attention check]"
+        "Choosing most of the time for this one, to show that I am reading these [attention check]"
     ],
     "r44": [
         "Did you take the test seriously so far? (This won't impact your results, but will help us improve the test.)",

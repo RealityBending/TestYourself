@@ -344,7 +344,8 @@ const TIMELINE_ALL = [
     // and a run kept partway through would no longer deal out the same
     // (`fakegen`'s reason, below). A link brings it to the front, out of any
     // fork, so where it is written changes nothing a run meets. Its minutes
-    // are a guess, sixteen items at what the known levels take a screen.
+    // are a guess, twenty-five items (four of them a yes or a no) at what the
+    // known levels take a screen.
     { key: "Lovecraftian", name: "The Unknown", blocks: ["lovecraftian"], minutes: 3 },
     { key: "Closing", name: "Closing", blocks: ["closing"] },
 ].flat()

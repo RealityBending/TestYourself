@@ -507,6 +507,13 @@ body[data-screen="card"] {
 /* It covers the whole of the gauge, landmarks and all, so it lets the pointer
    through and only the stops on it take it. */
 .sidebar__levels {
+    /* A stop's size as a bead and as a dot, and the room a bead wants on the
+       line, its ring and a hair either side: less room than that a level and
+       the line is crowded (`fitGauge` in app.js, which compares `--pitch`,
+       the room there is, against it). */
+    --bead: 38px;
+    --dot: 12px;
+    --stop-room: 48px;
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -514,6 +521,57 @@ body[data-screen="card"] {
 
 .sidebar__level {
     pointer-events: auto;
+}
+
+/* Crowded: only the level being answered keeps its numbered bead, and the
+   others shrink to dots without a number, gold once finished and dim ahead.
+   Pointing at one or opening it brings its bead back, over the dots beside
+   it, and a dot is pressed anywhere in the room it has on the line, so that
+   a finger still finds it. */
+.sidebar__levels--tight .sidebar__level {
+    --dotted: 1;
+}
+
+.sidebar__levels--tight .sidebar__level:is(.sidebar__level--current, .sidebar__level--open, :hover, :focus-visible) {
+    --dotted: 0;
+    z-index: 1;
+}
+
+.sidebar__levels--tight .sidebar__level:is(:hover, :focus-visible) {
+    z-index: 2;
+}
+
+.sidebar__level::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--dotted) * var(--pitch, 0px));
+    height: calc(var(--dotted) * var(--pitch, 0px));
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+}
+
+.sidebar__level::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #ffe9b8, var(--gold) 52%, #7a5518 100%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.sidebar__level--unlocked::after {
+    opacity: var(--dotted);
+}
+
+.sidebar__level-number,
+.sidebar__level-ring,
+.sidebar__level-badge {
+    opacity: calc(1 - var(--dotted));
+    transition: opacity 0.25s;
 }
 
 /* The landmarks the descent passes: a pin each, out in the middle of the bar,
@@ -662,13 +720,15 @@ body[data-screen="card"] {
     --share: 0;
     --tint: var(--accent);
     --ring: var(--tint);
+    /* 1 where the line is crowded and this stop is a dot (below), else 0. */
+    --dotted: 0;
     position: absolute;
     left: 0;
     top: var(--at, 100%);
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
+    width: calc(var(--bead) - var(--dotted) * (var(--bead) - var(--dot)));
+    height: calc(var(--bead) - var(--dotted) * (var(--bead) - var(--dot)));
     padding: 0;
     transform: translate(-50%, -50%);
     border-radius: 50%;
@@ -689,7 +749,8 @@ body[data-screen="card"] {
     cursor: pointer;
     /* Dimmed until the descent reaches it. */
     filter: saturate(0.45) brightness(0.78);
-    transition: --share 0.6s var(--ease), filter 0.3s, border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    transition: --share 0.6s var(--ease), filter 0.3s, border-color 0.2s, box-shadow 0.2s, transform 0.2s,
+        width 0.35s var(--ease), height 0.35s var(--ease);
 }
 
 .sidebar__level:hover,
@@ -2486,6 +2547,19 @@ h1 {
     padding: 13px 10px;
     font-size: 14px;
     line-height: 1.3;
+    /* Five labels across a phone leave a button about sixty pixels wide, and
+       one long word ("Sometimes") ran out of its button. It is broken where a
+       dictionary would break it ("Some-times", the page being `lang="en"`),
+       and only past that anywhere it has to be. */
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    overflow-wrap: break-word;
+}
+
+@media (max-width: 560px) {
+    .options--row .option {
+        padding: 12px 5px;
+    }
 }
 
 /* A way out of the question rather than an answer to it: set apart, and
@@ -3571,11 +3645,15 @@ body.taken-over {
         margin: -4.5px 0 0;
     }
 
+    .sidebar__levels {
+        --bead: 26px;
+        --dot: 10px;
+        --stop-room: 34px;
+    }
+
     .sidebar__level {
         top: 50%;
         left: var(--at, 100%);
-        width: 26px;
-        height: 26px;
         font-size: 11px;
     }
 
@@ -3769,9 +3847,13 @@ body.taken-over {
         margin: 0 0 22px;
     }
 
+    .sidebar__levels {
+        --bead: 28px;
+        --dot: 10px;
+        --stop-room: 36px;
+    }
+
     .sidebar__level {
-        width: 28px;
-        height: 28px;
         font-size: 11px;
     }
 

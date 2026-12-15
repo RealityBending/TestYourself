@@ -35,17 +35,18 @@ gets its own consent form, on which the placement student can be named.
   under PLANNED ITEM CHANGES in `content/block_bait.js`, 31 new statements and
   7 dropped, 27 items becoming 51 during the bridge (ten fewer for somebody
   who never uses AI).
-- **Optional** (after the interim, unrewarded): two levels no approved
-  application covers, **Your Hyborian Hero** and **Sexuality**, beside what is
-  already approved: what is left of 1.0's optional set (Mind & Heart and Where
-  You Stand), **How You Think** (the ICAR-16, approved as optional in the
-  parent and left out of 1.0; back on 14 December 2026, now in four rounds
-  from easy to hard, skippable as a whole and **always the last optional
-  level**, outside the fork, so that a problem test met early cannot lose
-  somebody from the rest of the run; all three under Other minor changes)
-  and **Storm & Calm** and **Truth & Lies**, which the emoreg application
-  covers (approved 14 December 2026, 2026-3537-4402, which this application
-  cites).
+- **Optional** (after the interim, unrewarded): three levels no approved
+  application covers, **Your Hyborian Hero**, **Sexuality** and **The
+  Unknown** (`lovecraftian`, added 15 December 2026, the day it was built),
+  beside what is already approved: what is left of 1.0's optional set (Mind &
+  Heart and Where You Stand), **How You Think** (the ICAR-16, approved as
+  optional in the parent and left out of 1.0; back on 14 December 2026, now
+  in four rounds from easy to hard, skippable as a whole and **always the
+  last optional level**, outside the fork, so that a problem test met early
+  cannot lose somebody from the rest of the run; all three under Other minor
+  changes) and **Storm & Calm** and **Truth & Lies**, which the emoreg
+  application covers (approved 14 December 2026, 2026-3537-4402, which this
+  application cites).
 
 **Length.** By the timeline's `minutes` (a third of the way up the pilots'
 times, so a little under the median) the current core is 22 minutes and runs
@@ -55,7 +56,8 @@ without The World). The BAIT's 24 extra statements and the physical
 conditions add about 2 minutes more. The description says about 30 minutes
 for 2 SONA credits, the 1.0 rate. It wants checking on the first runs, and
 The World is what goes optional if it is over. The optional set would be
-about 37 minutes by `minutes`, How You Think's 7 included.
+about 40 minutes by `minutes`, How You Think's 7 and The Unknown's 3 included
+(The Unknown's a guess from its twenty-five items, no run having timed it).
 
 ## What the application has to cover beyond the parent's
 
@@ -64,7 +66,13 @@ about 37 minutes by `minutes`, How You Think's 7 included.
 - **5.7.1, Article 9**: sex life and sexual orientation (Sexuality), and
   religious or philosophical belief (the Hyborian level's Afterlife and
   Indifference items ask about gods and life after death), beside the health
-  and political items the parent already declares.
+  and political items the parent already declares. **The Unknown adds no
+  category**: its two cyberchondria items (looking up a bodily sensation
+  online, feeling worse after reading about symptoms) are health, declared
+  already, its six on the supernatural ask whether the occult, exorcism or
+  witchcraft would interest somebody, not what they believe, and its question
+  on life after death asks whether you would want to know, not whether there
+  is one.
 - **5.9.1, the low-risk case, for Sexuality**: explicit items (kinks including
   consensual non-consent and humiliation, partner counts), "I'd rather not
   say" on every item there, in the optional set, which can be left at any
@@ -86,8 +94,11 @@ about 37 minutes by `minutes`, How You Think's 7 included.
 - **What is shown back**: the parent promises no score, percentile or ranking
   on the symptom measures and the political items. The sexuality level shows
   standings ("kinkier than 63% of people", the volcano's three), and the
-  application has to describe them. The Hyborian card shows none. Storm & Calm
-  and Truth & Lies are as emoreg's application describes them.
+  application has to describe them. The Hyborian card shows none, and nor
+  does The Unknown's: a role out of eight, and three stats each placed along
+  its own scale, against nobody (the cyberchondria items are shown nowhere,
+  and the card never says "madness" or "sanity"). Storm & Calm and Truth &
+  Lies are as emoreg's application describes them.
 - **The BAIT's twelve statements on relating to AI** (Companion, Oracle,
   Consciousness, Presence) sit near mental health ("AI psychosis" is where
   the plan comes from) and nothing in the parent is like them. They are
@@ -109,6 +120,10 @@ about 37 minutes by `minutes`, How You Think's 7 included.
 - **The item list**: the parent's 4.1.1 links to the Content table in `docs/`,
   which describes `mint` 1.0 (`data/synthetic/codebook.js` walks `mint` by
   default). The new application needs a table or PDF of what `mint2` asks.
+  Built out of `docs/build_slides.py`, it wants rows in `ROWS` for the three
+  new levels' questionnaires, none of which `mint` asks (`hyborian`, the
+  sexuality level's, and The Unknown's `knowing`, `hunger`, `checking` and
+  `dread`).
 
 ## The physical conditions
 
@@ -250,6 +265,17 @@ New optional questionnaires
   pleasure), framed around the fictional Hyborian Age of Robert E. Howard's
   stories. The feedback names which of eleven fictional hero types the answers
   are closest to.
+- A set of 24 questions on how people deal with uncertainty: four questions
+  on whether the participant would want to know certain things in advance
+  (Gigerenzer & Garcia-Retamero, 2017), the Deprivation Sensitivity subscale
+  of the Five-Dimensional Curiosity Scale Revised (5DCR; Kashdan et al.,
+  2020), a four-item form of the Intolerance of Uncertainty Scale (IUS-4;
+  Valencia et al., 2025), the Paranormal Danger subscale and four further
+  items of the Morbid Curiosity Scale (Scrivner, 2021), and two items of the
+  short Cyberchondria Severity Scale (CSS-12; McElroy et al., 2019) on looking
+  up symptoms online.
+  The feedback names which of eight fictional characters from Lovecraft's
+  stories the answers are closest to.
 - A set of questions on sexuality: relationship status, sexual orientation,
   the number of sexual partners, a masculine-feminine self-placement, the
   short form of the Sexual Inhibition/Sexual Excitation Scales (SIS/SES-SF;
@@ -288,9 +314,10 @@ Other minor changes
 - At the end of the core and at the end of the survey, participants who say
   they answered as accurately as they could are also asked how carefully they
   answered compared with other online surveys they have taken.
-- Two attention-check items spell out the number they ask for ("answer two")
-  instead of writing it as a digit, and one sentence of an introduction screen
-  is reworded.
+- Three attention-check items are reworded so that no two ask for the same
+  thing: they spell out the answer they ask for instead of writing it as a
+  digit or in quotation marks, and two of them ask for a different answer
+  than before. One sentence of an introduction screen is also reworded.
 - The short reasoning test (ICAR-16) is offered last among the optional
   parts, is given in a fixed order, from the easiest problems to the hardest,
   instead of a random one, and, like the questions on sexuality, can be
@@ -301,7 +328,10 @@ Other minor changes
 
 **What "Other minor changes" covers**, being everything else that changed in
 the approved questionnaires since 23 October 2026: the archetypes' and the
-CERQ's attention checks spell out "two" instead of the digit, one sentence of
+CERQ's attention checks spell out "two" instead of the digit, the CERQ's then
+asking for four (15 December 2026) so that the two differ, and the RESS's
+(Storm & Calm, approved under emoreg) names "Most of the time" in plain words
+where it asked for "Sometimes" in quotation marks; one sentence of
 the archetypes' introduction is reworded, and the interim and the closing ask
 the comparison question (12 December 2026; the approved form says the same two
 questions are asked again at the end, and there are now three). It also says
@@ -318,7 +348,7 @@ item list it links to does, so the draft above names both.
   runs stay readable. The two are told apart by project and not by the app's
   `version`, which emoreg runs would share. The name is a word on purpose: a
   number sorts first among the projects and R and Excel read it as a number.
-  The ASIDE levels can be written on it: ASIDE is taken off `all` alone. How You Think (`icar`) is on no timeline today, its line on `all` commented out, so `TIMELINE_MINT2` writes it itself, **after the optional fork and outside it**, as the last level before the closing (decided 14 December 2026: a problem test met early may lose somebody from the whole run). It costs little: on the December runs 20 of the 27 that went past the core finished the run. The other way, weighed and left, was to keep it in the fork but never offer it at the first choice nor mark it recommended, which wants a change to how the cards are drawn.
+  The ASIDE levels can be written on it: ASIDE is taken off `all` alone. The Unknown goes in its optional fork like the other new levels: `all` writes it after its fork only so that its draws stay put, and a new timeline has no kept runs to protect. How You Think (`icar`) is on no timeline today, its line on `all` commented out, so `TIMELINE_MINT2` writes it itself, **after the optional fork and outside it**, as the last level before the closing (decided 14 December 2026: a problem test met early may lose somebody from the whole run). It costs little: on the December runs 20 of the 27 that went past the core finished the run. The other way, weighed and left, was to keep it in the fork but never offer it at the first choice nor mark it recommended, which wants a change to how the cards are drawn.
 - **Not before 11 December 2026**: a new timeline adds random draws at load,
   which would make kept runs of the live `mint` SONA study start again.
 - **The physical conditions are a change to the `health` block**:
@@ -372,3 +402,6 @@ neither may change under it (see Building it).
   credits; The World goes optional if not).
 - What the sexuality level shows back, and whether its results can be shared
   (one of its blockers).
+- The Unknown's name and key (`Lovecraftian` and "The Unknown" are a first
+  choice) and its items, settled before submission: the application names the
+  instruments, so changing one afterwards would want an amendment.

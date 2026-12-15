@@ -33,11 +33,28 @@ the same day (2026-3537-4402). On 15 December `mint` gained two optional levels;
   the first seven in the water. Pushed first as a fork of two among the fork of three, which stopped most `mint`
   pages from starting (Start did nothing) from 09:06 to 09:13 UTC. The two extra draws let go of every run kept
   partway through, on every project.
-- **The Unknown**, a first version of a level in Lovecraft's dress, reached only by `?start=lovecraftian`: sixteen
-  items (the 5DCR's Deprivation Sensitivity, the IUS-4, the Morbid Curiosity Scale's Paranormal Danger and two items
-  of the CSS-12), closing on which of eight roles somebody would play in a tale of cosmic horror, as a witness's
-  charcoal drawing and a page of notes beside it. No battery asks it and it draws nothing, so no run a participant
-  is on changes. A link to `start/lovecraftian/` opens on it and unfurls with a preview card of its own.
+- **The Unknown**, a first version of a level in Lovecraft's dress, reached only by `?start=lovecraftian`:
+  twenty-five items (four "Would you want to know…?" questions of Gigerenzer & Garcia-Retamero, answered yes or no,
+  the 5DCR's Deprivation Sensitivity on seven numbered circles, the IUS-4, ten items of the Morbid Curiosity Scale,
+  two of the CSS-12 and an attention check asking for five), closing on which of eight roles somebody would play in
+  a tale of cosmic horror, as a witness's charcoal drawing and a page of notes beside it. No battery asks it and it
+  draws nothing, so no run a participant is on changes. A link to `start/lovecraftian/` opens on it and unfurls with
+  a preview card of its own. The level grew the same day, so a run that met it in the morning has sixteen items and
+  the 5DCR's seven labels stacked.
+- **A word too long for its button is broken** on a phone, where five labels in a row leave a button about sixty
+  pixels wide: "Sometimes", on the DERS-16 and the RESS (Storm & Calm), the ASRS items (Mind & Heart) and the
+  CSS-12 (The Unknown), ran out of its button. It breaks as "Some-times" where the browser can hyphenate English,
+  as phones do, and without the hyphen where it cannot. The buttons of such a row also have less padding on a phone.
+- **No two attention checks ask the same thing**: Mind & Heart's asks for four where it asked for two, the
+  Archetypes' number in the same sentence, and Storm & Calm's names "Most of the time" in plain words ("Choosing
+  most of the time for this one, to show that I am reading these") where it asked for "Sometimes" in quotation
+  marks, which stood out among the items. Same keys. The count of failed checks a file saves is worked out against
+  what that run was asked, so files from before read as they did; a script reading a check's own column wants the
+  version.
+- **A crowded gauge shows dots**: where the line has less room a level than a numbered stop wants (a phone with
+  more than about eight levels, a laptop window too short for the levels it holds), only the level being answered keeps
+  its numbered stop, and the others shrink to dots, gold once finished and dim ahead. Pointing at a dot brings its
+  stop and card back, and a dot is pressed anywhere in its stretch of the line.
 
 ## 1.1.0 — 12 December 2026
 

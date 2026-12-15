@@ -4,20 +4,26 @@
    BATTERY: it is on `all`'s timeline as a level of its own (`Lovecraftian`,
    "The Unknown"), so that it has a place, a key and a name, and in ASIDE in
    content/timeline.js, so a run meets it only through a link naming it,
-   `?start=lovecraftian`, the Hyborian Age's way. It is in no ethics
-   application. The idea is **The unknown** and **Beyond Madness** in
+   `?start=lovecraftian`, the Hyborian Age's way. No approved ethics
+   application covers it: mint2's, a draft in ethics/mint2/AGENTS.md,
+   proposes it as an optional level. The idea is **The unknown** and **Beyond Madness** in
    README.md, which still holds the longer plan.
    ==========================================================================
 
 
    THE LEVEL
 
-   What somebody does with not knowing: a briefing and sixteen items, closing
-   on a witness's drawing of the role somebody would play ("In a tale of
-   cosmic horror, you would be…", js/figures/lovecraftian.js). Three
-   dimensions decide the role and are the stats on the notes beside the
-   drawing; a fourth is asked and shown nowhere.
+   What somebody does with not knowing: a briefing and twenty-five items, an
+   attention check among them, closing on a witness's drawing of the role
+   somebody would play ("In a tale of cosmic horror, you would be…",
+   js/figures/lovecraftian.js). Three dimensions decide the role and are the
+   stats on the notes beside the drawing; three more are asked and shown
+   nowhere. Twenty-five is the level's ceiling, set by the author.
 
+     (Deliberate         4 of the "Would you want to know…?" questions of
+      Ignorance)         Gigerenzer & Garcia-Retamero (2017), yes or no:
+                         the Warden's side, choosing not to know, which
+                         nothing else here asks.
      Hunger to Know      not resting without the answer. Deprivation
                          Sensitivity, 5DCR (Kashdan et al., 2020), 4 items.
      Need for Certainty  knowing where you stand before a step. Intolerance
@@ -25,6 +31,9 @@
                          items. Never worded as anxiety.
      Taste for the Dark  fascination with the horrible. Morbid curiosity,
                          Paranormal Danger subscale (Scrivner, 2021), 6 items.
+     (Morbid Curiosity)  4 items of the same scale's other facets, bodies,
+                         violent minds and violence: whether the paranormal
+                         goes with the rest of the dark.
      (Anxious Checking)  2 items of the CSS-12 (McElroy et al., 2019), about
                          health: whether the Scholar's corner means what its
                          card says.
@@ -34,19 +43,26 @@
    "sanity" are never said on screen: a card saying you would go mad is a
    verdict.
 
-   THREE QUESTIONNAIRES, since the four instruments are on three scales and a
-   questionnaire is one scale: `hunger` (the 5DCR's four), `checking` (the
-   CSS-12's two) and `dread` (the IUS-4 and the Paranormal Danger six, which
-   share a six-point agreement scale and are dealt in among one another, so
-   that six statements about the occult do not arrive in a row saying what
-   they measure). In that order: the checking follows the questions that will
-   not let somebody rest, and the level does not end on health.
+   FOUR QUESTIONNAIRES, since the five instruments are on four scales and a
+   questionnaire is one scale: `knowing` (the four yes-or-no questions),
+   `hunger` (the 5DCR's four), `checking` (the CSS-12's two) and `dread` (the
+   IUS-4 and ten items of the Morbid Curiosity Scale, which share a six-point
+   agreement scale and are dealt in among one another, so that six
+   statements about the occult do not arrive in a row saying what they
+   measure). In that
+   order: the yes-or-no questions first, so that nothing before them colours
+   the answers read against the paper's shares, and the briefing's "what you
+   do with not knowing" is met at once; the checking follows the questions
+   that will not let somebody rest; and the level does not end on health.
 
    WORDINGS, read on 15 December 2026 at the sources named beside each
    questionnaire below (the authors' preprint, the open-access article, the
-   author's own scale sheet, the accepted manuscript); none of the four
-   papers is on the shelf, and the 5DCR's journal version was not the one
-   read. Verbatim but for the full stops, which an item does not carry.
+   author's own scale sheet, the accepted manuscript, the published article);
+   none of the five papers is on the shelf, and the 5DCR's journal version
+   was not the one read. Verbatim but for the full stops, which an item does
+   not carry, and one yes-or-no question adapted, as its comment says. Two
+   scales are adapted in their format, the 5DCR's and the MCS's, each down to
+   numbered circles between its two end labels.
 
    NO NORMS, on purpose, like the Hyborian Age's: nothing here is a standing
    and no section grows a row. What the role is read against is one cut a
@@ -67,15 +83,26 @@
                          app's own once there are runs.
 
    `profile: false` throughout, since the whole-run web is where somebody
-   stands against others and none of this is that. No attention check: three
-   minutes is too short a level to seed one in.
+   stands against others and none of this is that. One attention check, in
+   `dread` (December 2026; none until the level grew past twenty items).
+
+   LEFT OUT, and not to be offered again without a new reason: the 5DCR's
+   Joyous Exploration (its items 1 to 4, the enjoyable kind of curiosity),
+   weighed in December 2026 as the contrast that would tell Hunger to Know
+   from distress and left out by the author as too positively biased:
+   every item is the flattering answer, and its means sit high on the
+   scale (5.03 and 5.61 of 7 in the preprint's two samples). The rest of
+   the original plan, the NCS-6, Stress Tolerance and Thrill Seeking, is
+   in README.md under **The unknown**.
 
    OPEN: the level's name and key (`Lovecraftian` and "The Unknown" are a
    first choice; `Unknown` as a key would sit beside `source = "Unknown"` in
    the data); the checking items ask about health, as the psychiatric list
-   on Mood & Health does, which an application for this level has to say;
-   whether six items on ghosts and the occult are the dark a card about
-   cosmic horror means.
+   on Mood & Health does, which mint2's draft says (health being declared
+   there already); whether six items on ghosts and the occult are the dark
+   a card about cosmic horror means, which the four other morbid curiosity
+   items are asked to answer: if the paranormal six go with them, Taste for
+   the Dark could be read off all ten, once there is a cut for the ten.
 
 
    THE ROLES
@@ -125,28 +152,100 @@ defineBlock("lovecraftian", [
             "end you will find out who you would be in a tale of cosmic horror.</p>",
     },
 
+    // WOULD YOU WANT TO KNOW? ==============================================
+    // Gigerenzer & Garcia-Retamero (2017), "Cassandra's regret: The
+    // psychology of not wanting to know", Psychological Review, 124, 179:
+    // four of its ten questions, two about bad news and two about good, in
+    // the English the paper prints (translated by its authors from the
+    // German and Spanish of their interviews). Read in the published article
+    // (December 2026). Chosen so that none assumes the participant has a
+    // partner, a child or a religion: the paper's questions about a
+    // partner's death are left out, the divorce and the match are put as
+    // things to imagine, as the paper puts them, and the afterlife asks
+    // whether you would like to know, not what you believe.
+    //
+    // Answered yes or no. The paper's interviewers also noted "uncertain" on
+    // some, and its analyses count that with yes, so a "No" here reads
+    // straight against its shares. Scored as Deliberate Ignorance, the share
+    // of the four somebody would rather not know (No is 1), saved and shown
+    // nowhere. Its share of No in the two samples together (Germany, n =
+    // 1,016; Spain, n = 1,002; representative quota samples, face to face)
+    // is beside each.
+    {
+        key: "knowing",
+        name: "The Unknown",
+        profile: false,
+        instructions: "",
+        format: {
+            options: [
+                { value: 0, text: "Yes" },
+                { value: 1, text: "No" },
+            ],
+            columns: 2,
+            color: UNKNOWN_COLOUR,
+        },
+        items: [
+            // 86.7% No
+            {
+                key: "Ignorance_Death",
+                dimension: "Deliberate Ignorance",
+                text: "Would you want to know today when you will die?",
+            },
+            // 86.2% No
+            {
+                key: "Ignorance_Divorce",
+                dimension: "Deliberate Ignorance",
+                text: "Assume you are newly married. Would you want to know today whether your marriage will eventually end in divorce or not?",
+            },
+            // 50.4% No
+            {
+                key: "Ignorance_Afterlife",
+                dimension: "Deliberate Ignorance",
+                text: "Would you like to know whether there is life after death?",
+            },
+            // 73.6% No. ADAPTED: "Assume you video-recorded a soccer
+            // world-champion game because you could not watch it live. While
+            // you are watching the recording, a friend enters who has already
+            // watched the game. Would you want to know from the friend how it
+            // ended (as opposed to asking not to tell)?" The World Cup for the
+            // translation's "world-champion game" (the German WM-Spiel), with
+            // anything else that matters to the person beside it, so that
+            // somebody who does not follow football has a match of their own
+            // to imagine; and the paper's parenthesis written into the
+            // question.
+            {
+                key: "Ignorance_Football",
+                dimension: "Deliberate Ignorance",
+                text:
+                    "Assume you recorded a World Cup match (or anything else important to you) because you could not watch it " +
+                    "live. While you are watching the recording, a friend comes in who has already seen it. Would you want your " +
+                    "friend to tell you how it ended, rather than asking them not to?",
+            },
+        ],
+    },
+
     // 5DCR, DEPRIVATION SENSITIVITY ========================================
     // Kashdan, Disabato, Goodman & McKnight (2020), the Five-Dimensional
     // Curiosity Scale Revised: its Deprivation Sensitivity subscale, items 5
     // to 8, whole and verbatim, under its own instruction (shortened to one
-    // line) and on its own seven labels. Read in the authors' OSF preprint
-    // (osf.io/pu8f3), its appendix. Scored as the mean of the four, as the
-    // paper scores a subscale.
+    // line). Read in the authors' OSF preprint (osf.io/pu8f3), its appendix.
+    // Scored as the mean of the four, as the paper scores a subscale.
+    //
+    // ADAPTED IN ITS FORMAT (December 2026): the 5DCR labels all seven
+    // points (Does not describe me at all, Barely describes me, Somewhat
+    // describes me, Neutral, Generally describes me, Mostly describes me,
+    // Completely describes me), which stacked as seven buttons filled a
+    // laptop's window for each of four items. Here they are seven numbered
+    // circles with its two ends as anchors, the IUS-4's and the MCS's way
+    // on the same level; the values are the same 1 to 7.
     {
         key: "hunger",
         name: "The Unknown",
         profile: false,
         instructions: "Please indicate the degree to which each statement accurately describes you",
         format: {
-            options: [
-                { value: 1, text: "Does not describe me at all" },
-                { value: 2, text: "Barely describes me" },
-                { value: 3, text: "Somewhat describes me" },
-                { value: 4, text: "Neutral" },
-                { value: 5, text: "Generally describes me" },
-                { value: 6, text: "Mostly describes me" },
-                { value: 7, text: "Completely describes me" },
-            ],
+            options: [1, 2, 3, 4, 5, 6, 7],
+            anchors: ["Does not describe me at all", "Completely describes me"],
             color: UNKNOWN_COLOUR,
         },
         items: [
@@ -223,7 +322,7 @@ defineBlock("lovecraftian", [
         ],
     },
 
-    // IUS-4 AND THE MCS'S PARANORMAL DANGER ================================
+    // IUS-4 AND THE MORBID CURIOSITY SCALE ================================
     // Two instruments on one scale, dealt in among one another.
     //
     // The IUS-4 (Valencia, De la Rosa-Gómez, Suzán-Montoya, Alvarez-López,
@@ -245,6 +344,28 @@ defineBlock("lovecraftian", [
     // Somewhat disagree, Somewhat agree, Agree, Strongly agree) and here
     // only the ends are, as the IUS-4 has them, so that the two share one
     // row of circles. Scored as Taste for the Dark, the mean of the six.
+    //
+    // And four items of its other three facets (December 2026), verbatim
+    // from the same sheet (read in its PDF, "Morbid Curiosity Scale
+    // instructions", on coltanscrivner.com): two of Body Violation, MCS 2
+    // and 18, and one each of Minds of Dangerous People (the sheet's
+    // "Motives of Dangerous People"), MCS 23, and of Interpersonal
+    // Violence, MCS 9. Chosen for the level's own dark rather than by
+    // loading, the paper's Table 1 not having been read: bodies made wrong
+    // and preserved, the mind of the violent, and a street fight watched,
+    // the one item of its facet set in the present. Its others are set in
+    // history (a public execution in Medieval Europe, a gladiatorial fight,
+    // a Wild West duel, a battle in the Middle Ages) or are about films, and
+    // an interest in history would be counted as an interest in violence:
+    // the battle, MCS 21, was asked for a few hours on 15 December 2026 and
+    // swapped out for that reason. Scored together as Morbid Curiosity,
+    // a mixture of three facets validated as nothing, and shown nowhere:
+    // they are there to say whether the paranormal six go with the rest of
+    // morbid curiosity, which is whether Taste for the Dark is the dark a
+    // card about cosmic horror means. Taste for the Dark stays the six, a
+    // validated subscale with a published mean to cut at. The sheet scores
+    // the whole scale as the mean of its twenty-four, so the ten here are no
+    // MCS total either.
     {
         key: "dread",
         name: "The Unknown",
@@ -316,6 +437,46 @@ defineBlock("lovecraftian", [
                 key: "MCS_Paranormal_6",
                 dimension: "Taste for the Dark",
                 text: "I think witchcraft would be an interesting topic to learn about",
+            },
+
+            // MCS 2 (Body Violation)
+            {
+                key: "MCS_Body_1",
+                dimension: "Morbid Curiosity",
+                text: "If a head transplant was possible, I would want to watch the procedure",
+            },
+            // MCS 18 (Body Violation)
+            {
+                key: "MCS_Body_2",
+                dimension: "Morbid Curiosity",
+                text: "I think the preservation of bodies, like in taxidermy or mummification, is interesting",
+            },
+            // MCS 23 (Minds of Dangerous People)
+            {
+                key: "MCS_Minds_1",
+                dimension: "Morbid Curiosity",
+                text: "I am curious about the minds of violent people",
+            },
+            // MCS 9 (Interpersonal Violence)
+            {
+                key: "MCS_Violence_1",
+                dimension: "Morbid Curiosity",
+                text: "If I saw a street fight break out, and knew I could not intervene, I would try to watch it",
+            },
+
+            // The level's attention check, dealt in among the fourteen. The
+            // circles carry their numbers, so it names one, off either end,
+            // where a thumb goes without reading; the number spelled out so
+            // that a digit does not give it away. Worded unlike every other
+            // level's check and asking for an answer none of them asks for,
+            // so that somebody who has met one on another level still has to
+            // read this one. Keyed
+            // under one of the two prefixes the questionnaire already holds,
+            // so that the level adds no prefix to the cleaning's `exclude`.
+            {
+                key: "MCS_AttentionCheck",
+                check: 5,
+                text: "This statement only checks that you are reading: please choose five",
             },
         ],
     },
