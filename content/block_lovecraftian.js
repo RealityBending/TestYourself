@@ -146,10 +146,9 @@ defineBlock("lovecraftian", [
         type: "briefing",
         key: "Briefing_Lovecraftian",
         text:
-            "<h2>What lies beyond the lamplight.</h2>" +
+            "<h2>The Unknown.</h2>" +
             "<p>The next questions are about what you do with not knowing: the problems that will not let you rest, how sure " +
-            "you like to be of what is coming and the pull of things that are strange and dark. There is no right answer. At the " +
-            "end you will find out who you would be in a tale of cosmic horror.</p>",
+            "you like to be of what is coming. There is no right answer.</p>",
     },
 
     // WOULD YOU WANT TO KNOW? ==============================================
