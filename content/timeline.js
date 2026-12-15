@@ -249,8 +249,8 @@ const TIMELINE_MINT = [
         { key: "World", name: "The World", blocks: ["primals"], fork: 3, minutes: 6 },
         { key: "Regulation", name: "Mind & Heart", blocks: ["regulation"], fork: 3, minutes: 7 },
         { key: "Opinions", name: "Where You Stand", blocks: ["opinions"], fork: 3, minutes: 5 },
-        { key: "Lies", name: "Truth & Lies", blocks: ["lies"], fork: 2, minutes: 3 },
-        { key: "EmoReg", name: "Storm & Calm", blocks: ["emoreg"], fork: 2, minutes: 6 },
+        { key: "Lies", name: "Truth & Lies", blocks: ["lies"], fork: 3, minutes: 3 },
+        { key: "EmoReg", name: "Storm & Calm", blocks: ["emoreg"], fork: 3, minutes: 6 },
     ]),
     { key: "Closing", name: "Closing", blocks: ["closing"] },
 ].flat()
