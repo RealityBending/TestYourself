@@ -225,15 +225,20 @@ each brings in can be counted: `cleaning.qmd` gives each a channel and a band of
 figure. A run begun from a participant's shared results carries the student's source with `_shared1` after it
 (`es_shared1`), and is counted as that student's too.
 
-| Student | `source` | Link to share                                                      |
-| ------- | -------- | ------------------------------------------------------------------ |
-| Emily   | `es`     | `https://realitybendinglab.com/TestYourself/p/mint/?p=emoreg&s=es` |
-| Rowan   | `rw`     | `https://realitybendinglab.com/TestYourself/p/mint/?p=emoreg&s=rw` |
-| Rashi   | `rm`     | `https://realitybendinglab.com/TestYourself/p/mint/?p=emoreg&s=rm` |
+Each student has two links, which ask exactly the same run and differ only in the preview a chat unfurls them into:
+their own level's card, or the test's.
 
-`p/mint/` changes nothing but the preview a chat unfurls the link into, the body and "How well do you sense your
-body?", and passes the rest of the link on as it is; without it (`…/TestYourself/?p=emoreg&s=es`) the run is the same
-and the preview is the test's own card. `p` is `project` and `s` is `source` (AGENTS.md, **Shorthands**).
+| Student | `source` | Their level's card                                                          | The test's card                                               |
+| ------- | -------- | --------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Emily   | `es`     | `https://realitybendinglab.com/TestYourself/p/lies/?p=emoreg&s=es` (Truth & Lies, the chameleon) | `https://realitybendinglab.com/TestYourself/?p=emoreg&s=es` |
+| Rowan   | `rw`     | `https://realitybendinglab.com/TestYourself/p/emoreg/?p=emoreg&s=rw` (Storm & Calm, the chart) | `https://realitybendinglab.com/TestYourself/?p=emoreg&s=rw` |
+| Rashi   | `rm`     | `https://realitybendinglab.com/TestYourself/p/bait/?p=emoreg&s=rm` (AI Attitudes, the robots) | `https://realitybendinglab.com/TestYourself/?p=emoreg&s=rm` |
+
+A page under `p/` changes nothing but that preview (`assets/preview/lies.jpg`, `emoreg.jpg`, `bait.jpg`) and passes
+the rest of the link on as it is: the level is not brought forward, and both links carry the student's own `source`,
+so the cleaning page counts them together and cannot say which of the two a run came through. `p` is `project` and
+`s` is `source` (AGENTS.md, **Shorthands**). They went through `p/mint/` (the Brain-Body Axis's body) until 18
+December 2026.
 
 ## Reddit
 

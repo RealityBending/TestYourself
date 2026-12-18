@@ -65,6 +65,9 @@ the same day (2026-3537-4402). On 15 December `mint` gained two optional levels;
   `js/figures/faces.js`), and `content/block_UNUSED.js`, which holds no code, is no longer loaded.
 - **A link that leaves nothing for the profile web** (`?only=fipi`, say) no longer opens the landing page's figures on an
   empty frame, nor logs a drawing error each time the web is drawn.
+- **The students' links unfurl with their own level's picture** (18 December): `p/bait/` with AI Attitudes' four
+  robots, `p/lies/` with Truth & Lies' chameleon and `p/emoreg/` with Storm & Calm's chart, in place of `p/mint/`'s
+  body. The run they lead to is the plain `emoreg` link's, which each student can share as well.
 
 ## 1.1.0 — 12 December 2026
 

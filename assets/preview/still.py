@@ -1,7 +1,8 @@
 """Save a level's figure, drawn by the app itself at stand-in answers, as a PNG
 for the preview card that sets it beside the level's name (kinks.png for
 sexuality.html, wheel.png for archetypes.html, soma.png for mint.html,
-notes.png for lovecraftian.html).
+notes.png for lovecraftian.html, robots.png for bait.html, chameleon.png for
+lies.html, storm.png for emoreg.html).
 
 A card's picture is either restated by hand (the opinions plane, a few dozen
 lines) or, where the figure is too much drawing to copy, taken from the app:
@@ -31,7 +32,11 @@ PAGE = "http://localhost:8123/?project=all"
 # for a scored-by-option one), the answers a figure reads item by item, the
 # part of the section to photograph and what to leave out of it. `plain` is
 # style written onto the part before it is copied, for a part the page lays
-# askew or shadows and the card wants flat, to lay out its own way.
+# askew or shadows and the card wants flat, to lay out its own way. `charts`
+# is the engine's CHARTS, for a figure that is one of them; `tidy`, script run
+# on the part before it is copied (`part` in it), for what the card wants
+# changed or cropped; `wait`, how long the figure takes to settle (4 s if
+# unsaid).
 FIGURES = {
     # Ten of the twenty-four turn somebody on, six of those lived out: a little
     # kinkier than most, since "more vanilla than" runs off the card's edge.
@@ -73,12 +78,59 @@ FIGURES = {
         "part": ".lovecraftian__notes",
         "plain": "transform:none;box-shadow:none;animation:none;border-radius:0",
     },
+    # AI Attitudes' four corners, the grid under the person's own robot: the
+    # four robots with the plane's axes, and nobody's corner marked, so the
+    # card asks which one is yours. The scores only have to be valid.
+    "robots": {
+        "run": ["bait"],
+        "scores": {"AI Realism": 5.0, "AI Enthusiasm": 3.0, "AI Apprehension": 5.0},
+        "answers": None,
+        "part": ".robotview__grid",
+        "tidy": """
+            for (const one of part.querySelectorAll(".robotview__type--you")) {
+                one.classList.remove("robotview__type--you")
+                const said = one.querySelector("figcaption span")
+                said.textContent = said.textContent.replace(/^You · about/, "About")
+            }
+        """,
+    },
+    # Truth & Lies' chameleon, a practised liar's: most of it turned, and
+    # turned so well that the back is gone into the leaves, leaving the gold
+    # head and a leg; a sly face. Cropped round the animal, the scene being
+    # wider than a card's half, and given time for the skin to finish turning.
+    "chameleon": {
+        "run": ["lpq"],
+        "scores": {
+            "Lying Ability": 9.6, "Lying Frequency": 6.4, "Lying Negativity": 2.5,
+            "Lying Contextuality": 6, "Lie Detection": 6, "Lie Prevalence": 6,
+        },
+        "answers": None,
+        "part": ".chameleon__stage",
+        "tidy": 'part.style.width = "520px"; part.querySelector("svg").setAttribute("viewBox", "110 0 450 360")',
+        "wait": 8000,
+    },
+    # Storm & Calm's one chart, the difficulties in orange and the strategies
+    # in blue, as somebody with a profile of their own: on each side some far
+    # past the average and some well inside it, so that it reads as a person
+    # and not as a ring.
+    "storm": {
+        "run": ["ders16", "loneliness", "ress"],
+        "charts": [["ders16", "loneliness", "ress"]],
+        "scores": {
+            "Emotional Confusion": 1.55, "Losing Focus": 4.1, "Losing Control": 1.9, "Feeling Stuck": 3.45,
+            "Self-Reproach": 3.0, "Loneliness": 1.4,
+            "Keeping Busy": 4.2, "Calming Down": 1.8, "Hiding": 3.6, "Rethinking": 2.6, "Expressing": 1.9, "Replaying": 4.4,
+        },
+        "answers": None,
+        "part": ".result__chart--joint",
+    },
 }
 
 JS = r"""
 async (figure) => {
     // A dimension's scale as the engine flattens it: the options of the item or
-    // its questionnaire, less the ways out, by their scores where they carry one.
+    // its questionnaire, less the ways out, by their scores where they carry one,
+    // and a slider's own ends, its only options being ways out.
     const dimensions = {}
     for (const key of figure.run) {
         const q = QUESTIONNAIRES[key]
@@ -88,7 +140,7 @@ async (figure) => {
             const options = (format.options || []).map((one) => (typeof one === "number" ? { value: one } : one))
             const scale = options.filter((one) => !one.custom && !one.declined)
             const worth = scale.some((one) => one.score !== undefined)
-            const values = scale.map((one) => (worth ? one.score : one.value))
+            const values = scale.length ? scale.map((one) => (worth ? one.score : one.value)) : [format.min, format.max]
             const item = Object.assign({}, it, {
                 questionnaire: key, level: 1, options: options, color: format.color || q.format.color,
                 lowest: Math.min(...values), highest: Math.max(...values),
@@ -130,7 +182,7 @@ async (figure) => {
     }
 
     const engine = {
-        RUN: figure.run, CHARTS: [], dimensions: dimensions, dimensionOrder: Object.keys(dimensions),
+        RUN: figure.run, CHARTS: figure.charts || [], dimensions: dimensions, dimensionOrder: Object.keys(dimensions),
         score: (d) => figure.scores[d], total: (d) => figure.scores[d], known: (d) => d in dimensions,
         percentile: percentile, tercile: () => 1, levelProgress: () => ({ answered: 1, total: 1 }), declined: () => false,
         answer: (key) => answers[key], showScreen() {}, burst() {}, still: () => true,
@@ -141,11 +193,12 @@ async (figure) => {
     box.style.cssText = "position:fixed;inset:0;z-index:99999;overflow:auto;background:#05070d;padding:20px;width:900px"
     document.body.appendChild(box)
     results.renderResults(box, 1, false)
-    await new Promise((done) => setTimeout(done, 4000))
+    await new Promise((done) => setTimeout(done, figure.wait || 4000))
 
     const part = box.querySelector(figure.part)
     if (!part || !part.offsetWidth) return null
     if (figure.plain) part.style.cssText += ";" + figure.plain
+    if (figure.tidy) new Function("part", figure.tidy)(part)
     // A figure drawn through SVG filters, which snapshot() bands in this headless
     // browser (not on screen), is left on the page to be photographed instead, on nothing so that it sits on
     // the card's own dark.
