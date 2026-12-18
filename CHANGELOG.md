@@ -18,7 +18,8 @@ the same day (2026-3537-4402). On 15 December `mint` gained two optional levels;
   own "About this study" at the foot.
 - **`emoreg`'s own debrief** on the screen that ends the core, as approved, naming the same contacts.
 - **A prize draw for a £50 voucher** on `emoreg`, on that screen first and again under the profile at the end of the run: the
-  participant code, and a button that writes the email entering it to the two students, the code in its subject.
+  participant code and the two students' addresses, to be copied into an email entering it. A button writing the
+  email for them was dropped before any participant met it (18 December): in the pilot it opened an empty tab.
   `mint` and `all` are offered no draw.
 - **"Skip this level"** beside Continue on the first screen of the sexuality level and of How You Think, outside a
   project's core: the level is passed with nothing on it asked and no results, and the briefing is saved as
@@ -62,6 +63,8 @@ the same day (2026-3537-4402). On 15 December `mint` gained two optional levels;
   and stop cycling once the run begins. Dead code and styles are out (`metres()`, the kept run's `done` and `of`,
   the check for runs kept before 10 October, `.compass__note`, and the faces' styles, kept now in
   `js/figures/faces.js`), and `content/block_UNUSED.js`, which holds no code, is no longer loaded.
+- **A link that leaves nothing for the profile web** (`?only=fipi`, say) no longer opens the landing page's figures on an
+  empty frame, nor logs a drawing error each time the web is drawn.
 
 ## 1.1.0 — 12 December 2026
 

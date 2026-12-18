@@ -69,8 +69,8 @@ Prolific sample is typical of the profiled pool.
       `source` starts `Prolific`, its completion code encoded the way `SONA_CREDIT` is.
 - [ ] The five personality screeners set at 1 to 5, and the demographic export downloaded into `raw/prolific/`
       once the study closes.
-- [ ] **The application.** The approved one (2026-2817-3620) names Prolific as a channel but not its profile data,
-      so the application covering the study should list the five scores among what is collected.
+- [x] **The application.** Neither the approved one (2026-2817-3620) nor `mint2`'s names Prolific's profile data
+      (the author's decision, 15 December 2026, for `mint2`), so the five scores stay out of any published file.
 - [ ] The join in `preprocess.R` and the five columns in `cleaning.qmd`.
 - [ ] One run through by hand with a made-up id:
       `https://realitybendinglab.com/TestYourself/?pid=TEST123&source=Prolific&project=mint&test=true`.

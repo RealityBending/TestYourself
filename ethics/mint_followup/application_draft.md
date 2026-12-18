@@ -44,7 +44,11 @@ makes from the raw files and which is where the researchers work.
   (platform codes, days of birth, unscreened comments). Publish the compiled
   file as a record of its own, then delete the raw files as 9.8 says.
 - [ ] **Raw data storage**: `data/collected/raw/` is in Dropbox; 9.4.1, 9.5 and
-  9.8 say University-approved storage.
+  9.8 say University-approved storage. To be moved to the University's Box.
+- [ ] **The certificate's one comment** (`Letter.pdf`), on the information sheet:
+  "I don't think sexuality is the right phrase here - 'sexual sensations'?"
+  The fourth consent statement still says "sexuality", here and in
+  `index.html`.
 - [ ] **Real norms** after the pilot (all but the MINT's and the HiTOP-BR's are
   placeholders, read to participants as comparisons with other people).
 - [ ] **Remove the test-mode consent bypass** (`checkConsent` in `js/app.js`).

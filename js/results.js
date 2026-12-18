@@ -478,8 +478,10 @@ function makeResults(engine) {
         // The middle third of people, between the two inner rings, faintly
         // filled: the rings are the terciles a reading is picked by, and the
         // band is where "about as much as most people" lives.
+        // A run a link narrowed may put nothing on the whole-run web, and a
+        // band through no points is a path the browser refuses.
         const ringAt = (share) => "M" + list.map((_, position) => pointAt(position, radius * outward(share)).join(" ")).join("L") + "Z"
-        chart.appendChild(draw("path", { class: "chart__band", d: ringAt(2 / 3) + ringAt(1 / 3), "fill-rule": "evenodd" }))
+        if (list.length) chart.appendChild(draw("path", { class: "chart__band", d: ringAt(2 / 3) + ringAt(1 / 3), "fill-rule": "evenodd" }))
 
         for (let ring = 1; ring <= 3; ring++) {
             const corners = list.map((_, position) => pointAt(position, radius * outward(ring / 3)).join(","))
@@ -1785,9 +1787,13 @@ function makeResults(engine) {
         }
         const fresh = () => document.createElementNS(SVG, "svg")
 
-        const web = fresh()
-        drawSpider(web, PROFILE, true)
-        slide(web)
+        // A run with nothing on the web has none to show, rather than an empty
+        // frame for the first of them.
+        if (PROFILE.length) {
+            const web = fresh()
+            drawSpider(web, PROFILE, true)
+            slide(web)
+        }
 
         if (known("Bodily Awareness")) {
             const body = fresh()

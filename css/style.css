@@ -2203,7 +2203,9 @@ h1 {
    colour of a thing won, and the credit's shape, so that the two read as the
    same kind of thing to take away while staying apart. Its words are classed
    rather than tagged, since it sits in a briefing's prose in one place and in
-   the profile's foot in the other. The code is selected whole on a tap. */
+   the profile's foot in the other. The code and the addresses are there to be
+   copied, so each is selected whole on a tap; the addresses, two to a line,
+   are set smaller than the code, and a phone breaks them at the comma. */
 .draw {
     margin: 0 0 30px;
     padding: 24px 22px;
@@ -2249,7 +2251,7 @@ h1 {
     text-wrap: balance;
 }
 
-.draw .draw__code {
+.draw .draw__field {
     margin: 0 auto 18px;
     font-size: 12px;
     font-weight: 700;
@@ -2258,7 +2260,11 @@ h1 {
     color: var(--gold);
 }
 
-.draw__code b {
+.draw .draw__field:last-child {
+    margin-bottom: 0;
+}
+
+.draw__field b {
     display: block;
     width: fit-content;
     margin: 8px auto 0;
@@ -2275,37 +2281,9 @@ h1 {
     overflow-wrap: anywhere;
 }
 
-.draw .draw__btn {
-    display: inline-block;
-    padding: 15px 28px;
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--bg);
-    text-decoration: none;
-    background: linear-gradient(135deg, #f1d18a, #d9a441);
-    box-shadow:
-        0 16px 44px -18px #d9a441,
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
-.draw .draw__btn:hover {
-    box-shadow:
-        0 22px 54px -18px #d9a441,
-        inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-
-.draw .draw__to {
-    margin: 14px auto 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--muted);
-    overflow-wrap: anywhere;
-}
-
-@media (max-width: 560px) {
-    .draw .draw__btn {
-        display: block;
-    }
+.draw__field--to b {
+    font-size: 15px;
+    letter-spacing: 0.02em;
 }
 
 /* The credit not yet claimed, once the screen offering it has been left

@@ -4,10 +4,17 @@ A plan, written 6 December 2026, for the next version of the MINT follow-up
 study, to run next semester (spring 2027). Nothing in it is approved or built
 yet. The notes on the app itself are in the root `AGENTS.md`.
 
+**The application is drafted** (15 December 2026): every answer in
+`application_draft.md`, in the current form's numbering, and the uploads beside
+it (`consent_form.docx`, `debrief.docx`, `advert.docx`, `items_core.docx`,
+`items_optional.docx`). It is entered on the
+portal (project 3860) and not submitted: what is left is its §0. This file is
+why the study is what it is, and how to build it.
+
 ## What it is
 
-A **new ethics application**, submitted by the placement student, for an
-extended version of the approved MINT follow-up (2026-2817-3620, see
+A **new ethics application**, submitted by the placement student, Ada Erdem,
+for an extended version of the approved MINT follow-up (2026-2817-3620, see
 `../mint_followup/`). It is connected to that study under 2.2 and reuses most
 of its answers, the way `../emoreg/application_answers.md` does.
 
@@ -48,7 +55,11 @@ gets its own consent form, on which the placement student can be named.
   application covers (approved 14 December 2026, 2026-3537-4402, which this
   application cites).
 
-**Length.** By the timeline's `minutes` (a third of the way up the pilots'
+**Length.** (Checked on 15 December 2026 against the 1.0 runs: the core's median,
+results screens included, is 16 minutes over 122 runs, and 25.5 with the three
+levels added over the 20 runs that answered them all, so about 29 to 30 with
+their results screens and the new questions. About a quarter would take over
+35.) By the timeline's `minutes` (a third of the way up the pilots'
 times, so a little under the median) the current core is 22 minutes and runs
 at about 15 on SONA. Character, Archetypes and The World add 5, 4 and 6, so
 the new core would be about 37 by `minutes` and about 30 in practice (about 24
@@ -73,11 +84,13 @@ about 40 minutes by `minutes`, How You Think's 7 and The Unknown's 3 included
   witchcraft would interest somebody, not what they believe, and its question
   on life after death asks whether you would want to know, not whether there
   is one.
-- **5.9.1, the low-risk case, for Sexuality**: explicit items (kinks including
-  consensual non-consent and humiliation, partner counts), "I'd rather not
-  say" on every item there, in the optional set, which can be left at any
-  point, and the consent statement already written for it
-  (`data-block="sex"` in `index.html`, not yet approved). Since 14 December
+- **5.11.1, the low-risk case, for Sexuality** (5.9.1 on the version of the form
+  the parent used): explicit items (kinks including
+  consensual non-consent and humiliation, partner counts), none of which has
+  to be answered ("I'd rather not say" on most, a blank on the partner counts,
+  "This doesn't apply to me" on the masculine-feminine scale), in the optional
+  set, which can be left at any point, and a consent statement of its own.
+  Since 14 December
   2026 the level can also be skipped as a whole: its first screen offers
   "Skip this level" beside Continue, outside the core (**Skipping a level**
   in the root `AGENTS.md`), so somebody who goes on with the optional set is
@@ -90,11 +103,13 @@ about 40 minutes by `minutes`, How You Think's 7 and The Unknown's 3 included
   relational-anxiety induction. **Both ticked No to being considered low
   risk** (5.9 and 5.11, checked on the rendered pages), so they went through
   high-risk review. The description cites them as approved studies that go
-  much further than this one, and does not call them low risk.
+  much further than this one, and does not call them low risk. **mint2 asks
+  for low risk all the same** (decided 15 December 2026); the committee can
+  disagree, and it then goes to full review.
 - **What is shown back**: the parent promises no score, percentile or ranking
   on the symptom measures and the political items. The sexuality level shows
-  standings ("kinkier than 63% of people", the volcano's three), and the
-  application has to describe them. The Hyborian card shows none, and nor
+  standings ("kinkier than 63% of people", the volcano's three), which 4.1.1
+  and 5.11.1 describe. The Hyborian card shows none, and nor
   does The Unknown's: a role out of eight, and three stats each placed along
   its own scale, against nobody (the cyberchondria items are shown nowhere,
   and the card never says "madness" or "sanity"). Storm & Calm and Truth &
@@ -112,18 +127,17 @@ about 40 minutes by `minutes`, How You Think's 7 and The Unknown's 3 included
   outraging public decency.) Light & Dark's deeds would not pass that
   sentence (theft, hitting somebody, criminal damage), which is one reason
   they are not in `mint2`.
-- **Accounts, only if `mint2` uses them.** The parent says no name, email
-  address or IP address is recorded. A run with `?account` keeps it on the
-  hub, where an email can be added, and offers a retake after 30 days. If
-  `mint2`'s links carry `?account`, the application has to describe it. If
-  not, nothing changes.
-- **The item list**: the parent's 4.1.1 links to the Content table in `docs/`,
-  which describes `mint` 1.0 (`data/synthetic/codebook.js` walks `mint` by
-  default). The new application needs a table or PDF of what `mint2` asks.
-  Built out of `docs/build_slides.py`, it wants rows in `ROWS` for the three
-  new levels' questionnaires, none of which `mint` asks (`hyborian`, the
-  sexuality level's, and The Unknown's `knowing`, `hunger`, `checking` and
-  `dread`).
+- **Accounts: none** (decided 15 December 2026). The application says no name,
+  email address or IP address is recorded, so `mint2`'s links must never carry
+  `?account`, which keeps the run on the hub, where an email can be added.
+- **Prolific's personality scores are not mentioned** (decided 15 December
+  2026). 9.5.3 says the platform's code matches a run to the platform's own
+  records, for instance to confirm its credit or payment.
+- **The item list**: `items_core.docx` (the whole core, what is new marked) and
+  `items_optional.docx` (the three new levels). The `docs/` table describes
+  `mint` (`data/synthetic/codebook.js` walks it by default), and wants rows in
+  `ROWS` for the new levels' questionnaires only if it is ever to describe
+  `mint2`.
 
 ## The physical conditions
 
@@ -168,9 +182,12 @@ psychiatric history and shaped like it: cardiac arrhythmia, irritable bowel
 syndrome, eczema, psoriasis, asthma, chronic fatigue syndrome, joint
 hypermobility syndrome
 (weak in study 2, n = 17, but the hypothesis linking hypermobility,
-interoception and anxiety is a Sussex one) and high blood pressure (the
-silent control, though young samples will have few cases), with "Something
-else", "None of these" and "I'd rather not say". Everything that had fewer
+interoception and anxiety is a Sussex one), high blood pressure (the
+silent control, though young samples will have few cases) and migraine (the
+felt control, added 16 December 2026: common, diagnosed, of no organ the MINT
+asks about, and null in study 2 with the PHQ-4 controlled, so a null it should
+replicate where high blood pressure has too few cases to show one), with
+"Something else", "None of these" and "I'd rather not say". Everything that had fewer
 than five cases in study 2 is left out. About fifteen seconds.
 
 **For the application**: health data are declared already (the mental health
@@ -179,152 +196,12 @@ change to an existing questionnaire, the health questions, with a bullet and
 a paragraph of its own in the description below, rather than as a new
 questionnaire.
 
-## The study description (draft)
+## The study description
 
-Organised as the changes from the approved study, then what is asked. The form
-takes plain text only. Settled on 14 December 2026: The World goes in the
-core, the physical conditions go in, the length is about 30 minutes for 2 SONA
-credits, and what else changed is one list under "Other minor changes". The
-title is the approved form's own (2.1).
-
-```
-This application proposes the following improvements and changes to the
-study "Placement Project: MINT questionnaire validation follow-up" (ref.
-2026-2817-3620):
-
-- Making questionnaires previously approved as optional part of the
-  mandatory core: the fuller personality inventory (HEX-ACO-18) with the short
-  social desirability scale (KSE-G), the questions inspired by the
-  Pearson-Marr archetype indicator, and the Primals Inventory.
-- Extending the questionnaire on beliefs about artificial intelligence (BAIT),
-  which is part of the core (see below).
-- Adding one question on diagnosed physical health conditions to the health
-  questions of the core (see below).
-- Adding new optional questionnaires (see below).
-- Other minor changes (see below).
-
-Mandatory questionnaires
-
-The core set, completed by all participants and the only part rewarded with
-credit or payment, is:
-
-- The MINT, the instrument under validation.
-- A brief personality inventory (Five-Item Personality Inventory; Gosling et
-  al., 2003) and a set of single-item trait scales measuring self-esteem,
-  self-concept clarity, self-efficacy, meaning in life, life satisfaction,
-  narcissism, self-rated health, perceived stress and the valuing and seeking
-  of beauty, and two self-placements (how intelligent and how attractive the
-  participant thinks they are, compared with other people).
-- A questionnaire on beliefs about artificial intelligence technology (BAIT),
-  extended with new statements written for this study: on what AI can produce
-  in images, video, text, voices and music (how realistic it is, how easily
-  the participant can tell it apart from human work, and whether it could ever
-  match the best human work), four further statements on attitudes towards AI,
-  which kinds of AI tools the participant has used in the past month, and
-  twelve statements on how they relate to AI chatbots (confiding in them,
-  turning to them for advice, whether AI can be conscious, and what talking to
-  one feels like). Seven of the earlier statements are dropped.
-- Symptom measures: the PHQ-4, a single-item measure of sleep quality,
-  reported mental and physical health history, and the HiTOP Brief Report
-  (Simms et al., 2026), which measures six dimensions of psychopathology over
-  the past twelve months.
-- Previously optional: a fuller personality inventory (HEX-ACO-18; Olaru &
-  Jankowsky, 2022) together with a short social desirability scale (KSE-G;
-  Kemper et al., 2014).
-- Previously optional: questions inspired by the Pearson-Marr archetype
-  indicator (PMAI).
-- Previously optional: the short form of the Primals Inventory (PI-18;
-  Clifton & Yaden, 2021) and five further scales of the Primals Inventory
-  (Clifton et al., 2019).
-
-The procedure is as approved: the survey opens with demographic questions and
-the brief trait scales, and the participant then chooses the order of the
-remaining parts of the core set, two of them, drawn at random, being offered
-at each step. The core set takes about 30 minutes and is rewarded as before
-(2 SONA credits).
-
-Physical health conditions
-
-The health questions of the core, which ask about diagnosed mental health
-conditions and their treatment, gain one question on diagnosed physical health
-conditions: which of a short list the participant has been diagnosed with
-(cardiac arrhythmia, irritable bowel syndrome, eczema, psoriasis, asthma,
-chronic fatigue syndrome, joint hypermobility syndrome and high blood
-pressure), with "Something else", "None of these" and "I'd rather not say". A
-longer version of this list was asked in the previous validation study of the
-MINT, where diagnosed conditions of an organ went with higher scores on the
-MINT's questions about that organ; asking it again tests whether this
-replicates. Like the mental health history, these are health data, already
-declared as special category data (see 5.7.1).
-
-New optional questionnaires
-
-- A set of 24 statements written for this study on values and beliefs
-  (honour, ambition and luxury, civilisation, living briefly and intensely,
-  fate and the gods, what comes after death, inborn gifts and bodily
-  pleasure), framed around the fictional Hyborian Age of Robert E. Howard's
-  stories. The feedback names which of eleven fictional hero types the answers
-  are closest to.
-- A set of 24 questions on how people deal with uncertainty: four questions
-  on whether the participant would want to know certain things in advance
-  (Gigerenzer & Garcia-Retamero, 2017), the Deprivation Sensitivity subscale
-  of the Five-Dimensional Curiosity Scale Revised (5DCR; Kashdan et al.,
-  2020), a four-item form of the Intolerance of Uncertainty Scale (IUS-4;
-  Valencia et al., 2025), the Paranormal Danger subscale and four further
-  items of the Morbid Curiosity Scale (Scrivner, 2021), and two items of the
-  short Cyberchondria Severity Scale (CSS-12; McElroy et al., 2019) on looking
-  up symptoms online.
-  The feedback names which of eight fictional characters from Lovecraft's
-  stories the answers are closest to.
-- A set of questions on sexuality: relationship status, sexual orientation,
-  the number of sexual partners, a masculine-feminine self-placement, the
-  short form of the Sexual Inhibition/Sexual Excitation Scales (SIS/SES-SF;
-  Carpenter et al., 2010; 14 items, slightly adapted), and fifteen sexual
-  interests and practices ranging from common to rare (sexting, rough sex,
-  anal sex, power exchange, bondage, sex toys with a partner, group sex, sex in
-  public, consensual non-consent role-play, pain, filming oneself with a
-  partner, humiliation, orgasm control, watching a partner with someone else
-  and being treated as an object), nine of them asked from both sides, each
-  answered as how appealing it is and how often it has been done. Every
-  question in this set can be declined with "I'd rather not say". These are
-  data about sex life and sexual orientation and are treated as special
-  category data (see 5.7.1 and 5.9.1); they are collected anonymously like the
-  health and political items.
-
-These questions are considerably milder than those of studies on sexuality
-approved at Sussex this year. The studies of sexual fantasies 2026-1468-2405
-and 2026-3648-4230 show participants erotic videos with dominant, submissive
-and promiscuous themes, after asking them to spend a minute imagining
-scenarios designed to heighten relational anxiety. The set proposed here
-consists of questionnaire items only and shows no explicit material; it
-belongs to the optional part of the study, which participants may stop at any
-point; the consent form tells them beforehand that it asks explicit questions
-about their sex life; it can be skipped as a whole with one button on its
-first screen; and every question in it can be declined.
-
-The rest of the optional set is as already approved: the brief measures of
-attention and self-control, emotional reactivity and coping and the questions
-on social and political views and the short reasoning test (ICAR-16; Condon
-& Revelle, 2014) (approved in 2026-2817-3620), and the emotion regulation and
-loneliness questionnaires and the Lying Profile Questionnaire (approved in
-2026-3537-4402).
-
-Other minor changes
-
-- At the end of the core and at the end of the survey, participants who say
-  they answered as accurately as they could are also asked how carefully they
-  answered compared with other online surveys they have taken.
-- Three attention-check items are reworded so that no two ask for the same
-  thing: they spell out the answer they ask for instead of writing it as a
-  digit or in quotation marks, and two of them ask for a different answer
-  than before. One sentence of an introduction screen is also reworded.
-- The short reasoning test (ICAR-16) is offered last among the optional
-  parts, is given in a fixed order, from the easiest problems to the hardest,
-  instead of a random one, and, like the questions on sexuality, can be
-  skipped as a whole with a button on its first screen.
-- The consent form and the debriefing are updated to describe the new core
-  and optional sets.
-```
+In `application_draft.md`, split between 4.0.1 (the changes from the approved
+study) and 4.1.1 (what is asked). Settled on 14 December 2026: The World goes
+in the core, the physical conditions go in, the length is about 30 minutes for
+2 SONA credits, and what else changed is one list under "Other minor changes".
 
 **What "Other minor changes" covers**, being everything else that changed in
 the approved questionnaires since 23 October 2026: the archetypes' and the
@@ -358,6 +235,9 @@ item list it links to does, so the draft above names both.
   the change reaches them too. `emoreg` was approved without it (14 December
   2026), so either it is asked on `mint2` alone (a block of its own named only
   on `TIMELINE_MINT2`) or `emoreg` is amended.
+- **Two wordings to take from `items_core.docx`**: the physical conditions
+  question, and the instruction over the BAIT's statements, which loses "for AI
+  as it exists today".
 - **The BAIT's new items have the same problem, and harder.** The `bait`
   block is asked by `mint`, `emoreg` and `all`, and `emoreg` was approved with
   the BAIT as it is. The new statements are meant to be shuffled in among the
@@ -368,7 +248,8 @@ item list it links to does, so the draft above names both.
   load the way `formatMint` is drawn there. The other way is an amendment to
   `emoreg` (and to 2026-2817-3620 if `mint` is ever asked again).
 - **The interim**: its debrief (`content/block_interim.js`) describes 1.0 and
-  wants a 1.1 version. `debriefOf` already picks a debrief by project
+  wants a 1.1 version (`debrief.docx`, which adds Rape Crisis to the sources of
+  support). `debriefOf` already picks a debrief by project
   (`run.project`, added for emoreg), so this is one more entry.
 - **SONA**: `SONA_CREDIT` is the completion link of experiment 2102, which
   closed on 11 December 2026. A SONA study for `mint2` wants its own link
@@ -376,10 +257,19 @@ item list it links to does, so the draft above names both.
   disqualifiers). If emoreg and `mint2` are both on SONA at once it has to
   become one link per project.
 - **Consent form**: the reference and the paragraph on the core depend on the
-  project (`data-project` in `index.html`), so `mint2` needs its own.
+  project (`data-project` in `index.html`), so `mint2` needs its own, from
+  `consent_form.docx`. **Its statement on the sexuality level replaces the one
+  in `index.html`** (`data-block="sex"`), which promises "I'd rather not say"
+  on every question, and the partner counts and the masculine-feminine scale
+  do not offer it.
 - **Data**: `data/collected/cleaning.qmd` writes `clean/mint2.csv` on its
   own. It is published only once a line in `.gitignore` lets it through, and
-  that line goes in only when the approval covers publishing.
+  that line goes in only when the approval covers publishing. **A shared
+  link can be matched to a row of a published file**: it carries the level's
+  scores to three decimals, and in the 150 rows of `clean/mint.csv` those are
+  unique to one person on every level but AI Attitudes (121 of 138). Both
+  stay all the same (the author's decision, 15 December 2026): the sexuality
+  level can be shared, and its answers go in the public file.
 - **Recruitment**: links carry `?project=mint2`, recorded in
   `data/collected/recruitment.md`.
 
@@ -394,14 +284,13 @@ neither may change under it (see Building it).
 
 ## Still to decide
 
-- Whether `mint2`'s links carry `?account`.
 - How the BAIT's new items are kept off `emoreg` (see Building it).
 - Which study gets SONA next semester: emoreg, `mint2` or both (see SONA,
   above).
-- Whether the core's length holds on the first runs (about 30 minutes for 2
-  credits; The World goes optional if not).
-- What the sexuality level shows back, and whether its results can be shared
-  (one of its blockers).
-- The Unknown's name and key (`Lovecraftian` and "The Unknown" are a first
-  choice) and its items, settled before submission: the application names the
-  instruments, so changing one afterwards would want an amendment.
+- Whether the core's length holds on the first runs (The World goes optional
+  if not).
+
+Settled on 15 December 2026: low risk is asked for, no accounts, the sexuality
+level's results can be shared and its answers go in the public data file (see
+Data, above), and The Unknown's name and items are final (the
+application names the instruments, so changing one now wants an amendment).

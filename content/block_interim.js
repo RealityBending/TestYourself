@@ -15,22 +15,14 @@ const PRIZE_DRAW = {
     ],
 }
 
-// The box itself, or nothing for a run of a project with no draw. The email
-// is written for the person, their code in the subject and the body, so that
-// nothing has to be copied by hand; the addresses are written out under it as
-// well, for a device with no mail app to open. It opens in a new tab, so that
-// a mail client in the browser does not take the run's own tab.
+// The box itself, or nothing for a run of a project with no draw: the code
+// and the addresses, each to be copied into whatever the person writes email
+// with. There is no button writing the email: a `mailto:` link is only as good
+// as the device's mail app, and in the pilot it opened an empty tab and
+// nothing else. Each is selected whole on a tap, and the two addresses are one
+// line, parted by a comma, so that one copy fills the To field of any client.
 function prizeDraw(run) {
     if (PRIZE_DRAW.projects.indexOf(run.project) === -1) return null
-    const subject = "Abyss prize draw: " + run.participant
-    const body = "Hello,\n\nI would like to enter the prize draw. My participant code is " + run.participant + ".\n"
-    const mail =
-        "mailto:" +
-        PRIZE_DRAW.to.map((person) => person.email).join(",") +
-        "?subject=" +
-        encodeURIComponent(subject) +
-        "&body=" +
-        encodeURIComponent(body)
     return (
         '<div class="draw">' +
         '<span class="draw__icon" aria-hidden="true">🎁</span>' +
@@ -38,15 +30,12 @@ function prizeDraw(run) {
         '<p class="draw__text">To enter the prize draw, email your participant code to ' +
         PRIZE_DRAW.to.map((person) => person.name).join(" and ") +
         ". Your answers stay anonymous: your email is kept apart from them and deleted once the prize has been awarded.</p>" +
-        '<p class="draw__code">Your participant code <b>' +
+        '<p class="draw__field">Your participant code <b>' +
         run.participant +
         "</b></p>" +
-        '<a class="btn draw__btn" href="' +
-        mail +
-        '" target="_blank" rel="noopener">Email your code ↗</a>' +
-        '<p class="draw__to">or write to ' +
-        PRIZE_DRAW.to.map((person) => "<i>" + person.email + "</i>").join(" and ") +
-        "</p>" +
+        '<p class="draw__field draw__field--to">Send it to <b>' +
+        PRIZE_DRAW.to.map((person) => person.email).join(", ") +
+        "</b></p>" +
         "</div>"
     )
 }
