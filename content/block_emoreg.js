@@ -69,7 +69,7 @@ defineBlock("emoreg", [
     //
     // Five subscales, all running towards more difficulty, under plain
     // names named for the difficulty and never for its absence (the heads'
-    // rule, AGENTS.md **Mind and heart**), since the row is filled to how
+    // rule, js/figures/heads.js), since the row is filled to how
     // much of it there is:
     //
     //   Emotional Confusion  Lack of emotional clarity                   1, 2

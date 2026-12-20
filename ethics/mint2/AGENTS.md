@@ -92,8 +92,8 @@ about 40 minutes by `minutes`, How You Think's 7 and The Unknown's 3 included
   set, which can be left at any point, and a consent statement of its own.
   Since 14 December
   2026 the level can also be skipped as a whole: its first screen offers
-  "Skip this level" beside Continue, outside the core (**Skipping a level**
-  in the root `AGENTS.md`), so somebody who goes on with the optional set is
+  "Skip this level" beside Continue, outside the core (`skipLevel`
+  in `js/app.js`), so somebody who goes on with the optional set is
   never made to answer it. **Precedent at Sussex**
   is in `examples/`: two applications from Zoltan Dienes's lab on sexual
   fantasies. 2026-1468-2405 is approved (2026-3648-4230 says it is an exact

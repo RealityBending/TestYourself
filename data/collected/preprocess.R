@@ -50,9 +50,10 @@
 # **One thing is filed all the same, beside this script and not among the
 # tables**: `issues.csv`, the participants of a platform (SONA, Prolific) that
 # somebody should look at to make sure they are compensated, and once — so far,
-# one platform id on several runs. It is said at the end of the script as NEW
-# the first time and as open every time after, until its `resolved` column has
-# something in it. See **Somebody to check**, below.
+# one platform id on several runs, one of which finished the core. It is said at
+# the end of the script as NEW the first time and as open every time after,
+# until its `resolved` column has something in it. See **Somebody to check**,
+# below.
 #
 #   data.csv     **the master file**: everything the saved run says, across
 #                roughly 720 columns, one row a run. Nothing is left
@@ -881,9 +882,15 @@ wide <- as.data.frame(wide, stringsAsFactors = FALSE, check.names = FALSE)
 #   several runs under one id   the same platform id on more than one run kept
 #                               (a partial of a finished run, or of a run
 #                               carried on, is not a second run and was dropped
-#                               above). `cleaning.qmd` keeps the first and
-#                               excludes the rest as repeats; whether the
-#                               person was credited, and once, is for a human.
+#                               above), **one of which finished the core**.
+#                               `cleaning.qmd` keeps the first and excludes the
+#                               rest as repeats; whether the person was
+#                               credited, and once, is for a human. A run with
+#                               no answer is a page opened and left, and is
+#                               not counted; and while no run of the id has
+#                               finished the core, no credit is owed and none
+#                               was given, which is as it should be, so there
+#                               is nothing to check (December 2026).
 #
 # `issues.csv` is a row an issue: `platform`, `id` (the platform's), the
 # ledger's `participant`, the `issue`, how many `runs` it was seen at, their raw
@@ -923,7 +930,8 @@ came_as$platform <- platform_of(came_as$source)
 platformed <- came_as[!is.na(came_as$platform) & !is.na(came_as$id), ]
 found <- issues[0, ]
 for (mine in split(platformed, paste(platformed$platform, platformed$id), drop = TRUE)) {
-  if (nrow(mine) < 2) next
+  mine <- mine[mine$answers > 0, ]
+  if (nrow(mine) < 2 || !any(mine$core)) next
   found[nrow(found) + 1, ] <- list(mine$platform[1], mine$id[1], mine$participant[1], "several runs under one id",
                                    as.character(nrow(mine)), paste(mine$file, collapse = SEP), as.character(Sys.Date()), "")
 }

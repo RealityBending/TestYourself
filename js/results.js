@@ -1970,6 +1970,8 @@ function makeResults(engine) {
     // a run that stopped early has the same shape as one that finished. It
     // follows the dispatch in `renderResults`: a figure standing in for a
     // questionnaire names its own key; elsewhere a vote follows a prediction.
+    // **A key is never renamed** (a figure's `*_KEY`, a dimension's `key`):
+    // the votes of every run stack under it.
     function feedbackKeys() {
         const keys = []
         const from = {}

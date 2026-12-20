@@ -83,8 +83,8 @@
         level is still twenty-odd presses of "I'd rather not say" or the tab.
         ANSWERED (December 2026): Briefing_Sexuality is `skippable`, so
         outside a project's core it offers "Skip this level" beside its
-        Continue, and the level is passed with nothing on it asked (AGENTS.md,
-        Skipping a level).
+        Continue, and the level is passed with nothing on it asked (`skipLevel`
+        in js/app.js).
      2. ARTICLE 9. Sex life and sexual orientation are special-category data
         under UK GDPR Article 9, like the opinions level's political opinions,
         and explicit items want an amendment (A5/A6). Anything whose extremes a

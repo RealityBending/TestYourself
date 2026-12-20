@@ -1,7 +1,8 @@
 /* ==========================================================================
    content/timeline.js — what is asked, in what order, and the frame every
    block file beside it is written into. Read this before editing anything in
-   content/: it says what the fields are, and AGENTS.md says why.
+   content/: it says what the fields are, and js/app.js, where each is
+   read, says why.
 
    FOUR LISTS, each knowing only the one under it:
 
@@ -219,7 +220,7 @@ function shuffle(arr) {
 // be told from the recommendation's. What is asked moves between places; a
 // level's number, depth and colour stay with the place. Every slot must be a
 // scored level with one before it to be offered from, and `n` a whole number
-// of 2 or more, or app.js throws (AGENTS.md, **The fork**).
+// of 2 or more, or app.js throws (`FORKS` there).
 //
 // Each battery's timeline is written out in full, so a level on both is
 // written twice: change its `name` or `minutes` on both, and keep its `key`
@@ -357,7 +358,7 @@ const TIMELINE_ALL = [
 // offers (app.js, `SUBTESTS`). It is taken off `all` alone, so a study's
 // timeline that writes one of them asks it (the `emoreg` project asks the
 // `lies` and `emoreg` blocks).
-// `?only=`, `?skip=` and `?start=` are under **Batteries** in AGENTS.md.
+// `?only=`, `?skip=` and `?start=` are in README.md's **Options** and `PLAN` in app.js.
 // **`fakegen`** (prototype, December 2026): a study whose task is another
 // repository's — FakeGen's paintings, in a frame (content/block_fakegen.js) —
 // asked first, then the demographics, all three together, written in the

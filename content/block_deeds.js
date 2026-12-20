@@ -108,10 +108,10 @@
 // are answered (`enough`, the kinks' rule). The row stays in the words for
 // the analysis ("Once · Pleased"), and so does the willing column; scoring a
 // row as a dimension of its own is what `dimension` as a list is for
-// (AGENTS.md, **Scoring**). Two more scores fall out at analysis time:
+// (`counted()` in js/app.js). Two more scores fall out at analysis time:
 // experienced remorse, the mean stance over deeds done, and anticipated
 // remorse over deeds not done — different constructs, not to be pooled, and
-// the first has the denominator problem AGENTS.md describes for shares, since
+// the first has a denominator problem, since
 // somebody who did one deed has a remorse score made of one cell. The cell
 // never-and-wouldn't against Pleased is close to a contradiction, like
 // the kinks' disgusted-but-part-of-my-sex-life cell, and earns its keep the
@@ -147,7 +147,7 @@
 //
 // Each is a question in two parts: its stem, "Have you ever…", is the
 // questionnaire's instructions over the box, where a stem shared by every
-// item belongs (AGENTS.md, **The stem belongs over the box, not in it**),
+// item belongs (AGENTS.md, Conventions),
 // and the item is the rest of it, "…cheated on a partner?". The columns are
 // in the person's own voice, so the screen reads as a question and its
 // answer: Have you ever cheated on a partner? Never, and I wouldn't. Until

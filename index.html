@@ -769,13 +769,22 @@
              the answers are sent through. It is kept in the repository rather
              than fetched from a CDN, so that the code a participant runs is the
              code that was reviewed. Nothing below reads it at load; `app.js`
-             asks for it by name when the test begins. -->
+             asks for it by name when the test begins, and saves without it.
+             Pinned at datapipe-client@0.2.0
+             (unpkg.com/datapipe-client@0.2.0/dist/datapipe-client.browser.global.js),
+             sha256 b2af030b77d8ccc6619582691dd94022b8d388230186b1a24cc736939774310c:
+             updating it is fetching a version by hand and writing its version
+             and hash here. -->
         <script src="js/vendor/datapipe-client.js"></script>
 
         <!-- The participant's account on the lab's hub (a copy of
              RealityBending/me's client, edited there and not here), a pilot
              asked for by `?account` alone. Before resume.js, which lets go of
-             the account's copy of the run whenever it lets go of its own. -->
+             the account's copy of the run whenever it lets go of its own.
+             Version 0.5.0, sha256
+             f4a6d144846cb0977331f1a1dcbb57ad3acb16a97c73cdd108818fccb7c77a23:
+             updating it is copying the hub's file over it and writing the new
+             version and hash here. -->
         <script src="js/account.js" data-app="abyss"></script>
 
         <!-- A run left partway through and kept in this browser, and the seed

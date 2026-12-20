@@ -71,9 +71,7 @@ KEEP_EXCLUDED <- FALSE
 # out of every project's file. Each rule is one line below, and a run may break
 # several.
 FIRST_RELEASE <- "1.0.0" # a run written by a version before this is a pilot's
-GLANCE_ITEMS <- 10       # stopped, nothing finished, fewer answers than this...
-GLANCE_MINUTES <- 3      # ...all given inside this long
-STEADY_CV <- 0.15        # answer times this even (SD over mean) are a script
+STEADY_CV <- 0.15       # answer times this even (SD over mean) are a script
 MIN_TIMED <- 5           # the timing rules want this many timed answers to go on
 
 # -- What is new data -----------------------------------------------------------
@@ -333,6 +331,10 @@ measured <- lapply(seq_len(nrow(wide)), function(row) {
     no_source = is.na(wide$source[row]) || wide$source[row] %in% c("", "Unknown"),
     # Out of test mode, so `preprocess.R` kept it, but the link says what it was.
     test_source = grepl("^test([^a-z]|$)", wide$source[row] %||% "", ignore.case = TRUE),
+    # The collaborators' page (`docs/collab/`), whose buttons say `collab`: a
+    # colleague trying the app out. Only the source itself, so that somebody a
+    # colleague passed results to (`collab_shared1`) is still a participant.
+    demo = grepl("^collab$", wide$source[row] %||% "", ignore.case = TRUE),
     not_data = identical(wide$test_mode[row], "TRUE") || identical(wide$synthetic[row], "TRUE"),
     random = any(vapply(intersect(SERIOUS, names(wide)), function(key) wide[[key]][row] %in% said_random, logical(1))),
     # Whether anything was written in the interim's comment box, which is
@@ -376,11 +378,14 @@ dropped_by <- list(
   "not data" = runs$not_data,
   "pilot" = runs$pilot,
   "empty" = runs$answers == 0,
-  "glance" = runs$answers > 0 & !runs$completed & runs$finished == 0 & runs$answers < GLANCE_ITEMS &
-    !is.na(runs$minutes) & runs$minutes < GLANCE_MINUTES,
+  # Stopped before finishing a single level, however much of it was answered: a
+  # level is the unit the rest of this page decides on, and a run with none
+  # finished has nothing a level's rules could keep.
+  "glance" = runs$answers > 0 & !runs$completed & runs$finished == 0,
   "scripted" = runs$headless | (!is.na(runs$cv) & runs$cv < STEADY_CV),
   "no source" = runs$no_source,
   "test link" = runs$test_source,
+  "demo" = runs$demo,
   "unknown project" = !runs$known
 )
 runs$dropped <- reasons(dropped_by)
@@ -540,10 +545,11 @@ knitr::kable(data.frame(
 - **not data**: in test mode or synthetic, which `preprocess.R` drops already and this checks again;
 - **pilot**: written by a version before `r FIRST_RELEASE`, or saying none: the test asked other things in other ways;
 - **empty**: Start pressed, nothing answered;
-- **glance**: stopped with no level finished, after fewer than `r GLANCE_ITEMS` answers given inside `r GLANCE_MINUTES` minutes;
+- **glance**: stopped before finishing a single level, however much of it was answered;
 - **scripted**: a headless browser (a window 0 pixels wide) or answer times too even for a person (SD under `r STEADY_CV` of the mean);
 - **no source**: the link named none (`?source=` empty, saved as "Unknown"), so nobody sent it: a test, a link passed on, somebody guessing the address;
 - **test link**: the link says it is a test (`?source=test`) though the run is not in test mode, so `preprocess.R` kept it;
+- **demo**: a colleague trying the app out from the collaborators' page (`?source=collab`);
 - **unknown project**: a project (`battery`) that `content/timeline.js` no longer has.
 
 ```{r}
@@ -567,7 +573,6 @@ if (nrow(timed_runs)) {
   )
   ggplot2::ggplot(timed_runs, ggplot2::aes(answers, median_s, colour = group, fill = group)) +
     ggplot2::geom_hline(yintercept = SPEEDING_MEDIAN / 1000, colour = "grey80", linetype = "dashed") +
-    ggplot2::geom_vline(xintercept = GLANCE_ITEMS, colour = "grey80", linetype = "dashed") +
     ggplot2::geom_point(shape = 21, size = 3, colour = "white", alpha = 0.75) +
     margins +
     ggplot2::scale_x_log10() +
@@ -1127,6 +1132,11 @@ breaks <- sum(done$minutes > BREAK) + sum(screens$minutes > BREAK)
 ANSWERING_CUT <- 12
 RESULTS_CUT <- 3
 
+# Left out of the ridges and the table of levels, though not of the totals: the
+# closing, a few questions with no results to read, and Light & Dark, parked
+# and walked by pilots alone.
+HIDDEN <- c("Closing", "Dark")
+
 # Every finished level gets a row, even one whose only time was a break.
 rows <- function(summary, levels) {
   summary <- summary[match(levels, summary$level), ]
@@ -1157,6 +1167,14 @@ reading$closed <- ifelse(reading$level %in% scored_keys,
 # head of the first optional level: what somebody who stops there has taken.
 interim_at <- min(unlist(lapply(codebook$items, function(item) if (isTRUE(item$between)) item$level)), Inf)
 core_keys <- level_keys[seq_along(level_keys) < interim_at]
+# Each project's core the same way, out of its own codebook (the keys, or the
+# names), and none for a project with no interim.
+core_of <- function(battery, field = "key") {
+  book <- books[[battery]]
+  at <- min(unlist(lapply(book$items, function(item) if (isTRUE(item$between)) item$level)), Inf)
+  if (!is.finite(at)) return(character())
+  vapply(book$levels, function(one) one[[field]], "")[seq_along(book$levels) < at]
+}
 
 # Where the runs got to. The core is what everybody is asked for, so a run that
 # finished it and stopped at the interim did what it was asked, though the
@@ -1342,12 +1360,12 @@ if (!is.null(went) && nrow(went)) {
 
 ## How long a level takes
 
-Answering: first item shown to last answer, finished levels only. Results screen: until the way on was pressed. Anything over `r BREAK` minutes is a break rather than a time and is left out of both (`r breaks` so far). The plot is cut at `r ANSWERING_CUT` minutes answering and `r RESULTS_CUT` on the results screen: the `r sum(timed$minutes > ANSWERING_CUT)` and `r sum(read$minutes > RESULTS_CUT)` times longer than that run off the edge, and still count in the medians and intervals. Total: the levels' medians added up, which is how long the whole test would take somebody typical on every level, over the levels timed so far (a level the test no longer asks, or one asked only through a link of its own and never on `mint`, is shown and not added). Core: the same over the levels before the interim (`r paste(level_names[level_keys %in% core_keys], collapse = ", ")`), which is what somebody who stops there has taken.
+Answering: first item shown to last answer, finished levels only. Results screen: until the way on was pressed. Anything over `r BREAK` minutes is a break rather than a time and is left out of both (`r breaks` so far). The plot is cut at `r ANSWERING_CUT` minutes answering and `r RESULTS_CUT` on the results screen: the `r sum(timed$minutes > ANSWERING_CUT)` and `r sum(read$minutes > RESULTS_CUT)` times longer than that run off the edge, and still count in the medians and intervals. Total: the levels' medians added up, which is how long the whole test would take somebody typical on every level, over the levels timed so far (a level the test no longer asks, or one asked only through a link of its own and never on `mint`, is shown and not added). Each core: the same over the levels before a project's interim, which is what somebody who stops there has taken: `mint`'s (`r paste(core_of("mint", "name"), collapse = ", ")`) and `emoreg`'s (`r paste(core_of("emoreg", "name"), collapse = ", ")`). The closing and Light & Dark are left out of the plot and the table, the closing still counting in the total.
 
 ```{r}
 #| label: plot
 #| fig-width: 8
-#| fig-height: !expr max(2.4, 0.6 * nrow(table) + 1.2)
+#| fig-height: !expr max(2.4, 0.6 * sum(!table$level %in% HIDDEN) + 1.2)
 
 ANSWERING <- c(slab = "#cfc3ff", line = "#5b3fd6")
 RESULTS <- c(slab = "#f3e0ae", line = "#b07d1c")
@@ -1381,7 +1399,7 @@ if (nrow(table)) {
   # Shortest at the top, by the median time answering; a level whose only time
   # was a break has nothing to go by and goes last. The results screen keeps
   # the same rows, so a level reads across both.
-  ladder <- table$level[order(table$n == 0, table$median)]
+  ladder <- setdiff(table$level[order(table$n == 0, table$median)], HIDDEN)
   times_in <- function(frame, panel) {
     frame <- frame[frame$level %in% ladder, c("level", "minutes")]
     frame$level <- factor(frame$level, rev(ladder))
@@ -1420,6 +1438,7 @@ if (nrow(table)) {
 
 # Most-answered levels first, ties keeping the order they were met in.
 order_n <- order(-table$n, seq_len(nrow(table)))
+order_n <- order_n[!table$level[order_n] %in% HIDDEN]
 levels_n <- table[order_n, ]
 reading_n <- reading[order_n, ]
 
@@ -1507,20 +1526,24 @@ if (nrow(table)) {
 
 # A part is named for the timeline and the content it was timed on, so that a
 # later battery, or a core whose levels change, is a row of its own rather than
-# the same name meaning something else. Raise it with the content.
-CORE_LABEL <- "Mint Core 1.0"
-CORE_BATTERY <- "mint"
-CORE_VERSION <- "1." # the app versions a part's runs may come from (a prefix)
+# the same name meaning something else. Raise it with the content. Each core is
+# its project's levels before its interim (`core_of`), and its runs per run are
+# that project's, on the app versions named (a prefix); the total is `mint`'s.
+CORES <- list(
+  list(label = "Mint Core 1.0", battery = "mint", version = "1."),
+  list(label = "EmoReg Core 1.1", battery = "emoreg", version = "1.1.")
+)
+TOTAL <- list(label = "Total", battery = "mint", version = "1.")
 
 # How long the part took each run that answered all of it, answering only (no
 # results screens, no interlude): the sum of its levels' times, and only from
-# runs of the battery and version the label names, none of whose levels was a
+# runs of the battery and version the part names, none of whose levels was a
 # break. The spread across runs is what the sum of medians cannot say.
 QUANTILES <- c(0.1, 0.9)
-span_of <- function(keys) {
+span_of <- function(keys, part) {
   ok <- done[done$level %in% keys, ]
   ok_of <- split(ok, ok$file)
-  runs <- wide$file[wide$battery %in% CORE_BATTERY & startsWith(ifelse(is.na(wide$version), "", wide$version), CORE_VERSION)]
+  runs <- wide$file[wide$battery %in% part$battery & startsWith(ifelse(is.na(wide$version), "", wide$version), part$version)]
   per <- vapply(runs, function(one) {
     mine <- ok_of[[one]] %||% ok[0, ]
     if (!all(keys %in% mine$level) || any(mine$minutes > BREAK)) NA_real_ else sum(mine$minutes)
@@ -1532,13 +1555,14 @@ span_of <- function(keys) {
 }
 
 if (nrow(table)) {
-  totals <- subtotal("Total", table$level %in% level_keys)
-  totals$spread <- span_of(level_keys)
-  if (core_here) {
-    core <- subtotal(CORE_LABEL, table$level %in% core_keys)
-    core$spread <- span_of(core_keys)
-    totals <- rbind(core, totals)
+  part_row <- function(part, keys) {
+    if (!length(keys)) return(NULL)
+    row <- subtotal(part$label, table$level %in% keys)
+    row$spread <- span_of(keys, part)
+    row
   }
+  totals <- do.call(rbind, c(lapply(CORES, function(part) part_row(part, core_of(part$battery))),
+                             list(part_row(TOTAL, level_keys))))
   totals$closed <- NULL
   gt::gt(totals) |>
     gt::fmt_markdown(columns = "Level") |>
@@ -1552,9 +1576,11 @@ if (nrow(table)) {
     gt::tab_spanner("Answering", columns = c("median", "spread")) |>
     gt::tab_spanner("Results screen", columns = "median_read") |>
     gt::cols_align("right", columns = -Level) |>
-    gt::tab_source_note(paste0("Sum of medians: the levels' medians added up, over the levels timed so far that the test still asks. ",
-                               sprintf("Per run: the time answering the whole part, levels added up, in runs of `%s` on version %sx ", CORE_BATTERY, CORE_VERSION),
-                               "that finished every level of it with no break, its ", 100 * QUANTILES[1], "th to ", 100 * QUANTILES[2],
+    gt::tab_source_note(paste0("Sum of medians: the levels' medians added up, over every project's runs and the levels timed so far that the test still asks. ",
+                               "Per run: the time answering the whole part, levels added up, in runs of its own project (",
+                               paste(vapply(c(CORES, list(TOTAL)), function(part) sprintf("%s: `%s` on version %sx", part$label, part$battery, part$version), ""),
+                                     collapse = "; "),
+                               ") that finished every level of it with no break, its ", 100 * QUANTILES[1], "th to ", 100 * QUANTILES[2],
                                "th percentile across those runs.")) |>
     gt::tab_options(table.font.size = gt::px(14), data_row.padding = gt::px(4))
 }

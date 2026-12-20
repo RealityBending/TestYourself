@@ -19,6 +19,11 @@
    rather than as a reading. It does not repeat the percentage either — that
    is on the row, an inch away.
 
+   **An interference channel is named for the interference, never for its
+   absence** (Distractibility and Brooding, not Concentration and Coping):
+   the bar is filled to how much of the thing there is, and "Coping" is the
+   CERQ's own name for all nine of its strategies.
+
    The theme is carried by two small glyphs anchoring the two halves, a bulb
    and a heart, and by nothing else: they are fixed in size and say nothing
    the bars do not, because a glyph that also carried a value was one more

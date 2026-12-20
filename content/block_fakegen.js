@@ -24,7 +24,7 @@
 // What the frame saves is FakeGen's own records, one a painting, as the answer
 // of one item (`FakeGen_Paintings`): a list, where every other answer is one
 // value. Nothing scores it yet, so the level opens no results and has no place
-// on the gauge (see **Levels that score, and levels that don't** in AGENTS.md).
+// on the gauge (`scoredLevels` in js/app.js).
 
 // Where the task is served from: FakeGen's own site. A local copy of the Abyss
 // can be pointed at a local copy of it with `?frame=` (see `renderFrame`).

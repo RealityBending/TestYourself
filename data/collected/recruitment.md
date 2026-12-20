@@ -237,7 +237,7 @@ their own level's card, or the test's.
 A page under `p/` changes nothing but that preview (`assets/preview/lies.jpg`, `emoreg.jpg`, `bait.jpg`) and passes
 the rest of the link on as it is: the level is not brought forward, and both links carry the student's own `source`,
 so the cleaning page counts them together and cannot say which of the two a run came through. `p` is `project` and
-`s` is `source` (AGENTS.md, **Shorthands**). They went through `p/mint/` (the Brain-Body Axis's body) until 18
+`s` is `source` (README.md, **Options**). They went through `p/mint/` (the Brain-Body Axis's body) until 18
 December 2026.
 
 ## Reddit
@@ -317,7 +317,7 @@ https://realitybendinglab.com/TestYourself/start/archetypes/?s=r1
 
 `docs/collab/` is the page sent to researchers who might run a study of their own in the Abyss. Its "Try it
 yourself" and "Try the test" buttons carry `source=collab` and name no project, so they walk `all`: a run under that
-source is a colleague having a look, not a participant.
+source is a colleague having a look, not a participant, and `cleaning.qmd` drops it (`demo`).
 
 ```
 https://realitybendinglab.com/TestYourself/docs/collab/

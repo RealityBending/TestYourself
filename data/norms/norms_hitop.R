@@ -133,7 +133,7 @@ if (!requireNamespace("hitop", quietly = TRUE)) {
 # quantile table is not written yet: `norms` in content/ take `{ mean, sd }`
 # and `percentile()` in app.js is the normal CDF, so the engine wants a
 # `quantiles: [...]` form beside `mean`/`sd` and a lookup in `percentile()`
-# that prefers it when present. AGENTS.md carries the same note.
+# that prefers it when present.
 #
 # Those columns come out named `hbr_` plus the scale's camelCase name, not the
 # app's dimension names, so `renamed` above is still what maps one to the other.
