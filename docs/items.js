@@ -482,7 +482,7 @@ const ITEMS = {
         "Engaging in activities to distract myself",
         "Identifying different angles to see the situation",
         "Decreasing the tension in my body",
-        "Choosing most of the time for this one, to show that I am reading these [attention check]"
+        "Whatever you do when upset, please answer most of the time to this one, to show that you are reading [attention check]"
     ],
     "r44": [
         "Did you take the test seriously so far? (This won't impact your results, but will help us improve the test.)",

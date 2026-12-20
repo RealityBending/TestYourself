@@ -173,6 +173,38 @@ books <- setNames(lapply(projects, codebook_of), projects)
 ```
 
 ```{r}
+#| label: fixes
+
+# -- Manual fixes ---------------------------------------------------------------
+# Values in the data changed before anything is measured or decided, where what
+# a run saved would mislead an analysis. Each fix is a rule and never a list of
+# people, with its reason above it, and is made in `wide` and `long` alike, so
+# that the measures below and every project's file read the corrected value;
+# what each changed is said first under **Cleaning**. A fix is for a fault of
+# the test's, never for an answer somebody gave as they meant it.
+fixes <- list()
+
+# Storm & Calm's attention check, read as a question. From 15 December 2026 at
+# 14:01 UTC to 1.1.2 it read "Choosing most of the time for this one, to show
+# that I am reading these", worded as a thing done like the RESS's items under
+# their lead-in, "How often did you do this right away, in response to a
+# negative emotion such as anger, sadness or stress?", which makes it a
+# question honestly answered "Never". Both of the first two `emoreg`
+# participants answered it so, each having passed six of their seven other
+# checks. "Never" on that wording is counted as the pass it most likely was: the
+# answer becomes the one asked for, and the level's count of failed checks,
+# worked out in the browser against "Most of the time", goes down by one.
+misread <- wide$file[wide$version %in% "1.1.1" & when(wide$time_start) >= when("2026-12-15T14:01:00") &
+                       wide$RESS_AttentionCheck %in% "Never"]
+at <- wide$file %in% misread
+wide$RESS_AttentionCheck[at] <- "Most of the time"
+wide$QC_EmoReg_ChecksFailed[at] <- as.character(as.numeric(wide$QC_EmoReg_ChecksFailed[at]) - 1)
+long$response[long$file %in% misread & long$key == "RESS_AttentionCheck"] <- "Most of the time"
+fixes[[length(fixes) + 1]] <- list(fix = "Storm & Calm's check of 1.1.1, read as a question: \"Never\" counted as passed",
+                                   files = misread)
+```
+
+```{r}
 #| label: measures
 
 # One row a run, and one a level of a run: every number the rules below are
@@ -485,6 +517,21 @@ if (file.exists("issues.csv")) {
 ```
 
 # Cleaning
+
+## Manual Fixes
+
+Values in the data changed before anything below is measured, where what a run saved would mislead an analysis: each a rule for a fault of the test's, never for an answer given as it was meant, with its reason in this page's source (the `fixes` chunk).
+
+```{r}
+#| label: fixes-table
+
+knitr::kable(data.frame(
+  Fix = vapply(fixes, function(one) one$fix, ""),
+  Runs = vapply(fixes, function(one) length(one$files), 1L),
+  Participants = vapply(fixes, function(one) paste(sort(unique(wide$participant[wide$file %in% one$files])), collapse = ", "), ""),
+  check.names = FALSE, row.names = NULL
+), align = "lrl")
+```
 
 ## Test-runs Exclusions
 

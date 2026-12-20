@@ -152,6 +152,7 @@ the file it will be built in (the BAIT's relationship items into `content/block_
 | Unusual experiences    | Psychotic experiences                                          |                                                                                                                                                               | HiTOP-BR's Unusual Experiences (Mood & Health)                                                                   |
 | Unusual experiences    | Altered states of consciousness, psychedelic use               |                                                                                                                                                               |                                                                                                                  |
 | Reality                | Fake news and reality                                          | A level of its own: see below                                                                                                                                 | CMQ's Suspicion (Where You Stand), BAIT (AI Attitudes)                                                           |
+| Reality                | Sense of reality                                               | How real things feel, and bending reality to regulate emotions. A level of its own, on the lab's facets of reality: see below                                 | HiTOP-BR's Unusual Experiences (Mood & Health), BAIT's AI Realism (AI Attitudes), CERQ (Mind & Heart)            |
 | Appearance             | Face shape and features                                        | A level of its own, with BMI and perhaps a photo: see **What does your face say about you?**, below                                                           |                                                                                                                  |
 | Hormones               | Menstrual cycle phase, contraceptive use, last sexual activity | For females. Needs a line saying why it is asked (conscious experience is shaped by hormonal state, which influences cognition and emotion) and a way to skip |                                                                                                                  |
 | Body                   | Intuitive eating                                               | IES-2 (Tylka & Kroon Van Diest, 2013), the second version: 23 items, four subscales. Its Reliance on Hunger and Satiety Cues is the interoceptive part        | MINT's satiety items (Brain-Body Axis)                                                                           |
@@ -256,8 +257,8 @@ real-to-fake slider), the Illusion Game and the COVID fake news study (2021covid
   - Fakeness from the other side, fooling rather than being fooled: **bullshitting frequency** (Littrell et al., 2021;
     persuasive and evasive) and the lab's own **Lying Profile Questionnaire** (Makowski et al., 2023; ability, frequency,
     negativity, contextuality).
-- *Reality itself*: derealisation and depersonalisation (the CDS-2, commented out in the `mood` block); the sense of reality
-  (De Pisapia's preprint, in `RealityModel`); paranormal beliefs (above); and conspiracy beliefs — the GCBS-15 (Brotherton et
+- *Reality itself*: derealisation, depersonalisation and the sense of reality are a level of their own (**Sense of
+  reality**, below), which leaves here paranormal beliefs (above) and conspiracy beliefs — the GCBS-15 (Brotherton et
   al., 2013), specific beliefs beside the CMQ's mentality — though the CMQ is on Where You Stand and the MIST's fake items are
   conspiracy headlines already, so one of the three is probably enough.
 - *Across the run*: an illusory truth effect, statements shown on one screen and rated for truth among new ones later, which
@@ -272,6 +273,88 @@ real-to-fake slider), the Illusion Game and the COVID fake news study (2021covid
   is shown on the results, unlike the ICAR's (the MIST's is published anyway); several MIST items are political
   ("Left-Wingers Are More Likely to Lie…"), which brings the level near Article 9 as the opinions level is; and a budget: the
   MIST-16 and the SSS alone are 37 items.
+
+**Sense of reality**, a possible level of its own: how solid reality feels to somebody, how they judge what is real and how
+readily they bend it when they need to. It is the lab's own ground, and would be the test's measure of the facets of reality
+(the lab's post of that name, and the BNA talk of December 2026): *phenomenal* reality at the core, the feeling that oneself
+is real (autopresence) and that the world is (allopresence), and *doxastic* reality round it, the beliefs about whether an
+experience is perceived or imagined (perceptual), accurate or illusory (veridical), true or false (epistemic) and genuine or
+simulated (ontological). **Fake news and reality**, above, is the epistemic and veridical facets as a performance; this is
+the rest as traits, with the emotion regulation that runs on them, and the two want deciding together. The literature below
+is from memory: check before citing.
+
+- *Bending reality on purpose*: regulating an emotion by changing how real its cause is, rather than what it means. The
+  lab's fictional reappraisal (Makowski et al., 2019) is the implicit form, the belief that something is not real dampening
+  what it makes us feel; this asks who reaches for it deliberately, and for its relatives. Asked as the CERQ and the RESS
+  are, how often when something upsetting happens, three items or so a strategy:
+  - **Fictional reappraisal**: telling yourself that it is only a film, that it is staged, exaggerated or made up, that it
+    is not really happening. McRae et al.'s (2012) "reality challenge", one of the tactics they found when they asked
+    people what they did to reappraise. No scale that I know of, so custom items.
+  - **Detachment**: taking the observer's seat, cool and clinical, the "detached" reappraisal set against the positive
+    kind (Shiota & Levenson, 2012).
+  - **Distancing**: seeing it from outside, as if it were happening to somebody else (self-distancing; Kross & Ayduk,
+    2011), somewhere far off or a long time from now (temporal distancing; Bruehlman-Senecal & Ayduk, 2015).
+  - **Denial**: the Brief COPE's pair (Carver, 1997), one of which is the construct in so many words ("I've been saying
+    to myself 'this isn't real'"), and the DSQ-40's denial and dissociation pairs (Andrews et al., 1993).
+  - **Escape into the unreal**: daydreams and stories as a way out (the DSQ-40's autistic fantasy, the Ways of Coping's
+    wishful thinking), the same move turned round, the unreal made more real rather than the real less.
+  - Beside how often, **how well it works**, as the LPQ asks ability beside frequency: a strategy somebody uses and one
+    that works for them are different facts, and the second is the nearer to the effect measured in the lab.
+- *Reality bending by itself*: phenomenal reality, when it slips unasked.
+  - **Depersonalisation and derealisation**: the Cambridge Depersonalisation Scale (Sierra & Berrios, 2000; 29 items),
+    whose factors (Sierra et al., 2005: anomalous body experience, emotional numbing, anomalous subjective recall,
+    alienation from surroundings) fall either side of the model's line, the first three being the loss of autopresence
+    and the last of allopresence, so a few items of each would say whether the two do break together. Or the ČEFSA
+    (Černis et al., 2021), written for the general population: a felt sense of anomaly in the self, the body, emotion,
+    familiarity, connection, agency and reality.
+  - **The other end**, so that the scale is not a count of symptoms: things feeling more real than usual — presence,
+    absorption (the TAS; Tellegen & Atkinson, 1974), awe, a voice on the phone more there than a person across the table.
+  - **Dreams**, where the perceptual monitor fails every night: lucid dreaming, false awakenings, a dream taken for a
+    memory (with the boundary failures under Sleep, above).
+- *Judging what is real*: doxastic reality, the two facets the fake news level leaves.
+  - **Perceived or imagined**: how vivid imagery is (the PSIQ, above), how easily it is taken for perception
+    (hallucination-proneness: the LSHS-R, or the CAPS; Bell et al., 2006), fantasy proneness (the CEQ; Merckelbach et
+    al., 2001) and everyday confusions of source, done or only thought of doing. If the imagined and the perceived are
+    summed against a reality threshold (Dijkstra & Fleming, 2023), vivid imagers should confuse the two more often,
+    which the level could look at by self-report.
+  - **Genuine or simulated**: the *simulation penalty* as a trait. How much does learning that a thing is not the genuine
+    article spoil it? A custom scale, an item or two for each member of the family (the fictional, the staged, the
+    forged, the artificial, the AI-generated): a photograph that turns out staged, a true story that turns out invented,
+    a song that turns out written by AI. Beside it, how far fiction gets in regardless: transportation (Green & Brock,
+    2000) or the IRI's Fantasy scale (Davis, 1983). The two crossed are the paradox of fiction as a profile, moved by
+    stories and untroubled by fakes at one corner, moved by nothing unreal at another.
+  - **Its task** is in the test already: FakeGen's paintings (`content/block_fakegen.js`), each shown as an original, a
+    forgery or AI-generated. Asked in the same run, they say whether the penalty somebody reports is the one they show.
+  - **What reality is**: a few custom items on naive realism (the world is as I see it), the simulation hypothesis and
+    whether a character, a historical figure or a number is real, which is **Which Philosopher**'s ground too
+    (Pop-Culture Hooks).
+  - **Another cut**: De Pisapia's preprint (in `RealityModel`) divides the sense of reality into felt presence,
+    ontological weight, perceptual coherence, bodily situatedness, action-guidance and public validity. The last,
+    reality as what other people confirm, is on none of the scales above: an item or two on whether something is more
+    real once somebody else has seen it.
+- *What it would find out*:
+  - Whether the facets are facets: whether feeling real and judging real come apart, and autopresence from allopresence.
+  - Whether the people who bend reality on purpose are the people for whom it bends by itself — dissociation as a
+    strategy that became a habit — or the opposite, control against the lack of it. Phenomenological control
+    (**Control**, below) is the capacity the first would rest on, and absorption the aperture in the model.
+  - Whether autopresence goes with interoception, as Seth et al. (2012) propose: the MINT is in the core of every run.
+  - Whether the simulation penalty goes with attitudes to AI (the BAIT), as its AI part did in the fake art study, and
+    with using fictional reappraisal: unreality is a better tool for somebody it dampens more.
+- *Already there*: four of the HiTOP-BR's Unusual Experiences items are on this ground, over the last year ("I felt like
+  I was outside of my body", "I felt that things around me were not real", "My fantasies felt very real to me" and "I had
+  trouble telling whether something really happened or I just imagined it"), which is why the CDS-2 sits commented out
+  in the `mood` block; the CERQ's Putting into Perspective (Mind & Heart) is distance in importance rather than in
+  reality; and the BAIT's AI Realism is a belief about how real what AI makes looks.
+- *The figure*: the model's own diamond, a cut stone seen from above, the aperture at its core as wide as presence
+  reaches and each facet lit as far as its scale, which no other test could close on. Or a plane, how much reality bends
+  by itself against how much somebody bends it, with a character in each corner. "How solid is your reality?" either
+  way, with neither end the worse: a solid reality is hard to shake and hard to get out of, a fluid one easy to leave
+  and easy to lose.
+- *Before it goes in*: in no ethics application. The depersonalisation items are symptoms, mental-health data as the
+  HiTOP-BR's are, and want the climb's care: read back as experiences most people have had at some time, never as a
+  standing on a disorder. Denial is nobody's flattering answer, so its items want wording as what it does for somebody
+  rather than what it fails to face. And a budget: five strategies of three items, eight on presence and its loss, five
+  on the simulation penalty and four on transportation are 32 before anything on imagery, dreams or beliefs.
 
 **The unknown**, a possible level of its own: what somebody does with not knowing. A gap in what you know is uncomfortable
 (Loewenstein, 1994), and people differ in what they do about it — go after it, enjoy thinking it through, or want it closed

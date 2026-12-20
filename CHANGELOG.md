@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.2 — 20 December 2026
+
+- **Storm & Calm's attention check is an instruction**: "Whatever you do when upset, please answer most of the time
+  to this one, to show that you are reading". Since 15 December it read "Choosing most of the time for this one, to
+  show that I am reading these", which under the lead-in (how often did you do this in response to a negative
+  emotion?) is honestly answered "Never", as both of the first two `emoreg` participants answered it. It still asks
+  for "Most of the time" (4) under the same key, so nothing else changes; `data/collected/cleaning.qmd` counts
+  "Never" on a 1.1.1 file from 15 December on as passed, in its new manual fixes.
+
 ## 1.1.1 — 14 December 2026
 
 The SONA credit is harder to miss, and `emoreg` is ready for its students' links, its ethics application approved

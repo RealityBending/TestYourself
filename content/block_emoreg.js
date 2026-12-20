@@ -337,19 +337,27 @@ defineBlock("emoreg", [
             { key: "RESS_Reappraisal_4", dimension: "Rethinking", text: "Identifying different angles to see the situation" }, // 23
             { key: "RESS_Relaxation_4", dimension: "Calming Down", text: "Decreasing the tension in my body" }, // 24
 
-            // The level's attention check, dealt in among the twenty-four and
-            // worded as they are, a thing done. It asks for "Most of the
-            // time": off both ends, where a thumb goes without reading, and
-            // off the middle. The answer is named in the sentence as plain
+            // The level's attention check, dealt in among the twenty-four. It
+            // asks for "Most of the time": off both ends, where a thumb goes
+            // without reading, and off the middle. The answer is named in plain
             // words, without quotation marks, which stood out among the items
-            // and gave the check away before it was read (December 2026; it
-            // asked for "Sometimes", in quotes, until then, and the count of
-            // failed checks a file saves is worked out against what that run
-            // was asked).
+            // and gave the check away before it was read.
+            //
+            // It is worded as an instruction, never as a thing done like the
+            // items, and sets the lead-in aside in so many words: under it,
+            // how often somebody did this in response to a negative emotion,
+            // "Choosing most of the time for this one, to show that I am
+            // reading these" (1.1.1, from 15 December 2026) is honestly
+            // answered "Never", and both of the first two `emoreg`
+            // participants answered it so. Before 15 December it asked for
+            // "Sometimes", in quotes. The count of failed checks a file saves
+            // is worked out against what that run was asked, so "Never" on a
+            // 1.1.1 file from 15 December on is counted as passed by the
+            // manual fixes in data/collected/cleaning.qmd.
             {
                 key: "RESS_AttentionCheck",
                 check: 4,
-                text: "Choosing most of the time for this one, to show that I am reading these",
+                text: "Whatever you do when upset, please answer most of the time to this one, to show that you are reading",
             },
         ],
     },
