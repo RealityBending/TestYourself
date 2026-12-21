@@ -51,8 +51,8 @@
    statements about the occult do not arrive in a row saying what they
    measure). In that
    order: the yes-or-no questions first, so that nothing before them colours
-   the answers read against the paper's shares, and the briefing's "what you
-   do with not knowing" is met at once; the checking follows the questions
+   the answers read against the paper's shares, and the briefing's "how much
+   you want to know" is met at once; the checking follows the questions
    that will not let somebody rest; and the level does not end on health.
 
    WORDINGS, read on 15 December 2026 at the sources named beside each
@@ -147,8 +147,8 @@ defineBlock("lovecraftian", [
         key: "Briefing_Lovecraftian",
         text:
             "<h2>The Unknown.</h2>" +
-            "<p>The next questions are about what you do with not knowing: the problems that will not let you rest, how sure " +
-            "you like to be of what is coming. There is no right answer.</p>",
+            "<p>The next questions are about how you face the unknown: how much you want to know, how sure you like to be of " +
+            "what lies ahead and how hard you find it to leave a problem unsolved. There are no right answers.</p>",
     },
 
     // WOULD YOU WANT TO KNOW? ==============================================
@@ -315,7 +315,7 @@ defineBlock("lovecraftian", [
                 key: "CSS_Distress_1",
                 dimension: "Anxious Checking",
                 text:
-                    "I feel more anxious or distressed after researching symptoms or perceived medical conditions online" +
+                    "I feel more anxious or distressed after researching symptoms or perceived medical conditions online<br /><br />" +
                     "<small>That is: conditions you think you might have, rather than ones that have been diagnosed.</small>",
             },
         ],

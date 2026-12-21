@@ -23,7 +23,7 @@
 
     // Saved into every response file, so a data export can always be matched
     // back to the code that produced it. Logged in CHANGELOG.md.
-    const APP_VERSION = "1.1.2"
+    const APP_VERSION = "1.1.3"
 
     const $ = (id) => document.getElementById(id)
     const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches

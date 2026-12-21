@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.3 — 21 December 2026
+
+Wording and layout from a colleague's test run. What is asked, and every key, are unchanged.
+
+- **The Unknown's briefing reads more smoothly**: "how you face the unknown: how much you want to know, how sure you
+  like to be of what lies ahead and how hard you find it to leave a problem unsolved. There are no right answers." It
+  read "what you do with not knowing: the problems that will not let you rest, how sure you like to be of what is
+  coming. There is no right answer."
+- **The Unknown's note on "perceived" medical conditions is on a line of its own** under its item (`CSS_Distress_1`),
+  as every other item's note is. It ran straight on from "online", with no space between them.
+- **"Results as you go."** heads the first of the landing page's reasons to take part, which read "You get told what
+  it means."
+
 ## 1.1.2 — 20 December 2026
 
 - **Storm & Calm's attention check is an instruction**: "Whatever you do when upset, please answer most of the time
