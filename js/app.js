@@ -164,9 +164,34 @@
     // and for `start` its first, which brings the whole level forward all the
     // same. Keys are capitalised and block names are not, so the two never
     // meet. An interlude has no key.
+    //
+    // A key has a two-letter code too, for links typed by hand
+    // (`?start=Ge,Ch`). They are written out rather than read off the first
+    // letters, so that a new level cannot make an old link ambiguous (a
+    // `Reasoning` would meet `Regulation`), and **a code is never given to
+    // another level**, since links carrying it are already out.
+    const LEVEL_CODES = {
+        Ge: "General",
+        Br: "BrainBody",
+        AI: "AIExpertise",
+        Mo: "MoodHealth",
+        Ch: "Character",
+        Ar: "Archetypes",
+        Wo: "World",
+        Re: "Regulation",
+        Op: "Opinions",
+        Se: "Sexuality",
+        Hy: "Hyborian",
+        Da: "Dark",
+        Li: "Lies",
+        Em: "EmoReg",
+        Lo: "Lovecraftian",
+    }
+
     function blocksIn(param, first) {
         return namesIn(param).flatMap((name) => {
-            const level = TIMELINE.find((entry) => entry.key === name) || everywhere.find((entry) => entry.key === name)
+            const key = LEVEL_CODES[name] || name
+            const level = TIMELINE.find((entry) => entry.key === key) || everywhere.find((entry) => entry.key === key)
             if (!level) return [name]
             return first ? level.blocks.slice(0, 1) : level.blocks
         })
@@ -176,7 +201,9 @@
     // place, key and name and asks them only when a link names one; a
     // timeline written for a study asks what it writes (`emoreg`).
     const asked = new Set(battery === "all" ? named.filter((name) => ASIDE.indexOf(name) === -1) : named)
-    const only = blocksIn("only")
+    // `?only=everything` is every block written on this timeline, the ones
+    // held aside and the demographics with them, for testing all of it.
+    const only = blocksIn("only").flatMap((name) => (name === "everything" ? named : [name]))
     if (only.length) {
         asked.clear()
         for (const name of only) asked.add(name)
