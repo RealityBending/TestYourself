@@ -12,6 +12,10 @@ Wording and layout from a colleague's test run. What is asked, and every key, ar
   as every other item's note is. It ran straight on from "online", with no space between them.
 - **"Results as you go."** heads the first of the landing page's reasons to take part, which read "You get told what
   it means."
+- **No landmarks where the gauge is horizontal** (24 December): at 760px and under, the gauge no longer has the pins
+  of what the descent passes (the deepest scuba dive, the Titanic), nor the cards that popped out of them. A place on
+  a line along the foot does not read as a depth, and the cards opened over the answers and the Previous button. A
+  wider window has them as before.
 
 ## 1.1.2 — 20 December 2026
 

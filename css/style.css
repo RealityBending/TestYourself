@@ -581,8 +581,8 @@ body[data-screen="card"] {
    and its card is out while it is being passed (`--news`, for a few seconds)
    and on hover or focus; otherwise only the pin is there. The element is the
    lead, from the line to the middle, and only the pin at its end takes the
-   pointer. Placed by `--at` alone, like a stop, so the phone's layout below
-   can run them along the foot. */
+   pointer. Only where the line runs down the side: the phone's layout below
+   hides them. */
 .sidebar__marks {
     position: absolute;
     inset: 0;
@@ -3678,74 +3678,11 @@ body.taken-over {
         height: 7px;
     }
 
-    /* The landmarks hang under the line, the lead dropping from it to a pin
-       below the stops, and their cards open upwards over the page — from the
-       pin's own end of the card where it is near either end of the line, so
-       none runs off the screen. */
-    .sidebar__mark {
-        left: var(--at, 0%);
-        top: 50%;
-        width: 14px;
-        height: 20px;
-        transform: translateX(-50%);
-    }
-
-    .sidebar__mark::before {
-        left: 50%;
-        right: auto;
-        top: 0;
-        bottom: 5px;
-        border-top: 0;
-        border-left: 1px dashed rgba(210, 216, 231, 0.2);
-    }
-
-    .sidebar__mark--passed::before {
-        border-left-color: color-mix(in srgb, var(--accent-2) 45%, transparent);
-    }
-
-    .sidebar__mark-pin {
-        right: auto;
-        left: 0;
-        top: auto;
-        bottom: -7px;
-    }
-
-    .sidebar__mark-card {
-        right: auto;
-        left: 50%;
-        top: auto;
-        bottom: calc(100% + 24px);
-        width: 184px;
-        transform: translate(-50%, 6px) scale(0.97);
-        transform-origin: center bottom;
-    }
-
-    .sidebar__mark:hover .sidebar__mark-card,
-    .sidebar__mark:focus-visible .sidebar__mark-card,
-    .sidebar__mark--news .sidebar__mark-card {
-        transform: translate(-50%, 0) scale(1);
-    }
-
-    .sidebar__mark--start .sidebar__mark-card {
-        left: -6px;
-        transform: translate(0, 6px) scale(0.97);
-        transform-origin: left bottom;
-    }
-
-    .sidebar__mark--end .sidebar__mark-card {
-        left: auto;
-        right: -6px;
-        transform: translate(0, 6px) scale(0.97);
-        transform-origin: right bottom;
-    }
-
-    .sidebar__mark--start:hover .sidebar__mark-card,
-    .sidebar__mark--start:focus-visible .sidebar__mark-card,
-    .sidebar__mark--start.sidebar__mark--news .sidebar__mark-card,
-    .sidebar__mark--end:hover .sidebar__mark-card,
-    .sidebar__mark--end:focus-visible .sidebar__mark-card,
-    .sidebar__mark--end.sidebar__mark--news .sidebar__mark-card {
-        transform: translate(0, 0) scale(1);
+    /* No landmarks here: a line running left to right is not a depth, so a
+       fact opening off it says little, and there is no margin for its card to
+       open into but the page, where it covered the answers and Previous. */
+    .sidebar__marks {
+        display: none;
     }
 
     /* The account as its avatar alone, in the corner beside the centred

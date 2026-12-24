@@ -174,7 +174,7 @@ defineBlock("bait", [
     // Every new item waits for the next ethics application.
     //
     // THE STRUCTURE. Four beliefs about what AI makes, each asked once in each
-    // of five modalities, then eight facets about AI itself and the person
+    // of five modalities, then nine facets about AI itself and the person
     // answering:
     //
     //                         Image            Video            Text             Audio            General
@@ -191,6 +191,7 @@ defineBlock("bait", [
     //   Oracle                Guidance+, Persuaded+, Revelation+
     //   Consciousness         Conscious+, Feelings+, NoExperience+ (reversed)
     //   Presence              Forget+, Opinion+, Polite+
+    //   Moral standing        ProtectionLaws+, NothingWrong+ (reversed)
     //
     //   + is new, Dist. is Distinction, and every key starts BAIT_.
     //
@@ -218,7 +219,9 @@ defineBlock("bait", [
     //     is nearer detection and may be why it moves between communities.
     //   - BAIT_VoicesRealistic, "Current AI algorithms can generate very
     //     realistic human voices".
-    //   - BAIT_ContentRealistic, "Current AI algorithms can generate perfectly realistic content".
+    //   - BAIT_ContentRealistic, "Current AI algorithms can generate very
+    //     realistic content". "Very" as in its row, and not "perfectly", which
+    //     would ask a harder thing of the anchor than of the modalities.
     //
     // FLAWS, kept for the bridge and then phased out. The Issues items sit
     // between realism and detection, a belief about the output that is half
@@ -242,7 +245,11 @@ defineBlock("bait", [
     //     human-written and AI-generated texts".
     //   - BAIT_VoiceDistinctionEasy, "I can easily distinguish between real
     //     and AI-generated voices".
-    //   - BAIT_ContentDistinctionEasy, "In general, I can easily distinguish between real and AI-generated content".
+    //   - BAIT_ContentDistinctionEasy, "I can easily distinguish between real
+    //     and AI-generated content".
+    // No item of the general column opens with "In general": "content" and
+    // "anything" already say it, and two of the four with it and two without
+    // would have read as two kinds of item.
     // Dropped now: ImageDistinctionBad, TextDifferentiation and
     // ContentDetection (whose wording is broken, "between AI from
     // human-created content"). The detectability community they form with
@@ -269,8 +276,8 @@ defineBlock("bait", [
     //     by a good writer".
     //   - BAIT_MusicMeaning, "AI could never compose a song as touching as one
     //     by a good songwriter".
-    //   - BAIT_ContentMeaning, "In general, AI could never create anything as
-    //     meaningful as what people create".
+    //   - BAIT_ContentMeaning, "AI could never create anything as meaningful
+    //     as what people create".
     // The Bias items it replaces mixed four things: a belief about quality
     // (ArtAIBest, InterestingAI), a taste for the human-made (ArtHumanBest,
     // ImpersonalAI), something human that AI cannot have (UniqueHuman), and
@@ -364,11 +371,13 @@ defineBlock("bait", [
     // EXPOSURE AND KNOWLEDGE. Usage, Knowledge and Understanding are kept as
     // they are, and one item is added after Usage:
     //   - BAIT_UsageKinds, a `multi`, "Which kinds of AI tools have you used
-    //     in the past month?": Chatbots or writing assistants / Image
-    //     generators / Video generators / Voice or music generators / None of
-    //     these (exclusive), written `showIf: { key: "BAIT_Usage", is: [1, 2,
-    //     3, 4, 5] }`. One option a modality of the grid, so that a belief
-    //     about a modality can be read against having used it.
+    //     in the past month?": Chatbots or writing assistants / AI companion
+    //     or character apps / Image generators / Video generators / Voice or
+    //     music generators / None of these (exclusive). One option a modality
+    //     of the grid, so that a belief about a modality can be read against
+    //     having used it, and one for companion apps, so that Companion's
+    //     answers can be told by the kind of use they come from. Asked of
+    //     everybody, as every item of the block is (below).
     // Whether the three singles are redundant (Spearman, on this test's 141
     // runs that answered all three, 13 December 2026):
     //   - Knowledge and Understanding go together (rho = 0.63, 0.65 on the
@@ -467,24 +476,91 @@ defineBlock("bait", [
     // two facets and not one, and no item that writes the knowledge into the
     // feeling.
     //
+    // Moral standing, two items added on 23 December 2026 and asked with the
+    // twelve: whether what is done to an AI can matter, asked as a stance on
+    // policy, as a proxy for being open to AI consciousness without asking
+    // about it. Neither presupposes that AI is conscious nor says so, but
+    // agreeing grants that there is somebody there to be wronged:
+    //   - BAIT_ProtectionLaws, "There should be laws to protect AI systems
+    //     from cruel treatment". After the AIMS survey's policy items (Anthis
+    //     et al., wording quoted from memory, check before citing), with their
+    //     "sentient" taken out: on the condition that an AI is sentient,
+    //     nearly everybody agrees, and the item measures moral concern given
+    //     sentience and not openness to it. "Cruel" is what implies a patient.
+    //   - BAIT_NothingWrong, "Nothing done to an AI can be morally wrong"
+    //     (reversed). Custom. "Done to" keeps out what is done with one
+    //     (cheating, fraud); damage to somebody's property is the reading that
+    //     remains, and the cost of the item.
+    // Expected to be easier to agree with than BAIT_Conscious, which asks
+    // what AI is today where these ask whether it could matter: belief low
+    // and standing high is the precautionary profile. Scored apart from
+    // Consciousness for that reason, and because standing can be granted
+    // for reasons that are not about AI minds: that cruelty to machines
+    // coarsens people, precaution, or wanting AI companies regulated, which
+    // StopDevelopment and Dangerous are there to partial out. A ban on
+    // making AI that can suffer (also in AIMS) was weighed and left out, as
+    // a second StopDevelopment.
+    //
     // Keyed `BAIT_` like the rest (decided 13 December 2026; planned as
     // `Relation_` until then), being facets of the instrument and no longer
     // an addition beside it. No name is one the pooled samples use, so
     // nothing stacks onto their data, and the level's exclusions in the
-    // cleaning take one prefix; and none of the twelve is the start of
-    // another key, so a prefix match takes one item. A questionnaire of
-    // their own after the BAIT's statements, so they are shuffled among
-    // themselves and not into them, on the same seven circles. Companion,
-    // Oracle and Presence are about using AI, so each of their nine items is
-    // written `showIf: { key: "BAIT_Usage", is: [1, 2, 3, 4, 5] }`; the three
-    // of Consciousness carry none, so somebody who never uses AI meets those
-    // three alone. No `dimension`, no norms, fed back nowhere.
-    // The prefix has one cost: the validation reads this test with
-    // `starts_with("BAIT_")` and keeps only the runs that answered every such
-    // column (`bait_finished` in RECHERCHE/studies/BAIT/study1/analysis.qmd).
-    // Nine of these and UsageKinds are skipped for somebody who never uses
-    // AI, so when they come in that reader has to name them as exceptions,
-    // or it drops every non-user.
+    // cleaning take one prefix; and none of the fourteen (with Moral
+    // standing's two) is the start of another key, so a prefix match takes
+    // one item. A questionnaire of their own after the BAIT's statements, so
+    // they are shuffled among themselves and not into them, on the same
+    // seven circles. No `dimension`, no norms, fed back nowhere.
+    //
+    // TWO QUESTIONNAIRES FOR NOW, TO BE MERGED OR KEPT APART ON WHAT THE
+    // BRIDGE'S DATA SHOW. The split is provisional; the reasons for it:
+    //   - Context. The norms and the pooled validation were collected with
+    //     the core statements among beliefs about what AI makes and how
+    //     people feel about it, and nothing about confiding in one or whether
+    //     it has feelings. Shuffled in, these could colour the core ("AI is
+    //     dangerous" just after "Some AI systems today have feelings"),
+    //     during the very runs that are meant to link old scores to new.
+    //     Asked after, they can colour nothing before them.
+    //   - Kind. The statements are views about AI; most of these are about
+    //     the person (how they use AI, what talking to one is like), and
+    //     want an instruction of their own: "for AI as it exists today" reads
+    //     wrongly over "I sometimes forget that I am talking to a machine".
+    //     Consciousness and Moral standing are views about AI too, and sit
+    //     here rather for the next reason and to be read beside Presence.
+    //   - Sensitivity. These are the items near mental health that the
+    //     approved application does not list: one questionnaire is one thing
+    //     to describe to a committee, and to drop or make optional without
+    //     touching the core.
+    //   - Length. 35 statements is already a long shuffle; 49 in one is
+    //     where answers start to flatten.
+    // The cost: the fourteen always come last, so fatigue falls on the items
+    // most likely to sit at the floor, and an order effect cannot be told
+    // from the items themselves.
+    // What would merge them, on the bridge's runs:
+    //   - Structure. If an EGA of all 49 puts some of the fourteen in the
+    //     statements' communities (Consciousness or Moral standing with
+    //     Apprehension or Value, say), those belong in one questionnaire and
+    //     are moved; facets that form communities of their own stay apart.
+    //   - Context. If the core's means and structure on the bridge's runs
+    //     match this test's runs from before it, the fear of colouring the
+    //     core was unfounded (the comparison is short in time, but still
+    //     confounded with it). Cleaner, and costing one draw off `chance()`:
+    //     deal the two questionnaires' order per person, which tells an order
+    //     effect from the items directly. Not done for now, so as not to
+    //     change the core's context during the bridge.
+    //   - Once the bridge is over and the core is re-normed on the new items,
+    //     the context reason lapses anyway, and only kind and sensitivity
+    //     are left to keep them apart.
+    //
+    // EVERY ITEM IS ASKED OF EVERYBODY (decided 23 December 2026, in place of
+    // a `showIf` on BAIT_Usage for UsageKinds and the nine items of
+    // Companion, Oracle and Presence). So somebody who never uses AI answers
+    // "I tell AI things..." too, and disagrees for want of use rather than
+    // of the bond: analyses of those nine read them against Usage (and
+    // UsageKinds' chatbot option), or within users only. In return every
+    // run answers every `BAIT_` column, so the validation's reader
+    // (`bait_finished` in RECHERCHE/studies/BAIT/study1/analysis.qmd, which
+    // keeps only runs that answered every `starts_with("BAIT_")` column)
+    // needs no exceptions and drops nobody.
     // Expect floors, on Revelation most of all. What they should go with is
     // already asked elsewhere in the run: Revelation and Persuaded with the
     // HiTOP-BR's Unusual Experiences and the CMQ's Suspicion, Companion's
@@ -651,11 +727,10 @@ defineBlock("bait", [
     //     ArtAIBest on AI_Bias, where a task was run beside them.
     //   - Enthusiasm and Apprehension take their four items once Humanity
     //     against Benefit is settled (above).
-    // Length: 27 items today, 51 during the bridge, 40 after it, ten fewer
-    // for somebody who never uses AI (UsageKinds and the nine items of
-    // Companion, Oracle and Presence are skipped). Everything but the singles
-    // and those twelve stays one shuffled questionnaire, as now, so that a row's
-    // five items are rarely met one after another. Once the bridges go, no
+    // Length: 27 items today, 53 during the bridge, 42 after it, the same for
+    // everybody. Everything but the singles and those fourteen stays one
+    // shuffled questionnaire, as now, so that a row's five items are rarely
+    // met one after another. Once the bridges go, no
     // statement in the grid is reverse-worded: the attention check, the
     // spread of a person's answers and Value running against AI are what is
     // left against agreeing with everything.

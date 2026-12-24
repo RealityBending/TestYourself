@@ -61,25 +61,46 @@ person.
 
 # -- What the dashboard counts ------------------------------------------------
 # The second half of the page is over the runs that are a participant's and not
-# excluded as a whole by default. TRUE counts those too (saidrandom, retest).
+# excluded as a whole by default. TRUE counts those too (saidrandom).
 # A run with a level excluded on its own is counted either way: the dashboard
 # is about runs, and the rest of that run stands.
 KEEP_EXCLUDED <- FALSE
 
 # -- What counts as a participant --------------------------------------------
-# A run that breaks any of these is not somebody taking the test, and is left
-# out of every project's file. Each rule is one line below, and a run may break
-# several.
-FIRST_RELEASE <- "1.0.0" # a run written by a version before this is a pilot's
+# A run that breaks any of these is not somebody taking the test, or cannot be
+# told to be (an unknown project: see the rule), and is left out of every
+# project's file. Each rule is one line below, and a run may break several.
 STEADY_CV <- 0.15       # answer times this even (SD over mean) are a script
 MIN_TIMED <- 5           # the timing rules want this many timed answers to go on
 
 # -- What is new data -----------------------------------------------------------
-# Somebody taking the test, in a run that adds nothing: the same run twice in
-# the deposit, or a second go sooner than this after their last, when every
-# question is still fresh in mind. Left out of every project's file. A go this
-# long after or longer is a retest, kept and flagged (below).
+# Somebody taking the test, in a run that is no data of the study's. A pilot's:
+# a run written by a version before this one, when the test asked other things
+# in other ways. Or one of any version whose link says it is a pilot's
+# (`?source=pilot`, `pilot-dark`), a level being tried out before it is asked of
+# anybody. Somebody took it all the same, so it is a go of theirs, and
+# what it answered a later run of theirs had answered before.
+FIRST_RELEASE <- "1.0.0"
+# Or a run that adds nothing: the same run twice in the deposit, or one of
+# several goes each sooner than this after the last, one attempt of which one
+# run is kept (how it is chosen is said at the rule, in `rules`). Both are left
+# out of every project's file. A go this long after or longer opens another
+# attempt, which keeps a run of its own: what that run answers again is a
+# retest, flagged a level at a time, and what it answers for the first time
+# stands.
 REPEAT_DAYS <- 7
+# Which go is kept turns on two things that want a threshold. A level was
+# answered before when an earlier go of the attempt answered at least this share
+# of what this one did, at a pace that reads it (not toofast) and not, by the
+# person's own word, at random: one item seen is not the level seen, and a level
+# clicked through was never read.
+SEEN_SHARE <- 0.5
+# And a go is a rushed redo when the levels it shares with the person's earlier
+# goes took under this share of the time they first took over them (the median
+# of the levels' ratios, each a level's median answer over its first). Against
+# the person's own pace, since somebody quick is quick both times, and under
+# half, since reading a thing again is quicker but not twice as quick.
+REDO_PACE <- 0.5
 
 # -- How it was answered ------------------------------------------------------
 # A participant who answered badly stays in the file, excluded by default, and
@@ -100,8 +121,10 @@ STRAIGHT_ITEMS <- 8      #   (of at least this many answered) given one answer
 # failedcheck: the level's attention check answered wrong, which wants no
 # threshold, a level carrying one at most (General and Where You Stand none).
 # A run is excluded as a whole when the person said they answered at random
-# (saidrandom), or for a retest (retest); neither wants one either. Each reason
-# is a code of one word, so that the decision can be written without commas.
+# (saidrandom), and a level for having been answered before, in the same attempt
+# (seenbefore) or one before it (retest); none of them wants one either, beyond
+# those above. Each reason is a code of one word, so that the decision can be
+# written without commas.
 # The HiTOP-BR is skewed to its floor: most people say "Not at all" to most of
 # it, honestly (the first of S000098's three runs did, on 41 of 46). One answer
 # throughout is the expected shape there, not a sign of anything.
@@ -239,6 +262,9 @@ placed <- unique(unlist(lapply(books, function(book) {
   unlist(lapply(book$items, function(item) if (isTRUE(item$placed)) item$questionnaire))
 })))
 version_before <- function(v) is.na(v) | !nzchar(v) | vapply(v, function(x) is.na(x) || !nzchar(x) || utils::compareVersion(x, FIRST_RELEASE) < 0, TRUE)
+# A pilot's link, by its source. Somebody a pilot passed results to
+# (`pilot_shared1`) is a participant, as with the collaborators' (`demo`, below).
+pilot_link <- function(source) grepl("^pilot", source, ignore.case = TRUE) & !grepl("shared", source, ignore.case = TRUE)
 # The level keys of a run, by place: a place holds a different level for everybody.
 walked_in <- setNames(strsplit(wide$levels_walked, SEP, fixed = TRUE), wide$file)
 # Each run's rows of the long tables, split out once: filtering the whole of
@@ -350,7 +376,7 @@ measured <- lapply(seq_len(nrow(wide)), function(row) {
   list(run = run, levels = do.call(rbind, levels_here))
 })
 runs <- do.call(rbind, lapply(measured, `[[`, "run"))
-runs$pilot <- version_before(runs$version)
+runs$pilot <- version_before(runs$version) | pilot_link(runs$source)
 # One row a level of a run, for every run: the rules below read it for the
 # runs that are a participant's only.
 by_level <- do.call(rbind, lapply(measured, `[[`, "levels"))
@@ -376,7 +402,6 @@ reasons <- function(rules, gap = ", ") {
 # Not a participant: left out of every file.
 dropped_by <- list(
   "not data" = runs$not_data,
-  "pilot" = runs$pilot,
   "empty" = runs$answers == 0,
   # Stopped before finishing a single level, however much of it was answered: a
   # level is the unit the rest of this page decides on, and a run with none
@@ -386,33 +411,122 @@ dropped_by <- list(
   "no source" = runs$no_source,
   "test link" = runs$test_source,
   "demo" = runs$demo,
+  # A precaution, and the one rule here that says nothing against the run: under
+  # a project the timelines do not have, what it was asked and of whom cannot be
+  # told, so it is set aside for what is not known of it. Kept a reason of its
+  # own for that, and not folded into the pilots (below) though most of it is
+  # from their time: a pilot is a run known to be one.
   "unknown project" = !runs$known
 )
 runs$dropped <- reasons(dropped_by)
 
+# A level's flags on its own answers (the criteria under **Outlier Detection**),
+# for any table of levels: worked out here for every run, to choose between a
+# person's goes below, and again over the runs kept for the decision.
+own_flags <- function(b) list(
+  toofast = b$timed >= MIN_TIMED & !is.na(b$median_ms) & b$median_ms < SPEEDING_MEDIAN,
+  failedcheck = b$check_failed %in% TRUE,
+  straightlined = b$straightlined > 0
+)
+by_level$toofast <- own_flags(by_level)$toofast
+by_level$clean <- !Reduce(`|`, own_flags(by_level))
+
 # Somebody taking the test, but no new data: left out of every file. Read over
 # the runs above that are somebody taking it, so that a glance or a test link
-# first does not cost a person the run they then took properly; and then each
-# run against that person's last, whatever its project, so that a third go a
-# day after a second is too soon whatever the first was. In the order they
-# started, the fullest first where two share a start, which is the one kept.
+# first does not cost a person the run they then took properly. A pilot's run is
+# never kept, and is a go of the person's like any other for what follows.
+#
+# A person's goes each less than REPEAT_DAYS after the one before, whatever its
+# project, are one attempt, chained, so that a third go a day after a second
+# joins it whatever the first was. An attempt keeps the go that gives the most
+# usable answers: those on its levels that pass their own checks (`own_flags`)
+# and that the person had not answered before in the attempt (SEEN_SHARE); none
+# at all where they said they answered at random, or where the go is a rushed
+# redo (REDO_PACE); on a tie, the earliest, being the fresher.
+#
+# Two people come back, and this is what tells them apart. One tried it, left
+# and took it properly later: the first go is a level or two, or clicked
+# through, and the later one gives more than it did, at the person's own pace or
+# slower. The other took it properly and went through it again quickly, to reach
+# the credit they had not claimed, say: the second go has nothing the first did
+# not give, or is rushed, and the first is kept however much longer the second
+# is. The levels' own checks do not catch that second go by themselves: the
+# third of S000098's three answered what it shared with the first in two fifths
+# of the time, finished where the first had stopped, and half of its ten levels
+# still passed.
+#
+# The rest of an attempt are a `duplicate` where they share the kept run's
+# start, and `superseded` otherwise. What the run kept had answered before is
+# flagged a level at a time rather than costing the whole of the run:
+# `seenbefore` where it was in the same attempt, too soon to be anything but a
+# repeat, and `retest` where it was in an attempt before, a week ago or more. So
+# somebody who tried a level or two and came back a fortnight later gives the
+# rest of the test in their second run, where a retest flagged as a whole (as it
+# was until December 2026) kept the try and excluded the run taken properly.
 runs$invalid <- ""
 runs$days_since <- NA_real_
+runs$hours_from_kept <- NA_real_
+runs$usable <- NA_integer_   # set for the goes of a person with two or more
+runs$redo_pace <- NA_real_   # and for those of them sharing a level with an earlier go
+seen_before <- character()   # "<file> <level>" of a kept run's levels answered before, in its attempt
+retested <- character()      # and in an attempt before it
+tagged <- function(file, levels) if (length(levels)) paste(file, levels)
 taking <- which(runs$dropped == "")
+runs$invalid[taking[runs$pilot[taking]]] <- "pilot"
 taking <- taking[order(runs$participant[taking], when(runs$started[taking]), -runs$answers[taking])]
 for (person in split(taking, runs$participant[taking])) {
   if (length(person) < 2) next
   start <- when(runs$started[person])
   gap <- c(NA, as.numeric(difftime(start[-1], start[-length(start)], units = "days")))
   runs$days_since[person] <- gap
-  runs$invalid[person[!is.na(gap) & gap == 0]] <- "duplicate"
-  runs$invalid[person[!is.na(gap) & gap > 0 & gap < REPEAT_DAYS]] <- "too soon"
+  attempt <- cumsum(is.na(gap) | gap >= REPEAT_DAYS)
+  # Each go against every go of the person's before it, in the order they
+  # started: `prior` is the levels those answered, and in which attempt.
+  prior <- by_level[0, ]
+  prior$attempt <- integer()
+  before <- vector("list", length(person))
+  for (n in seq_along(person)) {
+    i <- person[n]
+    mine <- by_level[by_level$file == runs$file[i], ]
+    answered <- function(same) vapply(seq_len(nrow(mine)), function(l) {
+      any(prior$level == mine$level[l] & !prior$toofast & prior$answers >= SEEN_SHARE * mine$answers[l] &
+            (prior$attempt == attempt[n]) == same)
+    }, TRUE)
+    before[[n]] <- list(seenbefore = mine$level[answered(TRUE)], retest = mine$level[answered(FALSE)])
+    # Each level shared, against the first time the person answered it, where
+    # both have the answers to time.
+    timed_before <- prior[prior$timed >= MIN_TIMED, ]
+    first <- timed_before[match(mine$level, timed_before$level), ]
+    pace <- ifelse(mine$timed >= MIN_TIMED, mine$median_ms / first$median_ms, NA)
+    if (any(!is.na(pace))) runs$redo_pace[i] <- median(pace, na.rm = TRUE)
+    rushed <- !is.na(runs$redo_pace[i]) && runs$redo_pace[i] < REDO_PACE
+    # A level retested is usable here: it is new to the attempt, and what a
+    # retest is for, so the fullest retest is the one kept.
+    runs$usable[i] <- if (runs$random[i] || rushed) 0L else
+      as.integer(sum(mine$answers[mine$clean & !mine$level %in% before[[n]]$seenbefore]))
+    # What was answered at random, by the person's own word, was no more read
+    # than what was clicked through: it is not a level answered before.
+    mine$toofast <- mine$toofast | runs$random[i]
+    mine$attempt <- rep(attempt[n], nrow(mine))
+    prior <- rbind(prior, mine)
+  }
+  for (goes in split(seq_along(person), attempt)) {
+    goes <- goes[!runs$pilot[person[goes]]]
+    if (!length(goes)) next
+    best <- goes[order(-runs$usable[person[goes]], start[goes])[1]]
+    others <- setdiff(goes, best)
+    apart <- as.numeric(difftime(start[others], start[best], units = "hours"))
+    runs$invalid[person[others]] <- ifelse(apart == 0, "duplicate", "superseded")
+    runs$hours_from_kept[person[others]] <- apart
+    seen_before <- c(seen_before, tagged(runs$file[person[best]], before[[best]]$seenbefore))
+    retested <- c(retested, tagged(runs$file[person[best]], before[[best]]$retest))
+  }
 }
 kept <- runs$dropped == "" & runs$invalid == ""
 
 # The how-many-th run this person's is, among the runs that are a participant's
-# and in the order they started: a second go is somebody already counted, and
-# at least REPEAT_DAYS after the first, or it would not be here.
+# and in the order they started: a second is somebody already counted, in an
+# attempt at least REPEAT_DAYS after their first.
 runs$run_index <- NA_integer_
 order_kept <- order(runs$participant, runs$started)
 order_kept <- order_kept[kept[order_kept]]
@@ -440,21 +554,20 @@ runs$dwell_screens <- as.integer(table(factor(dwelt$file, levels = runs$file)))
 # flagged by its own answers alone, so that a lapse on one level, or a person
 # tiring halfway, costs what was answered badly and not what was answered well.
 by_level <- by_level[by_level$file %in% runs$file[kept], ]
-level_flagged_by <- list(
-  toofast = by_level$timed >= MIN_TIMED & !is.na(by_level$median_ms) & by_level$median_ms < SPEEDING_MEDIAN,
-  failedcheck = by_level$check_failed %in% TRUE,
-  straightlined = by_level$straightlined > 0
-)
+level_flagged_by <- c(own_flags(by_level), list(
+  # Answered before (above): in the same attempt, or in one before it.
+  seenbefore = paste(by_level$file, by_level$level) %in% seen_before,
+  retest = paste(by_level$file, by_level$level) %in% retested
+))
 by_level$flags <- reasons(level_flagged_by, " ")
 dwelt_at <- match(paste(by_level$file, by_level$level), paste(dwelt$file, dwelt$level))
 by_level$results_dwelling <- dwelt$z[dwelt_at]
 
 # A run is flagged as a whole only for what is said of the whole of it: that it
 # was answered at random (asked after the core and at the end, of everything so
-# far), or that the person had taken the test before.
+# far).
 run_flagged_by <- list(
-  saidrandom = runs$random,
-  retest = !is.na(runs$run_index) & runs$run_index > 1
+  saidrandom = runs$random
 )
 runs$flags <- reasons(run_flagged_by, " ")
 runs$flags[!kept] <- ""
@@ -495,6 +608,9 @@ runs$exclude <- vapply(seq_len(nrow(runs)), function(i) {
   if (length(parts)) paste(parts, collapse = SEP) else "No"
 }, "")
 runs$exclude[!kept] <- NA
+
+# A count with its share of a whole, for the sentence closing each section.
+share <- function(part, whole) sprintf("%d (%.0f%%)", part, 100 * part / max(whole, 1))
 ```
 
 ```{r}
@@ -540,57 +656,16 @@ knitr::kable(data.frame(
 
 ## Test-runs Exclusions
 
-`r nrow(runs)` runs in `preprocessed/` (test-mode runs already left out by `preprocess.R`); `r sum(runs$dropped != "")` of them are not somebody taking the test, and are left out of every project's file. A run is set aside when it is
+`r nrow(runs)` runs in `preprocessed/` (test-mode runs already left out by `preprocess.R`); `r sum(runs$dropped != "")` of them are not somebody taking the test, or cannot be told to be, and are left out of every project's file. A run is set aside when it is
 
 - **not data**: in test mode or synthetic, which `preprocess.R` drops already and this checks again;
-- **pilot**: written by a version before `r FIRST_RELEASE`, or saying none: the test asked other things in other ways;
 - **empty**: Start pressed, nothing answered;
 - **glance**: stopped before finishing a single level, however much of it was answered;
 - **scripted**: a headless browser (a window 0 pixels wide) or answer times too even for a person (SD under `r STEADY_CV` of the mean);
 - **no source**: the link named none (`?source=` empty, saved as "Unknown"), so nobody sent it: a test, a link passed on, somebody guessing the address;
 - **test link**: the link says it is a test (`?source=test`) though the run is not in test mode, so `preprocess.R` kept it;
 - **demo**: a colleague trying the app out from the collaborators' page (`?source=collab`);
-- **unknown project**: a project (`battery`) that `content/timeline.js` no longer has.
-
-```{r}
-#| label: dropped-plot
-#| fig-width: 7
-#| fig-height: 4.6
-
-# Each run a point, kept against set aside, with the density of each group along
-# the two margins (ggside). A group of one has no density to draw and is left off
-# the margins, since ggside fails on an empty layer. Kept is kept by these rules:
-# the next section takes the invalid runs out of what is left.
-timed_runs <- runs[runs$answers > 0 & !is.na(runs$median_ms), ]
-if (nrow(timed_runs)) {
-  timed_runs$group <- factor(ifelse(timed_runs$dropped != "", "set aside", "kept"), c("kept", "set aside"))
-  timed_runs$median_s <- timed_runs$median_ms / 1000
-  shades <- c(kept = "#5b3fd6", `set aside` = "#d95341")
-  dense <- timed_runs[timed_runs$group %in% names(which(table(timed_runs$group) >= 2)), ]
-  margins <- if (nrow(dense)) list(
-    ggside::geom_xsidedensity(data = dense, alpha = 0.35, linewidth = 0.4),
-    ggside::geom_ysidedensity(data = dense, alpha = 0.35, linewidth = 0.4)
-  )
-  ggplot2::ggplot(timed_runs, ggplot2::aes(answers, median_s, colour = group, fill = group)) +
-    ggplot2::geom_hline(yintercept = SPEEDING_MEDIAN / 1000, colour = "grey80", linetype = "dashed") +
-    ggplot2::geom_point(shape = 21, size = 3, colour = "white", alpha = 0.75) +
-    margins +
-    ggplot2::scale_x_log10() +
-    ggplot2::scale_y_log10() +
-    ggplot2::scale_colour_manual(values = shades, aesthetics = c("colour", "fill"), name = NULL) +
-    ggplot2::labs(x = "Answers given", y = "Median answer (s)") +
-    ggplot2::theme_minimal(base_size = 11) +
-    ggplot2::theme(
-      panel.grid.minor = ggplot2::element_blank(),
-      legend.position = "bottom",
-      ggside.panel.scale = 0.18,
-      ggside.axis.text = ggplot2::element_blank(),
-      ggside.axis.ticks = ggplot2::element_blank(),
-      ggside.panel.border = ggplot2::element_blank(),
-      ggside.panel.grid = ggplot2::element_blank()
-    )
-}
-```
+- **unknown project**: a project (`battery`) that `content/timeline.js` does not have, or none. This one is a **precaution**: nothing says the run was not somebody taking the test, but what it was asked, and of whom, cannot be told, so it is set aside for what is not known of it rather than for anything known. `r sum(!runs$known & version_before(runs$version))` of the `r sum(!runs$known)` are from before `r FIRST_RELEASE`, when a project was named otherwise or not at all, and they are not counted with the pilots below, which are runs known to be pilots.
 
 ```{r}
 #| label: dropped-table
@@ -615,20 +690,41 @@ if (nrow(aside)) {
 }
 ```
 
+This removed `r share(sum(runs$dropped != ""), nrow(runs))` of the `r nrow(runs)` runs, leaving `r sum(runs$dropped == "")`.
+
 ## Invalid-runs Exclusions
 
-Of the `r sum(runs$dropped == "")` runs left, `r sum(runs$invalid != "")` are somebody taking the test in a run that adds no new data, and are left out of every project's file. A run is invalid when it is
+Of the `r sum(runs$dropped == "")` runs left, `r sum(runs$invalid != "")` are somebody taking the test in a run that is no data of the study's, and are left out of every project's file.
 
-- **duplicate**: the same run twice in the deposit, one person starting at the same moment (`preprocess.R` should have merged them already); the one with the most answers is kept;
-- **too soon**: started less than `r REPEAT_DAYS` days after the same person's last run, whatever its project: every question is still fresh in mind, and the first go is the one kept, being the only one answered fresh. A go `r REPEAT_DAYS` days or more after is a retest, kept and flagged (see **Outlier Detection**).
+A **pilot** is a run written by a version before `r FIRST_RELEASE`, or saying none, when the test asked other things in other ways, or a run of any version through a pilot's link (`?source=pilot`), sent to try something out. Somebody a pilot shared their results with (`pilot_shared1`) is a participant. Somebody took a pilot's run all the same, so it is a go of theirs in what follows, never the run kept.
 
-A person's runs are compared only with those of theirs left by the section above, so that a glance or a link tried first does not cost them the run they then took properly.
+A person's goes each started less than `r REPEAT_DAYS` days after the one before, whatever its project, are **one attempt**, and one run of it is kept: the go with the most **usable answers**, the earliest on a tie, being the fresher. A go's usable answers are those on its levels that
+
+- pass their own checks (none of toofast, failedcheck or straightlined, below), and
+- the person had **not answered before** in the attempt: no earlier go of it answered `r sprintf("%.0f%%", 100 * SEEN_SHARE)` or more of what this one did on the level, at a pace that reads it and not, by the person's own word, at random (one item seen is not the level seen, and a level clicked through was never read).
+
+A go has no usable answer at all when the person said they answered at random, or when it is a **rushed redo**: the levels it shares with the person's earlier goes took under `r sprintf("%.0f%%", 100 * REDO_PACE)` of the time they first took over them (the median of the levels' ratios, each a level's median answer over its first). The pace is the person's own, since somebody quick is quick both times.
+
+Two people come back within `r REPEAT_DAYS` days, and this is what tells them apart:
+
+- **tried, then took it properly later**: the first go stops after a level or two, or is clicked through. The later go gives more than it did, at the person's own pace or slower, and is the run kept;
+- **took it properly, then went through it again quickly** (to reach the credit they had not claimed, say): the second go has nothing the first did not give, or is rushed, and the first is the run kept, however much longer the second is.
+
+The goes not kept are **superseded**, or a **duplicate** where they share the kept run's start: the same run twice in the deposit, which `preprocess.R` should have merged already.
+
+What the run kept had answered before in the attempt is no longer answered fresh, so those levels are flagged on their own (**seenbefore**, see **Outlier Detection**) and the rest of the run stands.
+
+A go `r REPEAT_DAYS` days or more after the last opens **another attempt**, which keeps a run of its own by the same rule: a second row for that person. What it answers again of an attempt before is a retest, and flagged a level at a time (**retest**); what the person answers for the first time stands. So somebody who tried a level or two and came back a fortnight later gives the rest of the test in their second run, and somebody who took all of it twice gives a second run with every level a retest. The default sample may then hold two rows for one person, with different levels in each.
+
+A person's runs are compared only with those of theirs left by the section above, so that a glance or a link tried first does not cost them the run they then took properly, nor flag the levels it touched.
 
 ```{r}
 #| label: invalid-table
 
-# Grouped by why, with a count each and how soon the run came after the
-# person's last: the runs themselves are in `preprocessed/screened.csv`.
+# Grouped by why, with a count each, how far from the run kept it started
+# (negative before it) and its pace against the first time (1 the same, under
+# REDO_PACE a rushed redo; none for a go that came first): the runs themselves
+# are in `preprocessed/screened.csv`.
 invalid_runs <- runs[runs$invalid != "", ]
 if (nrow(invalid_runs)) {
   groups <- split(invalid_runs, invalid_runs$invalid)
@@ -636,14 +732,18 @@ if (nrow(invalid_runs)) {
     Why = names(groups),
     Runs = vapply(groups, nrow, 1L),
     Participants = vapply(groups, function(g) length(unique(g$participant)), 1L),
-    `Hours after the last` = vapply(groups, function(g) spread(24 * g$days_since, 1), ""),
+    `Hours from the run kept` = vapply(groups, function(g) spread(g$hours_from_kept, 1), ""),
     Answers = vapply(groups, function(g) spread(g$answers), ""),
+    `Usable answers` = vapply(groups, function(g) spread(g$usable), ""),
+    `Pace against the first go` = vapply(groups, function(g) spread(g$redo_pace, 2), ""),
     check.names = FALSE, row.names = NULL
-  ), align = "lrrll")
+  ), align = "lrrllll")
 } else {
   cat("Nothing invalid.")
 }
 ```
+
+This removed `r share(sum(runs$invalid != ""), sum(runs$dropped == ""))` of the `r sum(runs$dropped == "")` runs left, leaving `r sum(kept)` runs from `r length(unique(runs$participant[kept]))` participants.
 
 ## Outlier Detection
 
@@ -735,13 +835,14 @@ if (nrow(along)) {
 A level is flagged by each of these it meets, on its own answers, so it may carry several reasons. The thresholds are set at the head of this page, on the runs of December 2026.
 
 - **toofast**: Median RT < `r SPEEDING_MEDIAN / 1000` s, over at least `r MIN_TIMED` answers;
-- **failedcheck**: Failed check is yes (General and Where You Stand carry none, so only toofast and straightlined can flag them);
-- **straightlined**: Straightlined scales ≥ 1.
+- **failedcheck**: Failed check is yes (General and Where You Stand carry none, so only the others can flag them);
+- **straightlined**: Straightlined scales ≥ 1;
+- **seenbefore**: the person had answered this level before (`r sprintf("%.0f%%", 100 * SEEN_SHARE)` of it or more, at a pace that reads it), in an earlier go of the same attempt, which this run superseded (see **Invalid-runs Exclusions**);
+- **retest**: the same, in an attempt before this one, `r REPEAT_DAYS` days ago or more: the run is the person's second or later (`run_index` in `screened.csv`), and the levels it answers for the first time are not flagged.
 
-A run is flagged as a whole, as `ALL`, by each of these it meets:
+A run is flagged as a whole, as `ALL`, by the one thing said of nothing smaller:
 
-- **saidrandom**: Said random is yes;
-- **retest**: the person's second run or later, by when it started (`run_index` in `screened.csv`), which is at least `r REPEAT_DAYS` days after their last run (a go sooner is not kept at all: see **Invalid-runs Exclusions**).
+- **saidrandom**: Said random is yes.
 
 Results dwelling and the interim comment have no criterion yet: each is measured and flags nothing. A blank comment box is the common case, `r sum(them$commented %in% FALSE)` of the `r sum(!is.na(them$commented))` runs that reached it, so as a criterion it would exclude most of the people who finished the core; of the runs leaving it blank `r sprintf("%.0f%%", 100 * mean(them$levels_flagged[them$commented %in% FALSE] > 0))` have a level flagged on its own answers, and of those writing something `r sprintf("%.0f%%", 100 * mean(them$levels_flagged[them$commented %in% TRUE] > 0))`.
 
@@ -763,7 +864,7 @@ Each level of a participant's run by how long its results were read and how fast
 # which the excluded levels' density shares) and a cross the person saying they
 # answered at random, which excludes every level of the run. The densities of
 # the levels kept and excluded run along the margins (ggside), and a group of
-# one is left off them, as on the plot of runs set aside.
+# one is left off them.
 paced <- by_level[!is.na(by_level$results_dwelling) & !is.na(by_level$median_ms), ]
 if (nrow(paced)) {
   CHECK_STEPS <- c("none on the level", "passed", "failed")
@@ -805,7 +906,7 @@ if (nrow(paced)) {
 }
 ```
 
-By project, the runs excluded as a whole and the levels excluded; then by level, the prefixes it is written under and why its levels were excluded. A level excluded with its run is counted under **its run** (saidrandom, retest), and may carry reasons of its own as well.
+By project, the runs excluded as a whole and the levels excluded; then by level, the prefixes it is written under and why its levels were excluded. A level excluded with its run is counted under **its run** (saidrandom), and may carry reasons of its own as well.
 
 ```{r}
 #| label: flagged-table
@@ -838,6 +939,8 @@ level_counts <- do.call(rbind, lapply(c(intersect(written, answered_levels), set
 }))
 knitr::kable(level_counts, row.names = FALSE)
 ```
+
+Nothing is removed here: every run stays in the file, and what is flagged is excluded by default through `exclude`. That excludes `r share(sum(runs$whole), sum(kept))` of the `r sum(kept)` runs as a whole, and `r share(sum(by_level$exclude), nrow(by_level))` of the `r nrow(by_level)` levels answered, leaving `r sum(!by_level$exclude)` levels in the default sample; `r share(sum(runs$exclude %in% "No"), sum(kept))` runs have nothing excluded.
 
 ```{r}
 #| label: build
@@ -933,7 +1036,7 @@ for (project in names(files)) {
   if ("Demographics_StarSign" %in% names(out) && !all(out$Demographics_StarSign %in% c(SIGNS, NA))) say("a star sign that is not one")
   if (any(names(out) %in% c(free_text, paste0(free_text, "_RT"))) || any(grepl(FREE_TEXT, sub("_RT$", "", names(out)))))
     say("a free-text column")
-  if (any(version_before(out$version))) say("a pilot's run")
+  if (any(version_before(out$version) | pilot_link(out$source))) say("a pilot's run")
   if (any(runs$not_data[match(out$file, runs$file)])) say("a test or synthetic run")
 }
 if (length(problems)) stop("Nothing written. ", paste(problems, collapse = "; "))
@@ -952,7 +1055,7 @@ for (name in stale) unlink(file.path("clean", name))
 
 screened <- runs[, c("file", "participant", "battery", "source", "version", "started", "completed", "answers",
                      "minutes", "median_ms", "results_dwelling", "dwell_screens", "random", "commented", "days_since",
-                     "run_index",
+                     "hours_from_kept", "usable", "redo_pace", "run_index",
                      "invalid", "dropped", "flags", "whole", "levels_flagged", "exclude")]
 # Named as the Features table names it: a column called `random` reads as a
 # random number.
@@ -1190,7 +1293,8 @@ went_on <- vapply(wide$file, function(one) {
   any(after$position > max(match(core_keys, walked), -Inf, na.rm = TRUE))
 }, TRUE)
 
-# Pilots: a run from before the first release (1.0.0), or saying no version.
+# Pilots: a run from before the first release (1.0.0), or saying no version (one
+# known by its link alone is not drawn apart: it had an interim like any other).
 # The cleaning sets them aside since December 2026, so none is counted here
 # now; kept so that a page rendered over them (FIRST_RELEASE lowered) still
 # draws them apart.

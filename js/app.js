@@ -2690,9 +2690,11 @@
     // answers lie between two of them depends on the levels they fall in. They
     // say nothing about the person and so can lean on no answer. Each pops out
     // beside its pin as it is passed (`popMark`) and is there on hover or
-    // focus after that; the pins are always there. A depth past the floor is
-    // the floor plus that much rock, as the gauge sounds it. The Moho is where
-    // `BEDROCK` already ends the rock: the bottom of the crust.
+    // focus after that; the pins are always there. On a narrow screen, where
+    // the gauge lies along the foot, the stylesheet hides them altogether. A
+    // depth past the floor is the floor plus that much rock, as the gauge
+    // sounds it. The Moho is where `BEDROCK` already ends the rock: the bottom
+    // of the crust.
     const LANDMARKS = [
         { at: 332, name: "The deepest scuba dive", line: "Ahmed Gabr, in the Red Sea, in 2014." },
         { at: 1000, name: "The midnight zone", line: "No sunlight reaches below here." },
@@ -2798,10 +2800,9 @@
         // The landmarks: a lead out from the line to a pin, and the card that
         // opens from it.
         for (const mark of marks) {
-            const at = lineAt(mark.at)
             const pin = document.createElement("span")
-            pin.className = "sidebar__mark" + (at < 0.2 ? " sidebar__mark--start" : at > 0.8 ? " sidebar__mark--end" : "")
-            pin.style.setProperty("--at", at * 100 + "%")
+            pin.className = "sidebar__mark"
+            pin.style.setProperty("--at", lineAt(mark.at) * 100 + "%")
             pin.tabIndex = 0
             pin.setAttribute("aria-label", sounding(mark.at) + ": " + mark.name + ". " + mark.line)
             pin.innerHTML =
