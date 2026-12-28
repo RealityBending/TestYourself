@@ -213,8 +213,11 @@ function shuffle(arr) {
 // `key` never changes, being a column of the saved file; `name` is prose and
 // may. `minutes` is how long a level is said to take on the way to it,
 // written by hand: the third of the way up the finished runs' times in
-// `data/collected/cleaning.qmd`, rounded. As of 27 September 2026 they stand
-// on one to five runs a level; rewrite them when there is more data.
+// `data/collected/cleaning.qmd`, rounded. Rewritten on 28 December 2026
+// on 21 to 161 runs a level (Storm & Calm and Truth & Lies on 7 each); the
+// other levels asked only through a link are still guesses. Rewrite them when
+// there is more data, then photograph the cards again (assets/preview/make.py)
+// and correct the minutes in the descriptions under start/.
 //
 // FORKS. Levels written `fork: n` one after another are a fork: at the end of
 // the level before each of its places, `n` of the levels still to place are
@@ -242,24 +245,24 @@ const WATER_SHARE = 2 / 3
 // approved under `emoreg`'s application; written `fork: 3` like the others,
 // since a level of another width standing alone among them is a fork of one.
 const TIMELINE_MINT = [
-    { key: "General", name: "General", blocks: ["fipi", "singles"], minutes: 3 },
+    { key: "General", name: "General", blocks: ["fipi", "singles"], minutes: 2 },
     shuffle([
-        { key: "BrainBody", name: "Brain-Body Axis", blocks: ["mint"], fork: 2, minutes: 8 },
-        { key: "AIExpertise", name: "AI Attitudes", blocks: ["bait"], fork: 2, minutes: 3 },
-        { key: "MoodHealth", name: "Mood & Health", blocks: [shuffle(["mood", "health"]), "hitop"].flat(), fork: 2, minutes: 8 },
+        { key: "BrainBody", name: "Brain-Body Axis", blocks: ["mint"], fork: 2, minutes: 3 },
+        { key: "AIExpertise", name: "AI Attitudes", blocks: ["bait"], fork: 2, minutes: 2 },
+        { key: "MoodHealth", name: "Mood & Health", blocks: [shuffle(["mood", "health"]), "hitop"].flat(), fork: 2, minutes: 4 },
     ]),
     // The end of the main part of the study: asked after the last core level's
     // results, its last screen the choice of what comes next. Somebody who
     // stops here has given the study all it needs.
     { interlude: true, blocks: ["interim"] },
     shuffle([
-        { key: "Character", name: "Character", blocks: ["hexaco"], fork: 3, minutes: 5 },
-        { key: "Archetypes", name: "Archetypes", blocks: ["archetypes"], fork: 3, minutes: 4 },
-        { key: "World", name: "The World", blocks: ["primals"], fork: 3, minutes: 6 },
-        { key: "Regulation", name: "Mind & Heart", blocks: ["regulation"], fork: 3, minutes: 7 },
+        { key: "Character", name: "Character", blocks: ["hexaco"], fork: 3, minutes: 2 },
+        { key: "Archetypes", name: "Archetypes", blocks: ["archetypes"], fork: 3, minutes: 3 },
+        { key: "World", name: "The World", blocks: ["primals"], fork: 3, minutes: 3 },
+        { key: "Regulation", name: "Mind & Heart", blocks: ["regulation"], fork: 3, minutes: 2 },
         { key: "Opinions", name: "Where You Stand", blocks: ["opinions"], fork: 3, minutes: 5 },
-        { key: "Lies", name: "Truth & Lies", blocks: ["lies"], fork: 3, minutes: 3 },
-        { key: "EmoReg", name: "Storm & Calm", blocks: ["emoreg"], fork: 3, minutes: 6 },
+        { key: "Lies", name: "Truth & Lies", blocks: ["lies"], fork: 3, minutes: 2 },
+        { key: "EmoReg", name: "Storm & Calm", blocks: ["emoreg"], fork: 3, minutes: 4 },
     ]),
     { key: "Closing", name: "Closing", blocks: ["closing"] },
 ].flat()
@@ -280,20 +283,20 @@ const TIMELINE_MINT = [
 // interim is still `mint`'s study's, and a SONA study asking `emoreg` would
 // want its own there.
 const TIMELINE_EMOREG = [
-    { key: "General", name: "General", blocks: ["fipi", "singles"], minutes: 3 },
+    { key: "General", name: "General", blocks: ["fipi", "singles"], minutes: 2 },
     shuffle([
-        { key: "BrainBody", name: "Brain-Body Axis", blocks: ["mint"], fork: 2, minutes: 8 },
-        { key: "AIExpertise", name: "AI Attitudes", blocks: ["bait"], fork: 2, minutes: 3 },
-        { key: "MoodHealth", name: "Mood & Health", blocks: [shuffle(["mood", "health"]), "hitop"].flat(), fork: 2, minutes: 8 },
-        { key: "EmoReg", name: "Storm & Calm", blocks: ["emoreg"], fork: 2, minutes: 6 },
-        { key: "Lies", name: "Truth & Lies", blocks: ["lies"], fork: 2, minutes: 3 },
+        { key: "BrainBody", name: "Brain-Body Axis", blocks: ["mint"], fork: 2, minutes: 3 },
+        { key: "AIExpertise", name: "AI Attitudes", blocks: ["bait"], fork: 2, minutes: 2 },
+        { key: "MoodHealth", name: "Mood & Health", blocks: [shuffle(["mood", "health"]), "hitop"].flat(), fork: 2, minutes: 4 },
+        { key: "EmoReg", name: "Storm & Calm", blocks: ["emoreg"], fork: 2, minutes: 4 },
+        { key: "Lies", name: "Truth & Lies", blocks: ["lies"], fork: 2, minutes: 2 },
     ]),
     { interlude: true, blocks: ["interim"] },
     shuffle([
-        { key: "Character", name: "Character", blocks: ["hexaco"], fork: 3, minutes: 5 },
-        { key: "Archetypes", name: "Archetypes", blocks: ["archetypes"], fork: 3, minutes: 4 },
-        { key: "World", name: "The World", blocks: ["primals"], fork: 3, minutes: 6 },
-        { key: "Regulation", name: "Mind & Heart", blocks: ["regulation"], fork: 3, minutes: 7 },
+        { key: "Character", name: "Character", blocks: ["hexaco"], fork: 3, minutes: 2 },
+        { key: "Archetypes", name: "Archetypes", blocks: ["archetypes"], fork: 3, minutes: 3 },
+        { key: "World", name: "The World", blocks: ["primals"], fork: 3, minutes: 3 },
+        { key: "Regulation", name: "Mind & Heart", blocks: ["regulation"], fork: 3, minutes: 2 },
         { key: "Opinions", name: "Where You Stand", blocks: ["opinions"], fork: 3, minutes: 5 },
     ]),
     { key: "Closing", name: "Closing", blocks: ["closing"] },
@@ -302,18 +305,19 @@ const TIMELINE_EMOREG = [
 // `all`, everything, and what a link naming no battery walks: General, then
 // every other level in one drawn fork of three.
 const TIMELINE_ALL = [
-    { key: "General", name: "General", blocks: ["fipi", "singles"], minutes: 3 },
+    { key: "General", name: "General", blocks: ["fipi", "singles"], minutes: 2 },
     shuffle([
-        { key: "BrainBody", name: "Brain-Body Axis", blocks: ["mint"], fork: 3, minutes: 8 },
-        { key: "AIExpertise", name: "AI Attitudes", blocks: ["bait"], fork: 3, minutes: 3 },
-        { key: "MoodHealth", name: "Mood & Health", blocks: [shuffle(["mood", "health"]), "hitop"].flat(), fork: 3, minutes: 8 },
-        { key: "Character", name: "Character", blocks: ["hexaco"], fork: 3, minutes: 5 },
-        { key: "Archetypes", name: "Archetypes", blocks: ["archetypes"], fork: 3, minutes: 4 },
-        { key: "World", name: "The World", blocks: ["primals"], fork: 3, minutes: 6 },
-        { key: "Regulation", name: "Mind & Heart", blocks: ["regulation"], fork: 3, minutes: 7 },
+        { key: "BrainBody", name: "Brain-Body Axis", blocks: ["mint"], fork: 3, minutes: 3 },
+        { key: "AIExpertise", name: "AI Attitudes", blocks: ["bait"], fork: 3, minutes: 2 },
+        { key: "MoodHealth", name: "Mood & Health", blocks: [shuffle(["mood", "health"]), "hitop"].flat(), fork: 3, minutes: 4 },
+        { key: "Character", name: "Character", blocks: ["hexaco"], fork: 3, minutes: 2 },
+        { key: "Archetypes", name: "Archetypes", blocks: ["archetypes"], fork: 3, minutes: 3 },
+        { key: "World", name: "The World", blocks: ["primals"], fork: 3, minutes: 3 },
+        { key: "Regulation", name: "Mind & Heart", blocks: ["regulation"], fork: 3, minutes: 2 },
         { key: "Opinions", name: "Where You Stand", blocks: ["opinions"], fork: 3, minutes: 5 },
         // The next four are in ASIDE (below), so asked only through a link
-        // naming them, and their minutes are guesses. Storm & Calm is the
+        // naming them, and their minutes are guesses, but for Storm & Calm's and
+        // Truth & Lies', which are timed. Storm & Calm is the
         // DERS-16 and the RESS, written for a student's dissertation (November
         // 2026). Light & Dark is still being written: its briefing and the SD4
         // (the GP-5 dealt in), then the deeds, and then the receiving end
@@ -326,14 +330,14 @@ const TIMELINE_ALL = [
         // chameleon (js/figures/chameleon.js) to close on. The two are
         // separate levels and no longer come as one: `?start=dark` asks the
         // deeds and `?start=lies` the lying, and a study that wants both says
-        // `?start=dark,lies`. Their minutes are the screen counts they were
-        // split into, 71 and 19, at what the levels of known length take a
-        // screen; the first timings will correct them.
+        // `?start=dark,lies`. Light & Dark's minutes are its 71 screens at what
+        // the levels of known length take a screen; the first timings will
+        // correct them.
         { key: "Sexuality", name: "Sexuality", blocks: ["sex"], fork: 3, minutes: 6 },
         { key: "Hyborian", name: "Your Hyborian Hero", blocks: ["hyborian"], fork: 3, minutes: 3 },
         { key: "Dark", name: "Light & Dark", blocks: ["dark", "deeds", "wronged"], fork: 3, minutes: 9 },
-        { key: "Lies", name: "Truth & Lies", blocks: ["lies"], fork: 3, minutes: 3 },
-        { key: "EmoReg", name: "Storm & Calm", blocks: ["emoreg"], fork: 3, minutes: 6 },
+        { key: "Lies", name: "Truth & Lies", blocks: ["lies"], fork: 3, minutes: 2 },
+        { key: "EmoReg", name: "Storm & Calm", blocks: ["emoreg"], fork: 3, minutes: 4 },
     ]),
     // Out of 1.0, on every timeline: too long where it sat, and an exam to
     // somebody who met it early. Its block, figure and pictures are all still
@@ -383,7 +387,7 @@ const FAKEGEN_FORK = ["BrainBody", "AIExpertise", "MoodHealth", "Character", "Ar
 const TIMELINE_FAKEGEN = [
     { key: "FakeGen", name: "What moves you?", blocks: ["fakegen"], minutes: 35 }, // an estimate, as on the task's first page
     { interlude: true, blocks: ["demographics1", "demographics2", "demographics3", "fakegen_interim"] },
-    { key: "General", name: "General", blocks: ["fipi", "singles"], minutes: 3 },
+    { key: "General", name: "General", blocks: ["fipi", "singles"], minutes: 2 },
     TIMELINE_ALL.filter((entry) => FAKEGEN_FORK.indexOf(entry.key) !== -1).map((entry) => Object.assign({}, entry)),
     { key: "Closing", name: "Closing", blocks: ["closing"] },
 ].flat()

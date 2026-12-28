@@ -25,6 +25,11 @@ level (24 December), which no study asks: only a link naming it reaches it.
   about sincerity. Its items, their keys and its vote (`Feedback_HonestyHumility`) are unchanged. A link shared before
   carries the old name, and opens without that score.
 - **A link of its own for Character** (28 December): `start/hexaco/` opens on it and unfurls with a card of its own.
+- **The minutes a level is said to take are timed** (28 December), a third of the way up the runs so far, where they
+  stood on one to five pilots and said too much: General 2 (it said 3), Brain-Body Axis 3 (8), AI Attitudes 2 (3), Mood
+  & Health 4 (8), Character 2 (5), Archetypes 3 (4), The World 3 (6), Mind & Heart 2 (7), Truth & Lies 2 (3) and Storm &
+  Calm 4 (6). Where You Stand stays at 5. They are on the cards a next level is picked from, so the choices made before
+  and after were made on different numbers.
 - **The Sexuality level, after its pilot** (24 December). A file from before has the old words in it, and fourteen
   `SISSES_` items.
   - *Desire asks twelve items*, three for each score, where it asked fourteen: gone are `SISSES_Excitation_2`, `_3` and
