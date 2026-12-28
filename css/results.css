@@ -3532,7 +3532,7 @@
    (js/figures/volcano.js), a prototype. It is laid out with the climb's
    classes (the head, the note, the two ends, the vote), which is why so
    little is here: the scene and its loops, the lava pouring down the flanks
-   once as the card opens, and the three channels against the crowd.
+   once as the card opens, and the four channels against the crowd.
    ========================================================================= */
 .volcano {
     display: block;
@@ -3542,7 +3542,7 @@
     box-shadow: 0 30px 60px -36px rgba(0, 0, 0, 0.95);
 }
 
-/* The three channels against the crowd, a strip each: the name and the
+/* The four channels against the crowd, a strip each: the name and the
    standing on one line, the bell of the sample under it shaded as far as the
    person stands, the average ticked and the person a gold line. */
 .volcanoview__crowds {
@@ -3574,6 +3574,10 @@
 
 .volcanoview__crowd:nth-child(3) {
     animation-delay: 0.24s;
+}
+
+.volcanoview__crowd:nth-child(4) {
+    animation-delay: 0.36s;
 }
 
 .volcanoview__crowd:hover,
@@ -3690,8 +3694,8 @@
 }
 
 /* Hovering a part of the volcano, or its strip, lights the part: a dashed
-   outline round the chamber, a rim round the conduit, the course the lava
-   could run down each flank. `data-lit` on the figure names which. */
+   outline round the chamber, a ring round the mouth, a rim round the conduit,
+   the course the lava could run down each flank. `data-lit` on the figure names which. */
 .volcano__trace {
     opacity: 0;
     transition: opacity 0.25s ease;
@@ -3699,6 +3703,7 @@
 }
 
 .volcano[data-lit="heat"] .volcano__trace--heat,
+.volcano[data-lit="deep"] .volcano__trace--deep,
 .volcano[data-lit="hold"] .volcano__trace--hold {
     opacity: 0.8;
 }

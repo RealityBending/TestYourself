@@ -7,9 +7,11 @@ yet. The notes on the app itself are in the root `AGENTS.md`.
 **The application is drafted** (15 December 2026): every answer in
 `application_draft.md`, in the current form's numbering, and the uploads beside
 it (`consent_form.docx`, `debrief.docx`, `advert.docx`, `items_core.docx`,
-`items_optional.docx`). It is entered on the
-portal (project 3860) and not submitted: what is left is its §0. This file is
-why the study is what it is, and how to build it.
+`items_optional.docx`). It is submitted on the portal (project 3860) and locked
+until it is reviewed (28 December 2026). **What changed in the app since is in
+`amendment.md`**, to be submitted after the review: until that is approved,
+`mint2` may ask only what was submitted. This file is why the study is what it
+is, and how to build it.
 
 ## What it is
 
@@ -108,10 +110,10 @@ about 40 minutes by `minutes`, How You Think's 7 and The Unknown's 3 included
   disagree, and it then goes to full review.
 - **What is shown back**: the parent promises no score, percentile or ranking
   on the symptom measures and the political items. The sexuality level shows
-  standings ("kinkier than 63% of people", the volcano's three), which 4.1.1
-  and 5.11.1 describe. The Hyborian card shows none, and nor
-  does The Unknown's: a role out of eight, and three stats each placed along
-  its own scale, against nobody (the cyberchondria items are shown nowhere,
+  one standing ("kinkier than 63% of people"). 4.1.1 and 5.11.1 also describe
+  one on arousal, the volcano's, which has been hidden since 24 December 2026.
+  The Hyborian card shows none, and nor does The Unknown's: a role out of
+  eight, and three stats each placed along its own scale, against nobody (the cyberchondria items are shown nowhere,
   and the card never says "madness" or "sanity"). Storm & Calm and Truth &
   Lies are as emoreg's application describes them.
 - **The BAIT's twelve statements on relating to AI** (Companion, Oracle,

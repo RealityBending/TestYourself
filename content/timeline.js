@@ -78,6 +78,12 @@
          },
      ])
 
+   `showIf` opens an item on any of the answers in `is`. After a typed answer,
+   which has no values to list, `isnt: ["0", "none"]` opens it on anything but
+   those words (lower case; the punctuation round the answer is ignored). `key`
+   may be a list, any of which opens it: such an item is not carried along with
+   the ones it waits on, so it wants `shuffle: false` and a place after them.
+
    `correct:` marks an item with a right answer, counted 1 or 0 into its
    dimension. It holds `answerKey(key, value)` rather than the answer, which
    keeps the key off a casual reading of the source (obfuscation, not
@@ -360,7 +366,7 @@ const TIMELINE_ALL = [
 // `lies` and `emoreg` blocks).
 // `?only=`, `?skip=` and `?start=` are in README.md's **Options** and `PLAN` in app.js.
 // **`fakegen`** (prototype, December 2026): a study whose task is another
-// repository's — FakeGen's paintings, in a frame (content/block_fakegen.js) —
+// repository's — FakeGen's images, in a frame (content/block_fakegen.js) —
 // asked first, then the demographics, all three together, written in the
 // interlude so that they come after the task and before the credit, then the
 // study's own interlude. What follows is optional: General, then the rest as one
@@ -375,7 +381,7 @@ const TIMELINE_ALL = [
 // partway through would no longer deal out the same (1.1.0's `emoreg` did that).
 const FAKEGEN_FORK = ["BrainBody", "AIExpertise", "MoodHealth", "Character", "Archetypes", "World", "Regulation", "Opinions"]
 const TIMELINE_FAKEGEN = [
-    { key: "FakeGen", name: "The Gallery", blocks: ["fakegen"], minutes: 8 },
+    { key: "FakeGen", name: "What moves you?", blocks: ["fakegen"], minutes: 35 }, // an estimate, as on the task's first page
     { interlude: true, blocks: ["demographics1", "demographics2", "demographics3", "fakegen_interim"] },
     { key: "General", name: "General", blocks: ["fipi", "singles"], minutes: 3 },
     TIMELINE_ALL.filter((entry) => FAKEGEN_FORK.indexOf(entry.key) !== -1).map((entry) => Object.assign({}, entry)),

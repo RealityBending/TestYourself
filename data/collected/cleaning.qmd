@@ -35,7 +35,9 @@ in one table). It writes:
                              (`exclude`: "No", or the prefixes excluded and
                              why, "MINT (failedcheck)", or "ALL (...)" for
                              the whole run), and not the measures behind it,
-                             which are this page's and `screened*.csv`'s.
+                             which are this page's and `screened*.csv`'s;
+                             and whether it is somebody's second run or later
+                             (`retest`, TRUE or FALSE), which excludes nothing.
                              De-identified, without the
                              free text, and holding only the columns that
                              project's own timeline asks. **Public when
@@ -85,9 +87,8 @@ FIRST_RELEASE <- "1.0.0"
 # several goes each sooner than this after the last, one attempt of which one
 # run is kept (how it is chosen is said at the rule, in `rules`). Both are left
 # out of every project's file. A go this long after or longer opens another
-# attempt, which keeps a run of its own: what that run answers again is a
-# retest, flagged a level at a time, and what it answers for the first time
-# stands.
+# attempt, which keeps a run of its own: a retest, said in a column of its own
+# and judged like any other run.
 REPEAT_DAYS <- 7
 # Which go is kept turns on two things that want a threshold. A level was
 # answered before when an earlier go of the attempt answered at least this share
@@ -121,10 +122,9 @@ STRAIGHT_ITEMS <- 8      #   (of at least this many answered) given one answer
 # failedcheck: the level's attention check answered wrong, which wants no
 # threshold, a level carrying one at most (General and Where You Stand none).
 # A run is excluded as a whole when the person said they answered at random
-# (saidrandom), and a level for having been answered before, in the same attempt
-# (seenbefore) or one before it (retest); none of them wants one either, beyond
-# those above. Each reason is a code of one word, so that the decision can be
-# written without commas.
+# (saidrandom), and a level for having been answered before in the same attempt
+# (seenbefore); neither wants one either, beyond those above. Each reason is a
+# code of one word, so that the decision can be written without commas.
 # The HiTOP-BR is skewed to its floor: most people say "Not at all" to most of
 # it, honestly (the first of S000098's three runs did, on 41 of 46). One answer
 # throughout is the expected shape there, not a sign of anything.
@@ -223,6 +223,24 @@ wide$QC_EmoReg_ChecksFailed[at] <- as.character(as.numeric(wide$QC_EmoReg_Checks
 long$response[long$file %in% misread & long$key == "RESS_AttentionCheck"] <- "Most of the time"
 fixes[[length(fixes) + 1]] <- list(fix = "Storm & Calm's check of 1.1.1, read as a question: \"Never\" counted as passed",
                                    files = misread)
+
+# A student's link that lost its query (everything after the "?"), which names
+# the project and the source. Bare, it asks `all`, nine levels without Truth &
+# Lies or Storm & Calm, and saves its source as "Unknown", which the rules below
+# set aside as sent by nobody. One was reported in December 2026, on the `es`
+# link. How it was cut is not known: a partial copy, or the page's own doing,
+# since the canonical address index.html gives search engines is the bare one
+# and some phone browsers pass that on when a page is shared. So a run finished
+# to the end without a source, between the day the students' links went out and
+# the day it was reported, is given that source back. An inference, and so a
+# closed window: a later one is looked at before it is added. It stays a run of
+# `all`, whose consent form it was shown and whose levels it was asked, and
+# never becomes one of `emoreg`; its `file` still says Unknown.
+cut <- wide$file[wide$source %in% c("", "Unknown", NA) & wide$battery %in% "all" & wide$completed %in% "TRUE" &
+                   when(wide$time_start) >= when("2026-12-14T00:00:00") & when(wide$time_start) < when("2026-12-28T00:00:00")]
+wide$source[wide$file %in% cut] <- "es"
+fixes[[length(fixes) + 1]] <- list(fix = "A student's link that lost its project and source: given its source back (`es`), and kept under `all`",
+                                   files = cut)
 ```
 
 ```{r}
@@ -456,81 +474,81 @@ by_level$clean <- !Reduce(`|`, own_flags(by_level))
 # still passed.
 #
 # The rest of an attempt are a `duplicate` where they share the kept run's
-# start, and `superseded` otherwise. What the run kept had answered before is
-# flagged a level at a time rather than costing the whole of the run:
-# `seenbefore` where it was in the same attempt, too soon to be anything but a
-# repeat, and `retest` where it was in an attempt before, a week ago or more. So
-# somebody who tried a level or two and came back a fortnight later gives the
-# rest of the test in their second run, where a retest flagged as a whole (as it
-# was until December 2026) kept the try and excluded the run taken properly.
+# start, and `superseded` otherwise. What the person had answered before the run
+# kept, in the same attempt, was too soon to be anything but a repeat, and is
+# flagged a level at a time (`seenbefore`) rather than costing the whole of the
+# run. What they answered in an attempt before is a retest's to answer again,
+# and is not looked at here: every attempt is judged on its own goes.
 runs$invalid <- ""
 runs$days_since <- NA_real_
 runs$hours_from_kept <- NA_real_
 runs$usable <- NA_integer_   # set for the goes of a person with two or more
-runs$redo_pace <- NA_real_   # and for those of them sharing a level with an earlier go
+runs$redo_pace <- NA_real_   # and for those of them sharing a level with an earlier go of the attempt
 seen_before <- character()   # "<file> <level>" of a kept run's levels answered before, in its attempt
-retested <- character()      # and in an attempt before it
-tagged <- function(file, levels) if (length(levels)) paste(file, levels)
 taking <- which(runs$dropped == "")
 runs$invalid[taking[runs$pilot[taking]]] <- "pilot"
 taking <- taking[order(runs$participant[taking], when(runs$started[taking]), -runs$answers[taking])]
 for (person in split(taking, runs$participant[taking])) {
   if (length(person) < 2) next
-  start <- when(runs$started[person])
-  gap <- c(NA, as.numeric(difftime(start[-1], start[-length(start)], units = "days")))
+  began <- when(runs$started[person])
+  gap <- c(NA, as.numeric(difftime(began[-1], began[-length(began)], units = "days")))
   runs$days_since[person] <- gap
-  attempt <- cumsum(is.na(gap) | gap >= REPEAT_DAYS)
-  # Each go against every go of the person's before it, in the order they
-  # started: `prior` is the levels those answered, and in which attempt.
-  prior <- by_level[0, ]
-  prior$attempt <- integer()
-  before <- vector("list", length(person))
-  for (n in seq_along(person)) {
-    i <- person[n]
-    mine <- by_level[by_level$file == runs$file[i], ]
-    answered <- function(same) vapply(seq_len(nrow(mine)), function(l) {
-      any(prior$level == mine$level[l] & !prior$toofast & prior$answers >= SEEN_SHARE * mine$answers[l] &
-            (prior$attempt == attempt[n]) == same)
-    }, TRUE)
-    before[[n]] <- list(seenbefore = mine$level[answered(TRUE)], retest = mine$level[answered(FALSE)])
-    # Each level shared, against the first time the person answered it, where
-    # both have the answers to time.
-    timed_before <- prior[prior$timed >= MIN_TIMED, ]
-    first <- timed_before[match(mine$level, timed_before$level), ]
-    pace <- ifelse(mine$timed >= MIN_TIMED, mine$median_ms / first$median_ms, NA)
-    if (any(!is.na(pace))) runs$redo_pace[i] <- median(pace, na.rm = TRUE)
-    rushed <- !is.na(runs$redo_pace[i]) && runs$redo_pace[i] < REDO_PACE
-    # A level retested is usable here: it is new to the attempt, and what a
-    # retest is for, so the fullest retest is the one kept.
-    runs$usable[i] <- if (runs$random[i] || rushed) 0L else
-      as.integer(sum(mine$answers[mine$clean & !mine$level %in% before[[n]]$seenbefore]))
-    # What was answered at random, by the person's own word, was no more read
-    # than what was clicked through: it is not a level answered before.
-    mine$toofast <- mine$toofast | runs$random[i]
-    mine$attempt <- rep(attempt[n], nrow(mine))
-    prior <- rbind(prior, mine)
-  }
-  for (goes in split(seq_along(person), attempt)) {
-    goes <- goes[!runs$pilot[person[goes]]]
-    if (!length(goes)) next
-    best <- goes[order(-runs$usable[person[goes]], start[goes])[1]]
-    others <- setdiff(goes, best)
+  # Each attempt on its own, so that a retest is judged as a first run is.
+  for (goes in split(person, cumsum(is.na(gap) | gap >= REPEAT_DAYS))) {
+    start <- when(runs$started[goes])
+    # Each go against every go of the attempt before it, in the order they
+    # started: `prior` is the levels those answered.
+    prior <- by_level[0, ]
+    before <- vector("list", length(goes))
+    for (n in seq_along(goes)) {
+      i <- goes[n]
+      mine <- by_level[by_level$file == runs$file[i], ]
+      before[[n]] <- mine$level[vapply(seq_len(nrow(mine)), function(l) {
+        any(prior$level == mine$level[l] & !prior$toofast & prior$answers >= SEEN_SHARE * mine$answers[l])
+      }, TRUE)]
+      # Each level shared, against the first time the person answered it, where
+      # both have the answers to time.
+      timed_before <- prior[prior$timed >= MIN_TIMED, ]
+      first <- timed_before[match(mine$level, timed_before$level), ]
+      pace <- ifelse(mine$timed >= MIN_TIMED, mine$median_ms / first$median_ms, NA)
+      if (any(!is.na(pace))) runs$redo_pace[i] <- median(pace, na.rm = TRUE)
+      rushed <- !is.na(runs$redo_pace[i]) && runs$redo_pace[i] < REDO_PACE
+      runs$usable[i] <- if (runs$random[i] || rushed) 0L else
+        as.integer(sum(mine$answers[mine$clean & !mine$level %in% before[[n]]]))
+      # What was answered at random, by the person's own word, was no more read
+      # than what was clicked through: it is not a level answered before.
+      mine$toofast <- mine$toofast | runs$random[i]
+      prior <- rbind(prior, mine)
+    }
+    own <- which(!runs$pilot[goes])
+    if (!length(own)) next
+    best <- own[order(-runs$usable[goes[own]], start[own])[1]]
+    others <- setdiff(own, best)
     apart <- as.numeric(difftime(start[others], start[best], units = "hours"))
-    runs$invalid[person[others]] <- ifelse(apart == 0, "duplicate", "superseded")
-    runs$hours_from_kept[person[others]] <- apart
-    seen_before <- c(seen_before, tagged(runs$file[person[best]], before[[best]]$seenbefore))
-    retested <- c(retested, tagged(runs$file[person[best]], before[[best]]$retest))
+    runs$invalid[goes[others]] <- ifelse(apart == 0, "duplicate", "superseded")
+    runs$hours_from_kept[goes[others]] <- apart
+    if (length(before[[best]])) seen_before <- c(seen_before, paste(runs$file[goes[best]], before[[best]]))
   }
 }
 kept <- runs$dropped == "" & runs$invalid == ""
 
 # The how-many-th run this person's is, among the runs that are a participant's
-# and in the order they started: a second is somebody already counted, in an
-# attempt at least REPEAT_DAYS after their first.
+# and in the order they started. A second or later one is a **retest**: somebody
+# already counted, in an attempt at least REPEAT_DAYS after their last, whatever
+# the project of either. That says what the run is and nothing against it, so it
+# is a column of its own (`retest`) and no reason to exclude: its levels go
+# through the same checks as anybody's. `retest_days` is how long after the run
+# before it, of those kept, it started.
 runs$run_index <- NA_integer_
-order_kept <- order(runs$participant, runs$started)
+runs$retest_days <- NA_real_
+order_kept <- order(runs$participant, when(runs$started))
 order_kept <- order_kept[kept[order_kept]]
 runs$run_index[order_kept] <- as.integer(ave(seq_along(order_kept), runs$participant[order_kept], FUN = seq_along))
+runs$retest <- ifelse(kept, runs$run_index > 1, NA)
+# In that order, the run before a retest is the same person's.
+again <- which(runs$retest[order_kept])
+runs$retest_days[order_kept[again]] <- as.numeric(difftime(when(runs$started[order_kept[again]]),
+                                                           when(runs$started[order_kept[again - 1]]), units = "days"))
 
 # Results dwelling: each results screen's time as a z-score against the
 # participants' times on that level's results, and a run's median over its
@@ -555,9 +573,8 @@ runs$dwell_screens <- as.integer(table(factor(dwelt$file, levels = runs$file)))
 # tiring halfway, costs what was answered badly and not what was answered well.
 by_level <- by_level[by_level$file %in% runs$file[kept], ]
 level_flagged_by <- c(own_flags(by_level), list(
-  # Answered before (above): in the same attempt, or in one before it.
-  seenbefore = paste(by_level$file, by_level$level) %in% seen_before,
-  retest = paste(by_level$file, by_level$level) %in% retested
+  # Answered before in the same attempt (above).
+  seenbefore = paste(by_level$file, by_level$level) %in% seen_before
 ))
 by_level$flags <- reasons(level_flagged_by, " ")
 dwelt_at <- match(paste(by_level$file, by_level$level), paste(dwelt$file, dwelt$level))
@@ -662,7 +679,7 @@ knitr::kable(data.frame(
 - **empty**: Start pressed, nothing answered;
 - **glance**: stopped before finishing a single level, however much of it was answered;
 - **scripted**: a headless browser (a window 0 pixels wide) or answer times too even for a person (SD under `r STEADY_CV` of the mean);
-- **no source**: the link named none (`?source=` empty, saved as "Unknown"), so nobody sent it: a test, a link passed on, somebody guessing the address;
+- **no source**: the link named none (`?source=` empty, saved as "Unknown"), so nobody can be said to have sent it: a test, a link passed on, somebody guessing the address (one known to be a student's link cut short has its source given back first, under **Manual Fixes**);
 - **test link**: the link says it is a test (`?source=test`) though the run is not in test mode, so `preprocess.R` kept it;
 - **demo**: a colleague trying the app out from the collaborators' page (`?source=collab`);
 - **unknown project**: a project (`battery`) that `content/timeline.js` does not have, or none. This one is a **precaution**: nothing says the run was not somebody taking the test, but what it was asked, and of whom, cannot be told, so it is set aside for what is not known of it rather than for anything known. `r sum(!runs$known & version_before(runs$version))` of the `r sum(!runs$known)` are from before `r FIRST_RELEASE`, when a project was named otherwise or not at all, and they are not counted with the pilots below, which are runs known to be pilots.
@@ -703,7 +720,7 @@ A person's goes each started less than `r REPEAT_DAYS` days after the one before
 - pass their own checks (none of toofast, failedcheck or straightlined, below), and
 - the person had **not answered before** in the attempt: no earlier go of it answered `r sprintf("%.0f%%", 100 * SEEN_SHARE)` or more of what this one did on the level, at a pace that reads it and not, by the person's own word, at random (one item seen is not the level seen, and a level clicked through was never read).
 
-A go has no usable answer at all when the person said they answered at random, or when it is a **rushed redo**: the levels it shares with the person's earlier goes took under `r sprintf("%.0f%%", 100 * REDO_PACE)` of the time they first took over them (the median of the levels' ratios, each a level's median answer over its first). The pace is the person's own, since somebody quick is quick both times.
+A go has no usable answer at all when the person said they answered at random, or when it is a **rushed redo**: the levels it shares with the attempt's earlier goes took under `r sprintf("%.0f%%", 100 * REDO_PACE)` of the time they first took over them (the median of the levels' ratios, each a level's median answer over its first). The pace is the person's own, since somebody quick is quick both times.
 
 Two people come back within `r REPEAT_DAYS` days, and this is what tells them apart:
 
@@ -714,9 +731,9 @@ The goes not kept are **superseded**, or a **duplicate** where they share the ke
 
 What the run kept had answered before in the attempt is no longer answered fresh, so those levels are flagged on their own (**seenbefore**, see **Outlier Detection**) and the rest of the run stands.
 
-A go `r REPEAT_DAYS` days or more after the last opens **another attempt**, which keeps a run of its own by the same rule: a second row for that person. What it answers again of an attempt before is a retest, and flagged a level at a time (**retest**); what the person answers for the first time stands. So somebody who tried a level or two and came back a fortnight later gives the rest of the test in their second run, and somebody who took all of it twice gives a second run with every level a retest. The default sample may then hold two rows for one person, with different levels in each.
+A go `r REPEAT_DAYS` days or more after the last opens **another attempt**, which keeps a run of its own by the same rule, judged on its own goes alone: a re-test (see **Re-tests**).
 
-A person's runs are compared only with those of theirs left by the section above, so that a glance or a link tried first does not cost them the run they then took properly, nor flag the levels it touched.
+A person's runs are compared only with those of theirs left by the section above, so that a glance or a link tried first does not cost them the run they then took properly, nor flag the levels it touched, nor make a re-test of it.
 
 ```{r}
 #| label: invalid-table
@@ -744,6 +761,28 @@ if (nrow(invalid_runs)) {
 ```
 
 This removed `r share(sum(runs$invalid != ""), sum(runs$dropped == ""))` of the `r sum(runs$dropped == "")` runs left, leaving `r sum(kept)` runs from `r length(unique(runs$participant[kept]))` participants.
+
+## Re-tests
+
+A **re-test** is a participant's second run or later, started `r REPEAT_DAYS` days or more after their last go, whatever the project of either. It is no exclusion: a re-test is a run like any other, put through the same quality checks below, and is only marked, in a column of its own (`retest`, TRUE or FALSE, beside `exclude` in each project's file). So `!retest` keeps each participant's first run alone, and an analysis wanting one run a person filters on both columns.
+
+```{r}
+#| label: retests
+#| results: asis
+
+# The number and the delay, and nothing about the runs. The delay is from the
+# run before it that is kept (`retest_days` in `screened.csv`).
+retests <- runs[kept & runs$retest, ]
+if (nrow(retests)) {
+  cat(sprintf("**%d re-test%s**, by %d participant%s, a median of **%.0f days** after the run before%s.\n",
+              nrow(retests), if (nrow(retests) == 1) "" else "s",
+              length(unique(retests$participant)), if (length(unique(retests$participant)) == 1) "" else "s",
+              median(retests$retest_days),
+              if (nrow(retests) == 1) "" else sprintf(" (%.0f to %.0f)", min(retests$retest_days), max(retests$retest_days))))
+} else {
+  cat("**No re-tests** so far.\n")
+}
+```
 
 ## Outlier Detection
 
@@ -837,8 +876,7 @@ A level is flagged by each of these it meets, on its own answers, so it may carr
 - **toofast**: Median RT < `r SPEEDING_MEDIAN / 1000` s, over at least `r MIN_TIMED` answers;
 - **failedcheck**: Failed check is yes (General and Where You Stand carry none, so only the others can flag them);
 - **straightlined**: Straightlined scales ≥ 1;
-- **seenbefore**: the person had answered this level before (`r sprintf("%.0f%%", 100 * SEEN_SHARE)` of it or more, at a pace that reads it), in an earlier go of the same attempt, which this run superseded (see **Invalid-runs Exclusions**);
-- **retest**: the same, in an attempt before this one, `r REPEAT_DAYS` days ago or more: the run is the person's second or later (`run_index` in `screened.csv`), and the levels it answers for the first time are not flagged.
+- **seenbefore**: the person had answered this level before (`r sprintf("%.0f%%", 100 * SEEN_SHARE)` of it or more, at a pace that reads it), in an earlier go of the same attempt, which this run superseded (see **Invalid-runs Exclusions**).
 
 A run is flagged as a whole, as `ALL`, by the one thing said of nothing smaller:
 
@@ -961,7 +999,8 @@ FREE_TEXT <- "(Comments|Other|GenderIdentity)$" # belt and braces, by name
 
 # The decision, and nothing worked out behind it (`exclude`, made with the
 # rules above): one column, so that the default sample is one filter and why is
-# beside it.
+# beside it. Whether the run is a retest is another (`retest`), since it is no
+# reason to exclude and an analysis may want either, both or the pair.
 
 allowed_for <- function(project) {
   book <- books[[project]]
@@ -998,7 +1037,7 @@ for (project in sort(unique(runs$battery[kept]))) {
   table$order_walked <- vapply(strsplit(table$order_walked %||% "", SEP, fixed = TRUE), function(keys) {
     paste(keys[keys %in% allowed$items | grepl("^Level_[0-9]+$", keys)], collapse = SEP)
   }, "")
-  out <- cbind(table[, RUN_FIELDS], exclude = runs$exclude[rows], table[, wanted, drop = FALSE])
+  out <- cbind(table[, RUN_FIELDS], retest = runs$retest[rows], exclude = runs$exclude[rows], table[, wanted, drop = FALSE])
   # What a run of this project answered that is not on its timeline.
   answered <- setdiff(names(wide), c(RUN_FIELDS, wanted, "test_mode", "synthetic"))
   answered <- answered[vapply(answered, function(col) any(!is.na(table[[col]])), TRUE)]
@@ -1055,7 +1094,7 @@ for (name in stale) unlink(file.path("clean", name))
 
 screened <- runs[, c("file", "participant", "battery", "source", "version", "started", "completed", "answers",
                      "minutes", "median_ms", "results_dwelling", "dwell_screens", "random", "commented", "days_since",
-                     "hours_from_kept", "usable", "redo_pace", "run_index",
+                     "hours_from_kept", "usable", "redo_pace", "run_index", "retest", "retest_days",
                      "invalid", "dropped", "flags", "whole", "levels_flagged", "exclude")]
 # Named as the Features table names it: a column called `random` reads as a
 # random number.
@@ -1146,7 +1185,7 @@ aside_names <- vapply(codebook$aside, function(one) one$name, "")
 aside_items <- lapply(setNames(codebook$aside, aside_keys), function(one) unlist(one$keys))
 ```
 
-Everything from here on is over the `r sum(counted)` runs that are a participant's and `r if (KEEP_EXCLUDED) "counts the ones excluded as a whole too (<code>KEEP_EXCLUDED</code>)" else "not excluded as a whole by default"`, a level excluded on its own leaving its run counted.
+Everything from here on is over the `r sum(counted)` runs that are a participant's and `r if (KEEP_EXCLUDED) "counts the ones excluded as a whole too (<code>KEEP_EXCLUDED</code>)" else "not excluded as a whole by default"`, a level excluded on its own leaving its run counted, and a re-test counted like any other run.
 
 ```{r}
 #| label: levels
@@ -2176,17 +2215,22 @@ if (length(stale)) {
 }
 ```
 
-## Item correlations
+## Dimension correlations
 
 ```{r}
-#| label: correlations
+#| label: correlations-read
 
-# Every item with a scale against every other, over the runs counted. Not the
+# Every item with a scale, over the runs counted, read once for the dimensions,
+# the items and the archetypes below. Not the
 # demographics (mostly categories numbered for the screen), the attention
 # checks, the questions about the test itself (the interim's and the
 # closing's) or anything typed or ticked. Out of the `mint` codebook, like everything on this half of
 # the page, so a level no battery asks is not in it.
-MIN_PAIRS <- 10 # runs answering both items, for a correlation to be drawn
+MIN_PAIRS <- 10 # runs with both items (or both dimensions), for a correlation to be drawn
+
+# Two decimals without the nought in front, and no "-.00" for a correlation
+# that rounds to nothing from below (adding 0 turns -0 into 0).
+bare <- function(x) ifelse(is.na(x), "", sub("^(-?)0\\.", "\\1.", sprintf("%.2f", round(x, 2) + 0)))
 
 corr_items <- Filter(function(item) {
   item$type %in% c("choice", "slider", "curve") && is.null(item$check) && !isTRUE(item$between) &&
@@ -2226,6 +2270,160 @@ for (i in seq_len(nrow(corr_values))) {
   corr_masked <- corr_masked + sum(out)
   corr_values[i, out] <- NA
 }
+```
+
+```{r}
+#| label: dimensions
+
+# The dimensions on the app's general profile, the spider chart of the whole
+# run (`onProfile` in js/results.js): those with norms, out of the
+# questionnaires that are neither written `profile: false` nor read back as one
+# figure of their own. The last are named by the figures' `*_OF` constants
+# (archetype.js, wheel.js, climb.js) and restated here, so a figure that takes
+# another questionnaire off the web wants it added.
+WEB_OFF <- c("bait", "archetypes", "phq4", "hitopbr")
+web_run <- Filter(function(name) {
+  one <- codebook$questionnaires[[name]]
+  isTRUE(one$profile) && length(one$norms) > 0 && !name %in% WEB_OFF
+}, unlist(codebook$run))
+web_items <- Filter(function(item) {
+  !is.null(item$dimension) && item$questionnaire %in% web_run &&
+    unlist(item$dimension)[1] %in% names(codebook$questionnaires[[item$questionnaire]]$norms)
+}, codebook$items)
+web_keys <- vapply(web_items, function(item) item$key, "")
+web_of <- vapply(web_items, function(item) unlist(item$dimension)[1], "")
+web_reversed <- vapply(web_items, function(item) isTRUE(item$reverse), TRUE)
+# In the order of the web's axes, clockwise from the top (`WEB_ORDER` in
+# js/results.js, read out of it rather than restated), and any it does not name
+# after them, as the app places them.
+web_source <- paste(readLines(file.path("..", "..", "js", "results.js"), encoding = "UTF-8"), collapse = "\n")
+web_order <- regmatches(web_source, regexpr("const WEB_ORDER = \\[[^]]*\\]", web_source))
+if (!length(web_order)) stop("No `const WEB_ORDER = [...]` in js/results.js: the profile's axes are ordered some other way now.")
+web_order <- gsub("\"", "", regmatches(web_order, gregexpr("\"[^\"]+\"", web_order))[[1]])
+web_names <- c(intersect(web_order, web_of), setdiff(web_of, web_order))
+# The instrument, by the prefix of its keys, as elsewhere on this page: the
+# questionnaire's own name is the one the participant reads.
+web_from <- sub("_.*$", "", web_keys)[match(web_names, web_of)]
+
+# Scored as the app scores them (`score` in js/app.js): the mean of the items,
+# a reversed one turned over, and none until every item is answered (none of
+# these questionnaires is written `enough`). A mean of shares of the scale where
+# the app's is of the scale's own values, which changes no correlation.
+web_scores <- vapply(web_names, function(name) {
+  mine <- web_of == name
+  if (!all(web_keys[mine] %in% colnames(corr_values))) return(rep(NA_real_, nrow(corr_values)))
+  values <- corr_values[, web_keys[mine], drop = FALSE]
+  turned <- web_reversed[mine]
+  values[, turned] <- 1 - values[, turned]
+  rowMeans(values)
+}, numeric(nrow(corr_values)))
+web_scores <- matrix(web_scores, nrow = nrow(corr_values), dimnames = list(rownames(corr_values), web_names))
+
+# Spearman's rho, as for the items below, so that the two can be read together.
+web_pairs <- crossprod(!is.na(web_scores))
+web_rho <- suppressWarnings(cor(web_scores, method = "spearman", use = "pairwise.complete.obs"))
+web_rho[web_pairs < MIN_PAIRS] <- NA
+web_both <- web_pairs[lower.tri(web_pairs)]
+```
+
+The `r length(web_names)` dimensions fed back on the app's general profile (the spider chart of the whole run) against each other, as Spearman's rho, with the number of runs that have both under it. **That number goes from `r min(web_both)` to `r max(web_both)`**, the MINT being in the core and the other levels optional, so the values are not equally solid (a pair with fewer than `r MIN_PAIRS` runs is left blank). Each dimension is scored as the app scores it: the mean of its items, reversed items turned over, and only where every item is answered. They stand in the order of the chart's axes, clockwise from the top, each questionnaire's together (outlined: the MINT, the HEXACO-18 and the Primals' PI-18), and under the app's names: among the HEXACO's, Humility is Honesty-Humility, Sociability is Extraversion, Patience is Agreeableness, Diligence is Conscientiousness and Curiosity is Openness. A level excluded on its own is taken out of its run here. Dimensions read back on their own level but kept off the general profile (the BAIT's and the HiTOP-BR's, for instance) are not in it.
+
+```{r}
+#| label: dimensions-matrix
+#| fig-width: 8.5
+#| fig-height: 8
+
+if (any(!is.na(web_rho[lower.tri(web_rho)]))) {
+  k <- length(web_names)
+  # The lower triangle, a cell a pair, as for the archetypes.
+  cells <- expand.grid(row = seq_len(k), col = seq_len(k))
+  cells <- cells[cells$row > cells$col, ]
+  cells$rho <- web_rho[cbind(cells$row, cells$col)]
+  cells$both <- web_pairs[cbind(cells$row, cells$col)]
+  # White on the ends of the scale, where dark words would sink into the fill.
+  cells$ink <- ifelse(!is.na(cells$rho) & abs(cells$rho) > 0.6, "white", "grey20")
+  runs_of <- rle(web_from)
+  blocks <- data.frame(name = runs_of$values, end = cumsum(runs_of$lengths))
+  blocks$start <- blocks$end - runs_of$lengths + 1
+
+  ggplot2::ggplot(cells, ggplot2::aes(col, row)) +
+    ggplot2::geom_tile(ggplot2::aes(fill = rho), colour = "white", linewidth = 0.6) +
+    ggplot2::geom_text(ggplot2::aes(label = bare(rho), colour = ink), size = 3.6, nudge_y = 0.12) +
+    ggplot2::geom_text(ggplot2::aes(label = paste("n =", both), colour = ink), size = 2.3, nudge_y = -0.24) +
+    ggplot2::geom_rect(data = blocks, inherit.aes = FALSE, fill = NA, colour = "grey25", linewidth = 0.5,
+                       ggplot2::aes(xmin = start - 0.5, xmax = end + 0.5, ymin = start - 0.5, ymax = end + 0.5)) +
+    ggplot2::geom_text(data = blocks, inherit.aes = FALSE, hjust = 0, size = 3.6, colour = "grey25",
+                       ggplot2::aes(x = end + 0.7, y = (start + end) / 2, label = name)) +
+    ggplot2::scale_colour_identity() +
+    ggplot2::scale_fill_gradient2(low = "#2166ac", mid = "#f7f7f7", high = "#b2182b", midpoint = 0, limits = c(-1, 1),
+                                  na.value = "#e6e6e6", name = "rho") +
+    ggplot2::scale_x_continuous(breaks = seq_len(k), labels = web_names, expand = ggplot2::expansion(add = c(0.5, 0.5))) +
+    ggplot2::scale_y_reverse(breaks = seq_len(k), labels = web_names, expand = ggplot2::expansion(add = c(0.5, 0.5))) +
+    ggplot2::coord_equal(clip = "off") +
+    ggplot2::labs(x = NULL, y = NULL) +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(panel.grid = ggplot2::element_blank(), axis.text.x = ggplot2::element_text(angle = 45, hjust = 1),
+                   # Room on the right for the last questionnaire's name, which stands past the matrix.
+                   legend.position = "bottom", plot.margin = ggplot2::margin(5, 45, 5, 5))
+} else {
+  cat("No two dimensions of the profile have been answered by", MIN_PAIRS, "runs yet.")
+}
+```
+
+```{r}
+#| label: dimensions-order
+
+# The order of the profile's axes, worked out from the matrix: the ring whose
+# neighbours correlate most, signed, since what makes a web spiky is one axis
+# high beside one that is low. Solved exactly (Held and Karp's dynamic
+# programme: the best way through every subset of the axes, by the one it ends
+# on). `apart` is what a step from one questionnaire to another costs: enough of
+# it, and each questionnaire's axes stay together, which the app wants for the
+# webs not finished yet (see `WEB_ORDER` in js/results.js).
+ring_order <- function(rho, from, apart = 0) {
+  cost <- apart * outer(from, from, "!=") - ifelse(is.na(rho), 0, rho)
+  k <- nrow(cost)
+  others <- seq_len(k - 1) + 1 # the first axis is where the ring starts and ends
+  bit <- 2^(seq_len(k - 1) - 1)
+  best <- matrix(Inf, 2^(k - 1) - 1, k - 1)
+  came <- matrix(NA_integer_, 2^(k - 1) - 1, k - 1)
+  best[cbind(bit, seq_len(k - 1))] <- cost[1, others]
+  for (set in seq_len(nrow(best))) {
+    inside <- which(bitwAnd(set, bit) > 0)
+    if (length(inside) < 2) next
+    for (last in inside) {
+      rest <- setdiff(inside, last)
+      through <- best[set - bit[last], rest] + cost[others[rest], others[last]]
+      best[set, last] <- min(through)
+      came[set, last] <- rest[which.min(through)]
+    }
+  }
+  set <- nrow(best)
+  last <- which.min(best[set, ] + cost[others, 1])
+  way <- last
+  while (!is.na(came[set, last])) {
+    before <- came[set, last]
+    set <- set - bit[last]
+    last <- before
+    way <- c(last, way)
+  }
+  c(1, others[way])
+}
+# How much an order's neighbours correlate, on average round the ring.
+ring_rho <- function(order) mean(web_rho[cbind(order, c(order[-1], order[1]))], na.rm = TRUE)
+
+web_best <- ring_order(web_rho, web_from, apart = 100)
+web_free <- ring_order(web_rho, web_from)
+web_now <- ring_rho(seq_along(web_names))
+web_settled <- ring_rho(web_best) - web_now < 0.005
+```
+
+**The order of the chart's axes** (`WEB_ORDER` in `js/results.js`) is read off this matrix, so that neighbouring axes go together and a profile has sides to it rather than spikes. In the order the app has, neighbours correlate on average rho = `r sprintf("%.2f", web_now)`. `r if (web_settled) "That is still the best on the runs so far with each questionnaire's axes side by side" else sprintf("The best on the runs so far, with each questionnaire's axes side by side, would be %.2f: %s", ring_rho(web_best), paste(web_names[web_best], collapse = ", "))` (`r sprintf("%.2f", ring_rho(web_free))` if they were let apart). It rests on the small numbers of runs above, so a slightly better order is no reason to move the axes.
+
+## Item correlations
+
+```{r}
+#| label: correlations
 
 # An item answered by too few runs, or the same way by all of them, has no
 # correlation with anything worth drawing.
@@ -2344,9 +2542,6 @@ The Open Source Archetype Indicator – Pearson-Marr (OSAI-PM), the archetypes l
 
 if (length(osai_keys) >= 2 && osai_runs >= MIN_PAIRS) {
   k <- length(osai_keys)
-  # Two decimals without the nought in front, and no "-.00" for a correlation
-  # that rounds to nothing from below (adding 0 turns -0 into 0).
-  bare <- function(x) ifelse(is.na(x), "", sub("^(-?)0\\.", "\\1.", sprintf("%.2f", round(x, 2) + 0)))
   # The lower triangle, a cell a pair: the upper one would say it again.
   cells <- expand.grid(row = seq_len(k), col = seq_len(k))
   cells <- cells[cells$row > cells$col, ]

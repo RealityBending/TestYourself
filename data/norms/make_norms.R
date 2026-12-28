@@ -11,16 +11,23 @@
 #                   of the eight studies of its pooled validation
 #   norms_hitop.R   THE HiTOP-BR (`content/block_hitop.js`), from the {hitop}
 #                   package's development-sample statistics
+#   norms_kinks.R   THE KINKS (`content/block_sex.js`), a better placeholder and
+#                   not real norms: the Big Kink Survey's adults scored the way
+#                   the level scores its own. Reads the file `norms_bks.R`
+#                   fetches
 #   norms_mint.R    THE MINT (`content/block_mint.js`), from the raw answers of
 #                   the studies that have asked it
+#   norms_sisses.R  DESIRE (`content/block_sex.js`), the SIS/SES-SF's published
+#                   norms moved to the nine of its items asked, by the raw
+#                   answers of a German validation, and a guess for the three
+#                   on the imagination
 #
 # and one that is not yet anything's:
 #
 #   norms_bks.R     THE BIG KINK SURVEY, tentative: the structure of its public
-#                   subsample, for deciding whether a level on sexuality is
-#                   worth writing. It prints no paste lines, takes minutes, and
-#                   is passed over here (`TENTATIVE`) until it has a block file
-#                   to feed
+#                   subsample, for deciding what a level on sexuality could ask.
+#                   It prints no paste lines, takes minutes, and is passed over
+#                   here (`TENTATIVE`)
 #
 # Each runs on its own (`Rscript data/norms/norms_mint.R`), and this file runs
 # all of them, one after another, so a new questionnaire's norms are a new

@@ -2,7 +2,8 @@
 
 ## 1.1.3 — 21 December 2026
 
-Wording and layout from a colleague's test run. What is asked, and every key, are unchanged.
+Wording and layout from a colleague's test run. What is asked, and every key, are unchanged, but for the Sexuality
+level (24 December), which no study asks: only a link naming it reaches it.
 
 - **The Unknown's briefing reads more smoothly**: "how you face the unknown: how much you want to know, how sure you
   like to be of what lies ahead and how hard you find it to leave a problem unsolved. There are no right answers." It
@@ -16,6 +17,43 @@ Wording and layout from a colleague's test run. What is asked, and every key, ar
   of what the descent passes (the deepest scuba dive, the Titanic), nor the cards that popped out of them. A place on
   a line along the foot does not read as a depth, and the cards opened over the answers and the Previous button. A
   wider window has them as before.
+- **The profile's web has an order of its own** (26 December), the same for everybody: neighbouring axes are dimensions
+  that go together in the answers collected (`WEB_ORDER` in `js/results.js`), each questionnaire's still side by side.
+  They stood in the order of each run's levels, so two people's webs could not be compared by eye. The card and the
+  landing page's example follow. Scores, links already shared and saved files are unchanged.
+- **Honesty-Humility is called Humility** (26 December), two of its three items being about status and money and one
+  about sincerity. Its items, their keys and its vote (`Feedback_HonestyHumility`) are unchanged. A link shared before
+  carries the old name, and opens without that score.
+- **A link of its own for Character** (28 December): `start/hexaco/` opens on it and unfurls with a card of its own.
+- **The Sexuality level, after its pilot** (24 December). A file from before has the old words in it, and fourteen
+  `SISSES_` items.
+  - *Desire asks twelve items*, three for each score, where it asked fourteen: gone are `SISSES_Excitation_2`, `_3` and
+    `_5`, `SISSES_Performance_2` and `SISSES_Consequences_3`. Three are reworded to be read once
+    (`SISSES_Performance_1`, `SISSES_Consequences_1` and `_2`; the old wordings are beside them in
+    `content/block_sex.js`). The norms are moved to the items asked (`data/norms/norms_sisses.R`). Four points, as
+    before.
+  - *Arousal by the imagination is a score of its own*, `Sexual Excitation: Imagination`: `SISSES_Excitation_4`
+    (fantasising, which counted towards `Sexual Excitation`) and two new items, `Sex_Imagination_1` and `_2`. `Sexual
+    Excitation` is now arousal by somebody who is there, with "When I see a very attractive person" (the new
+    `SISSES_Excitation_7`) for "When I think of" one. Its norm is an estimate.
+  - *The volcano is hidden*, and the level closes on the kinks alone. Desire is asked, scored and saved as above and
+    read back by nothing (`results: false`): no section, no `Desire` vote in the file, none of its scores in a shared
+    link, and the level's badge is the kinks'. The figure is kept, with a fourth part for the Imagination (the chamber
+    deep below), for if it comes back.
+  - *The kinks' table* says "I'm open to it" for "I'm fine with it", and "Once or a few times" for "Once or twice".
+  - *A new crowd for the kinks*, still a placeholder: the Big Kink Survey's adults scored as the level scores its own
+    (`data/norms/norms_kinks.R`). The old one was far too kinky: five turn-ons are now kinkier than 49% of people,
+    where they were 19%.
+  - *The reading always says "kinkier than"*, and no longer "more vanilla than" below the middle. The score is still the
+    turn-ons alone.
+  - *Three new items* (28 December), saved and read back by nothing: satisfaction with one's sex life over the past year
+    (`Sex_Satisfaction`), straight after the relationship status, and how often sex with a partner
+    (`Sex_OrgasmPartner`) and masturbating (`Sex_OrgasmSolo`) end in a really satisfying orgasm in general, after the
+    partner counts, each on a line from never to every time and saved as the percentage. The partnered one is not asked
+    of somebody whose counts say nobody.
+- **FakeGen's level is called "What moves you?"** (28 December), the title of the task's own first page, and is said to
+  take 35 minutes, an estimate. It was "The Gallery", at 8 minutes, from when the task had only paintings; it now has
+  faces, scenes and couples too. Only `?project=fakegen` reaches it. Its keys are unchanged.
 
 ## 1.1.2 — 20 December 2026
 

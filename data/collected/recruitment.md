@@ -40,7 +40,7 @@ does leave out everybody without a profile:
 **What it is for**: setting Prolific's Mini-IPIP against the test's own Big Five. That means the FIPI's five
 single items on level 1 (Emotional Stability being Neuroticism reversed), which everybody who finishes level 1 has
 answered. And the HEX-ACO-18 on Character, where Sociability, Diligence and Curiosity stand for E, C and O,
-Emotionality and Patience are only partly N and A (the HEXACO divides that ground differently) and Honesty-Humility
+Emotionality and Patience are only partly N and A (the HEXACO divides that ground differently) and Humility
 has no counterpart. On `mint`, Character is in the optional fork, so only the runs that go past the interim have
 it (`ethics/mint2/` plans to move it into the core). The profile is a validated 20-item measure answered on another
 occasion, outside the test and with nothing shown back, so the comparison does not share the session the way two
@@ -124,7 +124,7 @@ Three things go with it:
   semester's posting is a new study (a copy of 2102) with **no** disqualifier on the old one, which is the opposite
   of what the `emoreg` switch below planned to stop people answering the core twice.
 - **In the data it is a retest.** A second run a semester on is far past `REPEAT_DAYS` in `cleaning.qmd`, so it is
-  kept in the project's file and flagged *retest*, excluded by default like any later run of one person. That only
+  kept in the project's file with `retest` TRUE, and checked and excluded by the same rules as a first run. That only
   works if the two runs are known to be one person: whether SONA's `%SURVEY_CODE%` stays the same for one student
   across two studies has not been checked, and if it does not, the second run gets a ledger number of its own and
   counts as somebody new.
@@ -312,6 +312,38 @@ My dominant archetype was the Caregiver, followed by the Warrior. An interesting
 https://realitybendinglab.com/TestYourself/start/archetypes/?s=r1
 ```
 
+### Character: r/BigFive
+
+The way in is the Character level (`start/hexaco/`), which unfurls into its own card (`assets/preview/character.jpg`,
+"Discover your personality profile"), so a link post works as it is.
+
+```
+https://realitybendinglab.com/TestYourself/start/hexaco/?s=Reddit-BigFive
+```
+
+**Before it goes out** (28 December 2026):
+
+- [ ] **Permission from Lee and Ashton.** The HEX-ACO-18's items are the HEXACO-100's, which <https://hexaco.org/hexaco-inventory>
+      gives freely for non-profit academic research but not for "an online survey site or an app accessible by the
+      general public", unless password-protected or not searchable. This holds for the level as it is, not only the post.
+- [ ] **Real norms.** The level says "Higher than X% of people" against invented ones (`content/block_hexaco.js`), to
+      readers who compare percentiles. The same email could ask for the 18 items' means and SDs.
+- [ ] The subreddit's rules, which could not be read from here.
+
+**Title** (300 characters at most):
+
+```
+We put online a free version of the super short 18-item HEXACO test, made with an ant colony optimization algorithm to find the items that work best together to map your personality
+```
+
+**Body**, where one is allowed:
+
+```
+Based on Olaru & Jankowsky (2022). It's anonymous, for adults (18+), and part of a research study.
+```
+
+**How.** Never say it is 18 questions long: the level shows 25, and what the other seven are for is not to be told.
+Nor that it is more accurate: the items were chosen for model fit and for working alike across ages.
 
 ## Collaborators
 

@@ -2,14 +2,13 @@
 # space of sexual interests takes in it: how many dimensions, which interests
 # cluster together, and whether people fall into kinds.
 #
-# TENTATIVE. Nothing in the app asks any of this, and it is not settled that
-# anything will: a level on sexuality is an idea being looked into, not a plan.
-# There is no block file for these norms to go into, so unlike every other
-# script in this folder this one prints no paste lines yet — only the
-# structure, so that whether there is a level worth writing can be decided
-# from the data. `make_norms.R` passes over it for that reason; run it on its
-# own (`Rscript data/norms/norms_bks.R`). If a level is written, this is where
-# its norms and its short form will come from, and this paragraph goes.
+# TENTATIVE. The level on sexuality (`content/block_sex.js`) asks kinks of its
+# own rather than the survey's items, so unlike every other script in this
+# folder this one prints no paste lines — only the structure, which the level's
+# list was drawn up from. `make_norms.R` passes over it for that reason; run it
+# on its own (`Rscript data/norms/norms_bks.R`). The crowd the kinks are read
+# against does come from this survey, and has a script of its own,
+# `norms_kinks.R`, which reads the file this one fetches.
 #
 # It prints:
 #

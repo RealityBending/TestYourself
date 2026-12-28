@@ -174,7 +174,12 @@ defineBlock("hexaco", [
     // its Emotionality is fear, worry and dependence rather than the reverse
     // of calm. So the six are named for what the items actually ask:
     //
-    //     Honesty-Humility   (as published)
+    //     Humility           for Honesty-Humility: two of its three items are
+    //                        greed avoidance and modesty, and only the first is
+    //                        about sincerity, so "Honesty" alone would tell
+    //                        somebody who likes a fine car that they are less
+    //                        honest than most (December 2026; as published
+    //                        until then, which its vote's key still is)
     //     Emotionality       (as published — nothing on the FIPI to collide with)
     //     Sociability        for eXtraversion
     //     Patience           for Agreeableness
@@ -210,7 +215,7 @@ defineBlock("hexaco", [
         // on the web and its row are one colour. The whole-run web keeps the
         // questionnaire's, where a colour says which level an axis came from.
         norms: {
-            "Honesty-Humility": {
+            Humility: {
                 key: "HonestyHumility",
                 color: "#4cc3ff",
                 mean: 3.6,
@@ -279,21 +284,21 @@ defineBlock("hexaco", [
         },
 
         items: [
-            // Honesty-Humility
+            // Humility
             {
                 key: "HEXACO_Sincerity", // 78
-                dimension: "Honesty-Humility",
+                dimension: "Humility",
                 text: "I wouldn't pretend to like someone just to get that person to do favors for me",
             },
             {
                 key: "HEXACO_GreedAvoidance", // 66 R
-                dimension: "Honesty-Humility",
+                dimension: "Humility",
                 text: "I would like to be seen driving around in a very expensive car",
                 reverse: true,
             },
             {
                 key: "HEXACO_Modesty", // 96 R
-                dimension: "Honesty-Humility",
+                dimension: "Humility",
                 text: "I want people to know that I am an important person of high status",
                 reverse: true,
             },

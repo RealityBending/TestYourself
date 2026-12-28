@@ -13,9 +13,14 @@
    reaches, their own band lit in gold and the rest dim beyond, so the shaded
    part of the crowd is the share the words under it give. The MINT's crowd
    card turned upright, so that kinkier is higher. The norm is a placeholder
-   stretched from the Big Kink Survey's (the block file says how), so the
+   worked out from the Big Kink Survey's (the block file says how), so the
    standing is said against "people" like every other placeholder's, and the
    crowd is named again once the app has one of its own.
+
+   The standing is always said the one way up, "kinkier than", however low it
+   falls. It turned over below the middle until 24 December 2026 ("more vanilla
+   than 81% of people"), which had to be worked out against a figure whose
+   shaded part is the share below.
 
    Under the count, how many of those turn-ons have been lived out: the grid
    asks whether each was done beside whether it appeals, and the share acted
@@ -271,15 +276,15 @@ function makeKinks(shared) {
         return said
     }
 
-    // Where the count stands, and how many people that is read against
-    // (`n` on the norm, when it carries one).
+    // Where the count stands, always from below ("kinkier than"), and how
+    // many people that is read against (`n` on the norm, when it carries one).
     function standing(value) {
         const norm = normOf(DIMENSION)
         if (!norm) return null
         const stand = standFrom(value, norm)
         const said = text("p", "kinks__standing")
-        said.append(stand.direction === "higher" ? "You are kinkier than " : "You are more vanilla than ")
-        said.appendChild(text("strong", "", stand.share + "%"))
+        said.append("You are kinkier than ")
+        said.appendChild(text("strong", "", stand.centile + "%"))
         said.append(" of " + CROWD)
         if (norm.n) said.appendChild(text("span", "kinks__n", " (N = " + norm.n.toLocaleString("en-GB") + ")"))
         return said
@@ -296,7 +301,7 @@ function makeKinks(shared) {
             return said
         }
         if (done === count) {
-            said.append("And you have lived out " + (count === 1 ? "it" : "all of them"))
+            said.append(count === 1 ? "And you have lived it out" : "And you have lived out all of them")
             return said
         }
         said.append("Of those, you have lived out ")

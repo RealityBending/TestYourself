@@ -904,11 +904,26 @@
         // An answer may be several things at once — a `multi` item hands back
         // a list — so both sides are read as lists and the branch opens on any
         // one of the wanted answers being among the ones given. A single
-        // answer is a list of one, so nothing else changes shape.
-        const given = responses[question.showIf.key]
-        const chosen = Array.isArray(given) ? given : [given]
-        const wanted = question.showIf.is
-        return Array.isArray(wanted) ? wanted.some((one) => chosen.indexOf(one) !== -1) : chosen.indexOf(wanted) !== -1
+        // answer is a list of one, so nothing else changes shape. An item may
+        // also wait on several others (`key` a list), and opens on any of them.
+        const { key, is, isnt } = question.showIf
+        return [].concat(key).some((one) => {
+            const given = responses[one]
+            if (given === undefined || given === null) return false
+            const chosen = [].concat(given)
+            // `isnt` is for a typed answer, which has no values to list: open
+            // on anything but these words, a blank included.
+            if (isnt) return !chosen.some((answer) => isnt.indexOf(bare(answer)) !== -1)
+            return [].concat(is).some((wanted) => chosen.indexOf(wanted) !== -1)
+        })
+    }
+
+    // A typed answer down to its words, for `isnt` to match: " None! " is
+    // "none". `shown()` in data/synthetic/synthesize.py does the same.
+    function bare(answer) {
+        return String(answer)
+            .toLowerCase()
+            .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")
     }
 
     // An option may wait on an answer the way an item does — the 31st of the
@@ -2115,7 +2130,7 @@
 
     // A task served by another page (`type: "frame"`): one of the lab's own
     // experiments, kept in its own repository and served from its own site,
-    // put on screen in a frame — FakeGen's paintings
+    // put on screen in a frame — FakeGen's images
     // (content/block_fakegen.js). The page is the whole of the item: it runs
     // its own trials and tells this one about them (`postMessage`), each
     // message signed with the item's `task`: `trial`, one trial as it is done,

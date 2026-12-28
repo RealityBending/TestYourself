@@ -65,7 +65,7 @@
                  6, 7 for Verbal, Logical, Visual, Spatial), dashed arms to
                  each style's reach, a rosette of that symmetry under the
                  nerves, faint alternating sectors as the ground
-     HEXACO      texture rather than a ring: Honesty-Humility the line
+     HEXACO      texture rather than a ring: Humility the line
                  weight, Emotionality the glow, Sociability the density,
                  Patience how smoothly the forks open, Diligence the
                  regularity (its lack, the jitter) and Curiosity how many

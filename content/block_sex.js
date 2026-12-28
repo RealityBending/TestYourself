@@ -18,32 +18,39 @@
                          the science, too often studied as a problem.
      sexuality           LOCKED IN. Relationship status (added September
                          2026, what the rest of the level reads against);
-                         orientation (and, after "Something
+                         satisfaction with one's sex life; orientation (and,
+                         after "Something
                          else", in their own words); the number of women and of
                          men somebody has had sex with, asked by the
-                         orientation as a behavioural check on it; and
+                         orientation as a behavioural check on it; how often sex
+                         with a partner (unless the counts say nobody) and
+                         masturbating end in a really satisfying orgasm; and
                          masculine-feminine on a slider. Scored nowhere.
      Briefing_Desire     ACTIVE. The SIS/SES-SF's own instructions: what
                          "aroused" means, and to answer a situation never
                          met as if it had been.
-     sisses              ACTIVE (September 2026). Desire: the SIS/SES-SF's
-                         fourteen items, the dual control model's accelerator
+     sisses              ACTIVE (September 2026). Desire: twelve
+                         items, three a score (the SIS/SES-SF's fourteen until
+                         December 2026). Nine are the SIS/SES-SF's three
+                         subscales, the dual control model's accelerator
                          (Sexual Excitation) and two brakes (Inhibition:
                          Performance, Inhibition: Consequences), checked
                          against the chapter, with its published norms.
-                         Read back as How hot is your volcano?
-                         (js/figures/volcano.js), a PROTOTYPE (NOTES,
+                         Asked for the analysis and read back by
+                         nothing since 24 December 2026, its figure
+                         (How hot is your volcano?,
+                         js/figures/volcano.js) being hidden (NOTES,
                          DESIRE).
      Briefing_Kinks      ACTIVE. What the list is, before its first item, so
                          that it does not come out of the blue.
      kinks               ACTIVE. Twenty-four items — fifteen kinks, nine of
                          them asked as their two sides — one screen each,
                          answered as one cell of a grid: does it turn you on
-                         (It's not for me / I'm fine with it / It turns me
+                         (It's not for me / I'm open to it / It turns me
                          on) across,
-                         and have you done it (Never / not yet, Once or twice,
-                         Many times, Part of my sex life) down, with one more
-                         column in front, "It disgusts me", for the recoil
+                         and have you done it (Never / not yet, Once or a few
+                         times, Many times, Part of my sex life) down, with
+                         one more column in front, "It disgusts me", for the recoil
                          "It's not for me" is too polite for (see THE KINKS).
                          Scored as how
                          many turn somebody on: Kinkiness, vanilla to kinky.
@@ -123,6 +130,15 @@ const SEX_PARTNERS = {
     placeholder: "An approximate number",
 }
 
+// The counts that say nobody, typed as people type them, which close the item
+// on orgasms with a partner (`isnt`, in content/timeline.js). Anything else
+// opens it, a blank included: somebody who skipped the count has not said none,
+// and the item has a way out of its own for whoever this list misses.
+const SEX_NOBODY = [
+    "0", "zero", "none", "none yet", "none so far", "nobody", "nobody yet", "no one", "no-one", "no",
+    "nil", "never", "not yet", "n/a", "na", "virgin", "i'm a virgin", "i am a virgin",
+]
+
 // A way out of an item somebody would rather not answer. Declined: left out
 // of the dimension, which is scored on the rest while `enough` of them are
 // answered (THE BLOCKERS, 3).
@@ -133,18 +149,58 @@ const SEX_RATHER_NOT = {
     declined: true,
 }
 
+// How often sex ends in a really satisfying orgasm, as a share of the times: a
+// line from never to every time, read as a percentage (`type: "slider"` on
+// the item), and one line for both items so that solo and partnered can be set
+// against each other in points. Five steps until the day it was written
+// (NOTES, SATISFACTION AND ORGASM, A LINE AND NOT FIVE STEPS). `never` is the
+// way out for somebody who does not have that kind of sex, which is an answer
+// and not a 0. The two ways out are valued off the line, as a slider's must
+// be: `SEX_RATHER_NOT` is 98, a point on it, so "I'd rather not say" is
+// written again here.
+function orgasms(never) {
+    return {
+        min: 0,
+        max: 100,
+        unit: "%",
+        anchors: ["Never", "Every time"],
+        options: [
+            { value: 999, text: never, small: true, custom: true },
+            { value: 998, text: "I'd rather not say", small: true, custom: true },
+        ],
+        color: "#c2417a",
+    }
+}
+
 // THE KINKS. Each item is one kink, or one side of one, answered as a cell
 // of a grid (`type: "grid"`): across, whether it turns somebody on — It's not
-// for me / I'm fine with it / It turns me on — and down, whether they have
+// for me / I'm open to it / It turns me on — and down, whether they have
 // done it —
-// Never / not yet, Once or twice, Many times, Part of my sex life. Two scales
+// Never / not yet, Once or a few times, Many times, Part of my sex life. Two scales
 // at one press, so that the cells a single line of steps cannot reach are
-// answers: fine with it and done regularly (the accommodating partner, the
+// answers: open to it and done regularly (the accommodating partner, the
 // commonest answer to some of these), turned on and never done (the
 // fantasy), not for me and done (tried and disliked — or done for somebody
 // else, which the analysis reads off the "many times" row of that column and
 // nothing on screen names). Three lifetime rows and one present-tense one, so
 // a habit given up is "many times".
+//
+// "I'm open to it" was "I'm fine with it" until 24 December 2026. Pilots
+// wanted somewhere to say "maybe", between not for me and fine with it, and
+// fine with it says little of a thing never done: fine with whose doing it?
+// Open to it holds the maybe, the would-try and the for-my-partner in one
+// column. What it gives up is telling the curious from the indifferent: done
+// many times and open to it is still the accommodating partner, but never done
+// and open to it may be either. A fifth column ("Not sure") would keep them
+// apart, at twenty cells, a tight fit on a phone, and a column that is no step
+// on the scale the other four make.
+//
+// "Once or a few times" was "Once or twice" until the same day, which left a
+// wide gap below "Many times" and nowhere for somebody who had done a thing
+// five times. Not "A few times" alone, which has no true answer for once. It
+// can no longer tell a thing tried once from a thing done several times;
+// nothing on screen reads more than whether it was done at all. (Joyal &
+// Carpentier, 2017, ask never, once, two to ten times and more than ten.)
 //
 // And a fourth column in front of them, "It disgusts me" (September 2026):
 // the recoil that "It's not for me" is too polite to hold. Not for me is a
@@ -168,11 +224,12 @@ const SEX_RATHER_NOT = {
 // the `across` and `down` value it stands at, so that the file, the codebook
 // and test mode see an ordinary choice; only renderGrid() in app.js reads the
 // table. A cell's text is its two headers, which is what `said()` saves
-// ("It turns me on · Once or twice"). What is scored is the column alone
+// ("It turns me on · Once or a few times"). What is scored is the column alone
 // (`score:`, read by counted() in app.js in place of the value): 1 for a
 // turn-on and 0 otherwise, so the dimension's mean is the share of the items
 // that turn somebody on and the figure draws it as a count. The row is in the
-// words.
+// words. Being open to a thing is worth nothing to the score, for now (NOTES,
+// WHAT THE SCORE COUNTS).
 //
 // "I'd rather not say" is a way out under the table, declined: left out of the
 // count rather than counted as a no, so the share is of the kinks answered,
@@ -186,12 +243,12 @@ const KINK_ACROSS = [
     // because that is where it is read, before "It's not for me".
     { value: 3, text: "It disgusts me", score: 0 },
     { value: 0, text: "It's not for me", score: 0 },
-    { value: 1, text: "I'm fine with it", score: 0 },
+    { value: 1, text: "I'm open to it", score: 0 },
     { value: 2, text: "It turns me on", score: 1 },
 ]
 const KINK_DOWN = [
     { value: 0, text: "Never / not yet" },
-    { value: 1, text: "Once or twice" },
+    { value: 1, text: "Once or a few times" },
     { value: 2, text: "Many times" },
     { value: 3, text: "Part of my sex life" },
 ]
@@ -352,6 +409,38 @@ defineBlock("sex", [
                 },
             },
 
+            // Satisfaction with one's sex life (28 December 2026): an item of
+            // the Natsal-SF (Mitchell et al., 2013, The Lancet 382, 1817-1829,
+            // Panel 1), verbatim, on its five steps, turned to run from
+            // disagree to agree as every scale here does, and asked as there
+            // of the past year. Asked this early on purpose. A general
+            // judgement leans on whatever was asked just before it, and after
+            // the counts, the orgasms or twenty-four kinks somebody would be
+            // rating their sex life against a list; only the relationship
+            // comes first, as the gentlest way in. Of everybody, single or
+            // not: having no sex is something to be content with or not.
+            // Keyed as the level's own items are (`Sex_`) and not after the
+            // Natsal: it is one item of a measure asked nowhere else here, so
+            // there is no Natsal-SF score for the prefix to promise.
+            // Read back by nothing (NOTES, SATISFACTION AND ORGASM).
+            {
+                key: "Sex_Satisfaction",
+                instructions: "Thinking about the past year",
+                text: "I feel satisfied with my sex life",
+                format: {
+                    options: [
+                        { value: 1, text: "Disagree strongly" },
+                        { value: 2, text: "Disagree" },
+                        { value: 3, text: "Neither agree nor disagree" },
+                        { value: 4, text: "Agree" },
+                        { value: 5, text: "Agree strongly" },
+                        SEX_RATHER_NOT,
+                    ],
+                    columns: 5,
+                    color: "#c2417a",
+                },
+            },
+
             // Sexual orientation, after the Kinsey scale (Kinsey et al., 1948)
             // but written in terms of women and men rather than of the
             // "opposite" and "same" sex, so that it means the same thing
@@ -442,6 +531,32 @@ defineBlock("sex", [
                 format: SEX_PARTNERS,
             },
 
+            // Orgasm, with a partner and alone (28 December 2026), custom. Two
+            // items because the two come apart, and because the solo one can
+            // be answered by somebody with nobody. The partnered one is asked
+            // unless every count above says nobody (`SEX_NOBODY`), and has a
+            // way out for whoever left the count blank. Asked in general, and
+            // not of the past year as the satisfaction is. Answered on a line,
+            // saved as the percentage. Of a REALLY SATISFYING orgasm, and not
+            // of any: how often and how good in one answer, where two more
+            // items would have asked them apart. NOTES, SATISFACTION AND
+            // ORGASM, say why, and what they are for.
+            {
+                key: "Sex_OrgasmPartner",
+                type: "slider",
+                instructions: "In general",
+                text: "When I have sex with a partner, I have a really satisfying orgasm...<br /><br /><small>Any kind of sex, not only intercourse.</small>",
+                showIf: { key: ["Sex_PartnersWomen", "Sex_PartnersMen"], isnt: SEX_NOBODY },
+                format: orgasms("I haven't had sex with a partner"),
+            },
+            {
+                key: "Sex_OrgasmSolo",
+                type: "slider",
+                instructions: "In general",
+                text: "When I masturbate, I have a really satisfying orgasm...",
+                format: orgasms("I don't masturbate"),
+            },
+
             // Masculine-feminine, custom: one bipolar self-placement of gender
             // expression, not of sex or of identity. It is one axis on purpose,
             // for a single item, although Bem (1974) measured masculinity and
@@ -488,11 +603,72 @@ defineBlock("sex", [
     // which cannot say it: whether somebody who scores kinky is somebody who
     // wants many things or somebody who wants a lot (NOTES, DESIRE).
     //
-    // VERBATIM from the chapter's appendix but for the full stops, with TWO
+    // TWELVE ITEMS, FOUR SCORES, THREE ITEMS EACH (24 December 2026, the
+    // author's choice after a pilot; all fourteen of the scale's before): its
+    // three subscales cut to three items, and Excitation asked a second time
+    // of the mind alone (THE IMAGINATION, below). The three were chosen on the raw answers of
+    // the German validation below (data/norms/norms_sisses.R, which prints
+    // every choice of three): the three that hold together best, and each
+    // three goes with its whole subscale at .92 or more. Dropped, or replaced,
+    // their keys not used again:
+    //
+    //   Excitation_2    item 3   "When I talk to someone on the telephone who
+    //                            has a sexy voice, I become sexually aroused"
+    //   Excitation_3    item 8   "When I think of a very attractive person, I
+    //                            easily become sexually aroused", now asked of
+    //                            seeing one (Excitation_7)
+    //   Excitation_5    item 11  "When I see others engaged in sexual
+    //                            activities, I feel like having sex myself"
+    //   Performance_2   item 9   "Once I am sexually aroused, I want to start
+    //                            intercourse right away before I lose my
+    //                            arousal", which the Germans' own revision
+    //                            drops: it loads on excitation as well
+    //   Consequences_3  item 6   "If I realize there is a risk of catching a
+    //                            sexually transmitted disease, I am unlikely to
+    //                            stay sexually aroused"
+    //
+    // Alpha, whole and then three: Excitation .82 and .80, Performance .60 and
+    // .65, Consequences .70 and .68.
+    //
+    // WHAT IT COSTS. Consequences is now being seen or walked in on, with
+    // nothing of the risk of an infection.
+    //
+    // THE IMAGINATION (24 December 2026, the author's idea). Excitation is
+    // asked as two things: aroused by somebody who is there (a touch, a look, a
+    // flirtation: "Sexual Excitation", the scale's own), and aroused by one's
+    // own mind with nobody there (a fantasy, a memory, a thought: "Sexual
+    // Excitation: Imagination", OURS). Checked first on the same German
+    // answers, which have a second questionnaire beside this one
+    // (norms_sisses.R again): being touched, flirted with and spoken to in a
+    // sexy voice, against fantasising, thinking about sex when bored and
+    // talking about it. Two factors fit where one does not (CFI .99 against
+    // .93), correlated at .71, and .60 up to the age of 35. With sex, age and
+    // each other held, the first goes with how many partners somebody has had
+    // (.21 against .06) and a taste for casual sex (.39 against .16), the
+    // second with masturbating (.26 against .16). Those six were picked after
+    // seeing how the items fell, and "the idea of sex" is only near
+    // "imagination", so the app's own answers have to show it again. And in 66
+    // men in a laboratory (Smith & Over, 1987, Archives of Sexual Behavior,
+    // 16, 395-409), arousal by fantasy was nearly unrelated to arousal by film,
+    // and went with the vividness of somebody's imagery where film did not:
+    // what to set beside the PSIQ, if the run ever asks it (README).
+    //
+    // Two things the data say about the wording. "When I think of a very
+    // attractive person" (item 8) sounds like imagination and is answered like
+    // a flirtation (loading .66 there and .21 on the other), so it could sit on
+    // neither side, and is asked of SEEING one instead, under a key of its own.
+    // And fantasising is easy to agree with (84% of the Germans up to 35), so
+    // the two items written beside it are made harder: a memory that is "enough"
+    // and an imagination that does it "easily". Left out: "When I see others
+    // engaged in sexual activities" (item 11), which goes with fantasising and
+    // is not in the mind; and "I can become aroused by a scene that exists only
+    // in my head", ours, too awkward.
+    //
+    // VERBATIM from the chapter's appendix but for the full stops, with THREE
     // ADAPTATIONS, so this is an adapted SIS/SES-SF and none of its items is
     // to be pooled with the published data as the same item.
     //
-    // The first: four items (2, 6, 7 and 13) end on a negated outcome, "I am
+    // The first: three items (2, 7 and 13) end on a negated outcome, "I am
     // unlikely to stay aroused", which on an agree-disagree scale leaves
     // disagreeing as a double negative to be worked out. They are reworded
     // to say the outcome, in the words the scale already uses for it (item
@@ -500,19 +676,58 @@ defineBlock("sex", [
     // arousal"): same situation, same direction, agreeing is still more
     // inhibition, nothing reverses. The published wording is beside each.
     //
-    // The second: items 5, 9 and 12 are printed in two versions, the men's
+    // The second (24 December 2026, after a pilot found some items confusing):
+    // items 2, 4 and 5 are reworded to be read once. Item 4 stacks three
+    // negatives ("cannot… unless… exclusively"), and 2 and 5 set a scene that
+    // most people have to imagine in the grammar of one that happens. Same
+    // situation and same direction in each; the published wording is beside it.
+    //
+    // The third: items 5 and 12 are printed in two versions, the men's
     // and the women's, divided by a slash ("lose my erection/my arousal"),
     // for the questionnaire to be given in one or the other by sex. Here
     // everybody is given the women's, which speaks of arousal and not of
     // erections: arousal covers an erection, and choosing a version by sex
     // would mean guessing somebody's body from `Demographics_Gender`, which
     // the level may not even have (`?only=sex`) and which does not say it.
-    // So for women these three are the published items and for men a close
-    // variant, and a man's Performance and Consequences scores are not
-    // strictly the SIS/SES-SF's; the men's words are beside each. Item 9 is
-    // also the instrument's weakest (Velten et al., 2018, drop it for fit)
-    // and asks about intercourse, which not everybody's sex is; kept, so the
-    // scale is the published one, and the first to adapt if it misfits.
+    // So for women item 12 is the published one and for men a close variant,
+    // and a man's Performance and Consequences scores are not strictly the
+    // SIS/SES-SF's; the men's words are beside each.
+    //
+    // HOW WELL EACH ITEM LOADS on its subscale, in the two validations that
+    // give it (asked here: >): Velten et al. (2018, PLoS ONE 13(3), e0193080,
+    // Table 3), 2,708 German adults, item 9 out; and a French-Canadian one of
+    // 362 men and 420 women (2021, Sexual Medicine 9(4), 100374, Figures 1 and
+    // 2, whose items are numbered within the subscale and taken here to run in
+    // the scale's own order). Both ask the published wording, translated, so
+    // they are a guide to the reworded items and no more.
+    //
+    //                                       German   Fr-Can men   Fr-Can women
+    // > Excitation_1    a stranger's touch    .79       .70          .58
+    //   Excitation_2    a voice on the phone  .65       .51          .45
+    //   Excitation_3    thinking of somebody  .82       .66          .76
+    // > Excitation_4    fantasizing           .81 *     .73          .60
+    //   Excitation_5    seeing others         .78 *     .53          .41
+    // > Excitation_6    being flirted with    .86       .66          .71
+    // > Performance_1   focus                 .66       .67          .53
+    //   (item 9)        intercourse at once   out       .63          .43
+    // > Performance_3   a distracting thought .76       .57          .79
+    // > Performance_4   music, television     .64       .42          .70
+    // > Consequences_1  outdoors              .70       .60          .66
+    // > Consequences_2  somebody coming in    .61       .50          .53
+    //   Consequences_3  an infection          .52       .35          .36
+    // > Consequences_4  being seen            .81       .87          .86
+    //
+    //   * on a second excitation factor of these two alone, which the German
+    //     sample (thirty years older than the chapter's) split off.
+    //
+    // Three items is as few as a subscale read back to somebody should have,
+    // so the level is not to be cut further.
+    //
+    // FOUR POINTS AND NO MIDDLE, which is the published format and stays (24
+    // December 2026), although a pilot at times wanted a place between
+    // disagree and agree: it keeps the norms, and a "neither" would also
+    // collect the "it depends" and "it never happened" that the instructions
+    // ask to be answered through.
     //
     // The published scale runs 1 "Strongly agree" to 4 "Strongly disagree"
     // and is recoded before scoring so that high is more excitation or more
@@ -522,21 +737,23 @@ defineBlock("sex", [
     // are carried by `Briefing_Desire`, below: what "aroused" means, and that
     // a statement that does not apply is answered as if it did — which the
     // lead-in over each item says again, since several are situations
-    // somebody may never have been in (sex outdoors, a sexy voice on the
-    // telephone). The chapter prefers an incomplete scale discarded to one
-    // filled in with means. The feedback is more lenient: "I'd rather not
-    // say" is declined, and a subscale is read off the items answered while
-    // two thirds of it are (`enough`: three of the four-item brakes, four of
-    // the six-item accelerator), the volcano being drawn blurred with a line
-    // saying so below that (THE BLOCKERS, 3). An analysis keeping to the
-    // chapter's rule reads the skips in the file.
+    // somebody may never have been in (sex outdoors, being walked in on). The
+    // chapter prefers an incomplete scale discarded to one filled in with
+    // means. The feedback is more lenient: "I'd rather not say" is declined,
+    // and a subscale is read off the items answered while two thirds of it are
+    // (`enough`: two of the three items), the volcano being drawn blurred with
+    // a line saying so below that (THE BLOCKERS, 3). An analysis keeping to
+    // the chapter's rule reads the skips in the file.
     //
     // Shuffled: nothing in its validation fixes an order. The keys count
-    // within the subscale, the published item number beside each. The three
-    // dimension names are the instrument's constructs; what the participant
-    // reads (the accelerator and the brakes) is the figure's business: How hot
-    // is your volcano? (js/figures/volcano.js, a PROTOTYPE), which reads the
-    // three as standings against the norms below.
+    // within the subscale, the published item number beside each; the two items
+    // of our own are `Sex_`, like the level's others. "Sexual Excitation" and
+    // the two Inhibitions are the instrument's constructs and its names, and
+    // the Imagination is named beside them. What the participant reads (Heat,
+    // Imagination, Focus and Caution) is the figure's business: How hot is your
+    // volcano? (js/figures/volcano.js, a PROTOTYPE), which reads the four as
+    // standings against the norms below, and is hidden for now
+    // (`results: false`; NOTES, DESIRE, THE FIGURE).
     {
         type: "briefing",
         key: "Briefing_Desire",
@@ -548,6 +765,9 @@ defineBlock("sex", [
     {
         key: "sisses",
         name: "Desire",
+        // Asked, scored and saved, and fed back nowhere: the volcano is hidden,
+        // and the level closes on the kinks alone.
+        results: false,
         profile: false,
         enough: 2 / 3, // of each subscale answered rather than declined, for it to be read
         instructions: "How much do you agree? If it has never happened, answer as you think you would react",
@@ -569,41 +789,42 @@ defineBlock("sex", [
         // Men, then women, as item means: Excitation 2.85 (0.47), 2.50
         // (0.47); Performance 2.05 (0.48), 2.18 (0.45); Consequences 2.63
         // (0.53), 3.00 (0.58). Young students of one American university,
-        // and — for men — on the three items worded for women (above), so a
+        // and — for men — on the items worded for women (above), so a
         // guide rather than a norming sample. `n` is the pooled sample, said
         // under the volcano's crowds. The volcano reads them pooled;
         // it may want to read against the person's own sex instead.
+        //
+        // MOVED to the three items asked, the chapter's being the whole
+        // subscales' and giving no means item by item: by what the German
+        // answers score on the three against the whole, in
+        // data/norms/norms_sisses.R. The chapter's own, pooled: Excitation
+        // 2.667 (0.498), Performance 2.115 (0.466), Consequences 2.821 (0.582).
+        // Excitation's is for thinking of somebody attractive, where seeing
+        // them is asked now.
+        //
+        // IMAGINATION'S IS A PLACEHOLDER, nobody having been asked its items:
+        // the same script's guess, from three of the Germans' answers about the
+        // idea of sex. It carries no `n`, which is how the volcano knows to call
+        // it an estimate.
         norms: {
-            "Sexual Excitation": { key: "SexualExcitation", mean: 2.667, sd: 0.498, n: 2045 },
-            "Sexual Inhibition: Performance": { key: "SexualInhibitionPerformance", mean: 2.115, sd: 0.466, n: 2045 },
-            "Sexual Inhibition: Consequences": { key: "SexualInhibitionConsequences", mean: 2.821, sd: 0.582, n: 2045 },
+            "Sexual Excitation": { key: "SexualExcitation", mean: 2.639, sd: 0.619, n: 2045 },
+            "Sexual Excitation: Imagination": { key: "SexualExcitationImagination", mean: 2.86, sd: 0.59 }, // invented
+            "Sexual Inhibition: Performance": { key: "SexualInhibitionPerformance", mean: 2.135, sd: 0.541, n: 2045 },
+            "Sexual Inhibition: Consequences": { key: "SexualInhibitionConsequences", mean: 2.624, sd: 0.672, n: 2045 },
         },
         items: [
-            // Excitation: items 1, 3, 8, 10, 11 and 14.
+            // Excitation, by somebody who is there: items 1, 8 and 14.
             {
                 key: "SISSES_Excitation_1",
                 dimension: "Sexual Excitation",
                 text: "When a sexually attractive stranger accidentally touches me, I easily become aroused",
             },
             {
-                key: "SISSES_Excitation_2",
+                key: "SISSES_Excitation_7",
                 dimension: "Sexual Excitation",
-                text: "When I talk to someone on the telephone who has a sexy voice, I become sexually aroused",
-            },
-            {
-                key: "SISSES_Excitation_3",
-                dimension: "Sexual Excitation",
-                text: "When I think of a very attractive person, I easily become sexually aroused",
-            },
-            {
-                key: "SISSES_Excitation_4",
-                dimension: "Sexual Excitation",
-                text: "When I start fantasizing about sex, I quickly become sexually aroused",
-            },
-            {
-                key: "SISSES_Excitation_5",
-                dimension: "Sexual Excitation",
-                text: "When I see others engaged in sexual activities, I feel like having sex myself",
+                // Item 8, adapted: "When I think of a very attractive person…",
+                // which was `SISSES_Excitation_3`.
+                text: "When I see a very attractive person, I easily become sexually aroused",
             },
             {
                 key: "SISSES_Excitation_6",
@@ -611,19 +832,30 @@ defineBlock("sex", [
                 text: "When an attractive person flirts with me, I easily become sexually aroused",
             },
 
-            // Performance (SIS1): items 4, 9, 12 and 13.
+            // Excitation, by one's own mind: item 10, and two of ours.
+            {
+                key: "SISSES_Excitation_4",
+                dimension: "Sexual Excitation: Imagination",
+                text: "When I start fantasizing about sex, I quickly become sexually aroused",
+            },
+            {
+                key: "Sex_Imagination_1",
+                dimension: "Sexual Excitation: Imagination",
+                text: "Remembering a past sexual experience is enough to arouse me",
+            },
+            {
+                key: "Sex_Imagination_2",
+                dimension: "Sexual Excitation: Imagination",
+                text: "I easily become aroused just by using my imagination",
+            },
+
+            // Performance (SIS1): items 4, 12 and 13.
             {
                 key: "SISSES_Performance_1",
                 dimension: "Sexual Inhibition: Performance",
-                text: "I cannot get aroused unless I focus exclusively on sexual stimulation",
-            },
-            {
-                key: "SISSES_Performance_2",
-                dimension: "Sexual Inhibition: Performance",
-                // Item 9, the women's version. The men's: "Once I have an
-                // erection, I want to start intercourse right away before I
-                // lose my erection."
-                text: "Once I am sexually aroused, I want to start intercourse right away before I lose my arousal",
+                // Item 4, adapted: "I cannot get aroused unless I focus
+                // exclusively on sexual stimulation."
+                text: "To get aroused, I need to focus exclusively on sexual stimulation",
             },
             {
                 key: "SISSES_Performance_3",
@@ -639,25 +871,23 @@ defineBlock("sex", [
                 text: "If I am distracted by hearing music, television, or a conversation, I would lose my arousal",
             },
 
-            // Consequences (SIS2): items 2, 5, 6 and 7.
+            // Consequences (SIS2): items 2, 5 and 7.
             {
                 key: "SISSES_Consequences_1",
                 dimension: "Sexual Inhibition: Consequences",
-                // Item 2, adapted: "…I am not likely to get very aroused."
-                text: "If I am having sex in a secluded, outdoor place and I think that someone is nearby, I would find it hard to get very aroused",
+                // Item 2, adapted: "If I am having sex in a secluded, outdoor
+                // place and I think that someone is nearby, I am not likely to
+                // get very aroused."
+                text: "If I were having sex somewhere secluded outdoors and thought someone was nearby, I would find it hard to get aroused",
             },
             {
                 key: "SISSES_Consequences_2",
                 dimension: "Sexual Inhibition: Consequences",
-                // Item 5, the women's version. The men's: "…I will lose my
-                // erection."
-                text: "If I am masturbating on my own and I realize that someone is likely to come into the room at any moment, I will lose my sexual arousal",
-            },
-            {
-                key: "SISSES_Consequences_3",
-                dimension: "Sexual Inhibition: Consequences",
-                // Item 6, adapted: "…I am unlikely to stay sexually aroused."
-                text: "If I realize there is a risk of catching a sexually transmitted disease, I would lose my sexual arousal",
+                // Item 5, adapted from the women's version: "If I am
+                // masturbating on my own and I realize that someone is likely
+                // to come into the room at any moment, I will lose my sexual
+                // arousal." The men's: "…I will lose my erection."
+                text: "If I were masturbating and realised someone might walk in at any moment, I would lose my arousal",
             },
             {
                 key: "SISSES_Consequences_4",
@@ -707,17 +937,17 @@ defineBlock("sex", [
     // turning on 99% of people, which tells nobody apart. Everything here is
     // `askable` in data/norms/norms_bks.R or not in the BKS at all.
     //
-    // THE NORM IS A PLACEHOLDER, loosely the BKS's: its histogram of how many
-    // of nineteen earlier kinks turned its 12,123 adults on (BKSPublic.csv,
-    // September 2026), stretched over the twenty-four items — a side is an item
-    // here and part of a kink there, so the two do not count the same thing —
-    // until the app has a crowd of its own; the mean and SD are the BKS's
-    // shares, unstretched. Written on the scale the dimension is scored on,
-    // the share of the items, a bin an item centred on its count. It is
-    // worked out again whenever an item comes or goes: each bin's people
-    // spread evenly over its part of the range and gathered into the new
-    // number of bins (October 2026, from the twenty-two it was first
-    // stretched over; its mean held at 0.408).
+    // THE NORM IS A PLACEHOLDER, the BKS's adults scored as nearly as they can
+    // be the way the grid scores its own (data/norms/norms_kinks.R, which
+    // prints it and says how), until the app has a crowd of its own. Written
+    // on the scale the dimension is scored on, the share of the items, a bin
+    // an item centred on its count; run the script again whenever an item
+    // comes or goes. REBUILT 24 December 2026, two pilots having been
+    // surprised by how low they came: the first one counted any arousal at all
+    // as a turn-on and a kink with two sides as one, so its middle person had
+    // nine of the twenty-four and somebody with five was told they were
+    // kinkier than 19% of people. The middle person now has five, and is told
+    // 49%.
     {
         key: "kinks",
         name: "Kinks",
@@ -730,18 +960,18 @@ defineBlock("sex", [
             Kinkiness: {
                 key: "Kinkiness",
                 // How many people the standing is read against, said beside
-                // it on the figure: the BKS adults the histogram is stretched
-                // from, until the app's own crowd replaces both.
-                n: 12123,
-                mean: 0.408,
-                sd: 0.213,
+                // it on the figure: the BKS adults the histogram is worked
+                // out from, until the app's own crowd replaces both.
+                n: 12198,
+                mean: 0.234,
+                sd: 0.157,
                 distribution: {
                     from: -0.5 / 24,
                     step: 1 / 24,
                     shares: [
-                        0.3, 1.7, 3.4, 4.8, 5.9, 6.6, 7.1, 7.5, 7.5, 7.1, 6.7,
-                        6.5, 6.0, 5.3, 4.7, 4.0, 3.3, 2.8, 2.4, 2.0, 1.5, 1.1,
-                        0.9, 0.6, 0.4,
+                        4.9, 7.4, 10.4, 10.7, 10.9, 10.0, 9.3, 8.4, 6.5, 5.3,
+                        4.5, 3.7, 2.5, 1.8, 1.4, 0.9, 0.6, 0.4, 0.2, 0.1, 0.1,
+                        0.0, 0.0, 0.0, 0.0,
                     ],
                 },
             },
@@ -1007,7 +1237,7 @@ defineBlock("sex", [
 
    THE ORDER THINGS ARE COMING IN (September 2026): relationship status and
    desire now; frequency and motives after, in either order; Liking stays
-   parked; satisfaction, if ever, analysis-only. Each is below.
+   parked; satisfaction, analysis-only, since December 2026. Each is below.
 
    RELATIONSHIP. Asked since September 2026 (`Sex_Relationship`), and asked
    nowhere else in the run: without it, a "Never / not yet" in the kinks, a
@@ -1040,7 +1270,8 @@ defineBlock("sex", [
        run does well (the temperament, Where You Stand).
      - The brakes are not disgust. Performance (SIS1) is losing arousal to
        distraction and to the fear of losing it; Consequences (SIS2) is
-       harm-avoidance, being seen, caught or infected. Expected: SIS1 with
+       harm-avoidance, being seen or caught (or infected, in the full
+       scale). Expected: SIS1 with
        Emotional Intensity and the PHQ-4, SIS2 with low Impulsivity and the
        Order end of Where You Stand, Excitation with Impulsivity and with the
        kinks, and — for this study the most distinctive — Excitation and
@@ -1053,10 +1284,16 @@ defineBlock("sex", [
        end of either pedal is the good one.
      - It is SHORT, validated in both sexes and many countries, and has
        published norms by sex (Carpenter et al., 2010, now written in, pooled;
-       Velten et al., 2018, a German population sample of 2,700, gives the
-       whole sample's sums, in a direction it does not state, and is not
-       used). That makes this the third level whose norms are not invented,
-       though they are young American students' and not a population's.
+       Velten et al., 2018, a German population sample of 2,700, thirty years
+       older, is used only to move them to the items asked). That makes
+       this the third level whose norms are not invented, though they are
+       young American students' and not a population's.
+     - AND SINCE DECEMBER 2026 a second accelerator, the imagination (above,
+       THE IMAGINATION). To look at first in the app's own answers: whether the
+       two come apart again; whether the imagination goes with Unusual
+       Experiences and with the kinks' turn-ons never done, and the other with
+       the ones that were; and whether it means anything apart from having
+       nobody (RELATIONSHIP).
    Still to do, before it is read back:
      - WHOSE CROWD. The norms are pooled over the sexes; women score lower
        on Excitation and higher on both brakes, so a woman read against the
@@ -1065,12 +1302,25 @@ defineBlock("sex", [
        plane says more than a standing against either crowd), and the
        by-sex figures are beside the norms.
      - THE FIGURE, a PROTOTYPE (September 2026): How hot is your volcano?
-       (js/figures/volcano.js), the level's first section, before the
+       (js/figures/volcano.js). HIDDEN since 24 December 2026, the
+       author's call after the pilot. It made this the one level closing
+       on two unrelated readings, where its link and its picture promise
+       how kinky somebody is; four channels are a lot to decode; and the
+       Imagination's norm is a guess. The twelve items stay as they are:
+       they say whether being kinky goes with being easily aroused, and
+       their answers are what the Imagination needs for a crowd and to
+       show it is a score of its own. The cost is twelve questions with
+       nothing said back about them. `results: false` on `sisses` is the
+       switch. Rather than two figures again, one might do for the level:
+       KINKY MIND, WILD LIFE, below, with the Imagination on the mind's
+       side of it.
+       When shown, it is the level's first section, before the
        kinks. An island volcano at dusk in cross-section, ABOVE the water
        rather than under it, for clarity (lava reads against a sky; the sea
        at its foot keeps the descent), its size and shape FIXED for
        everybody, the cleft at its crest included, and one channel doing
-       one thing: Excitation the colour of the magma, Performance the width
+       one thing: Excitation the colour of the lava, the Imagination that of
+       the chamber it comes from (December 2026), Performance the width
        of the conduit, Consequences how far lava spills down the flanks —
        never an explosion, which would read a strong brake as pressure
        building. Each a standing against the pooled norms. Kept off the
@@ -1125,7 +1375,8 @@ defineBlock("sex", [
      - WORDS. "Brakes" must not read as a fault: a brake on arousal when
        somebody might walk in is working, not broken. "Held" and "kept",
        never "blocked" (the volcano's rule, below). The participant reads
-       Heat, Focus and Caution (September 2026; Accelerator and two Brakes
+       Heat, Imagination, Focus and Caution (Imagination since December 2026;
+       the rest since September; Accelerator and two Brakes
        before), each worded to sit well at either end and none of them
        reversed, since the brakes are systems of their own and a reversed
        name (Daring) would make the cautious end the lesser one; the file
@@ -1178,6 +1429,45 @@ defineBlock("sex", [
    never the kinks. A wheel or a compass of six, read against each other
    (the archetypes' rule), would need no norms at all.
 
+   KINKY MIND, WILD LIFE (December 2026), a second figure for the kinks, the
+   author's idea, NOT BUILT: a plane somebody is placed on, how much excites
+   them across (the mind) and how much they actually do up (the life). It
+   separates the person excited by many things from the person doing many
+   things, which the count cannot, and which the line under it ("you have
+   lived out 3") only hints at. The answers are already in the file, both
+   scales of the grid:
+     - ACROSS, the mind: the share of the kinks that turn somebody on, which is
+       Kinkiness as it stands.
+     - UP, the life: how often things are done, the mean of the rows (never 0,
+       once or a few times 1, many times 2, part of my sex life 3) over every
+       kink answered, WHATEVER ITS COLUMN. Counting only the turn-ons done
+       would hold the life under the mind and leave one corner of the plane
+       empty; counted over everything, somebody whose life is wilder than
+       their mind (a partner's kinks, mostly) has a place on it.
+     - THE CORNERS want names that all sit well, the quiet one above all (the
+       volcano's rule: nothing that makes it look lesser). To try: a rich
+       imagination (mind, not life), living it (both), game for anything
+       (life, not mind), happily simple (neither).
+   What it has to get past:
+     - THE PLANE DROPPED BEFORE IT, Imagination against Activity (THE KINKS,
+       WHAT WAS WEIGHED, 1), went because activity could not be read off a list
+       of likes and nobody does what they do not fancy. The grid answers the
+       first, asking it; "I'm open to it" done many times answers the second,
+       if people give it. Look at how far the two axes go together before
+       drawing anything: near the diagonal for everybody, it is one line again.
+     - NO CROWD FOR THE LIFE. The BKS asks nothing about doing. Herbenick et
+       al. (2017) has the share of US adults who ever did some of these, item
+       by item, which is no crowd to stand among. So it waits for the app's own
+       answers, or is drawn with the person alone on it; and with most people
+       low on both, its middle has to be the crowd's and not the scales'.
+     - THE ENGINE scores a cell once, by its column. The life would be worked
+       out in the figure from the answers, as `lived()` is in kinks.js, and a
+       shared link, which carries scores alone, could not draw it.
+     - WHAT IT READS is partly age and having somebody to do it with
+       (RELATIONSHIP, above), so the words say what has been done and never
+       that somebody is held back from it.
+   Counts only, never which (the figure's rule).
+
    LIKING, STILL PARKED, and now for a second reason: much of it is covered
    twice. The grid's "It disgusts me" column is a disgust count across the
    kinks, and its "It's not for me" column an aversion count, and the accelerator is the approach side of ordinary cues. What
@@ -1186,14 +1476,87 @@ defineBlock("sex", [
    rather than a reading. Comes back only if the pilot shows the two
    proxies do not do its job.
 
-   SATISFACTION, if ever, ANALYSIS-ONLY (`results: false`). The GMSEX
-   (Lawrance & Byers, 1995: five bipolar adjectives, good-bad,
-   pleasant-unpleasant… — each a slider) or the NSSS-S (Štulhofer et al.,
-   2010, twelve items). It goes with everything in the run and would be
-   worth having, but read back it is a verdict — "less satisfied than 80% of
-   people" — which is exactly what the climb is drawn to avoid. And asked
-   only of somebody with a sex life to be satisfied with, which is a
-   `showIf` on RELATIONSHIP or the partner counts.
+   SATISFACTION AND ORGASM (asked since 28 December 2026, in `sexuality`),
+   ANALYSIS-ONLY: read back, either is a verdict — "less satisfied than 80% of
+   people" — which is exactly what the climb is drawn to avoid. In no
+   application yet (ethics/mint2/amendment.md).
+     - WHAT FOR. Whether feeling the body goes with a better sex life, and
+       whether the MINT's genital items (`MINT_SexS`) say more about it than
+       awareness of the body in general. In 360 women, noticing the body went
+       with more frequent orgasms, alone and with a partner, and trusting it
+       with more satisfying ones (Dixon, Poerio, Rieger & Klabunde, 2024,
+       Brain Sciences 14(12), 1236), on the MAIA-2, which has no genital scale.
+     - NOT THEIR MEASURE. They asked an adapted Female Orgasm Scale: five ways
+       of having one, each as a percentage of the time, and satisfaction with
+       orgasms rather than with a sex life, all of it twice, alone and with a
+       partner. One item each here, and of their two outcomes at once (below),
+       so nothing is to be pooled with theirs, though the metric is.
+     - A REALLY SATISFYING ORGASM, AND NOT ANY (28 December 2026, the author's
+       idea, the level being long already): "I have a really satisfying
+       orgasm", so that one answer holds how often and how good. Asked of any
+       orgasm, the items are nearly a constant in men, and depend on a partner
+       as much as on a body; asked apart, frequency and satisfaction are
+       Dixon's two by two, four items for two. The share of the times is kept
+       because it is counted in occasions, where a rating of satisfaction
+       moves with what somebody has come to expect. What it costs:
+         - A LOW ANSWER DOES NOT SAY WHICH, few orgasms or poor ones, and
+           theirs came apart (noticing with how often, trusting with how
+           good), which these cannot show.
+         - IT IS PROBABLY NOT THE SAME QUESTION TO EVERYBODY: mostly whether
+           there is one for women with a partner, mostly how good it is for
+           men. So read it within a sex before across them.
+         - NO CROWD ASKED IT. Frederick's and Garcia's (below) counted any
+           orgasm, so they are a ceiling for these answers and no norm.
+       "REALLY", the author's choice the same day, over "a satisfying orgasm"
+       alone: that can be read as a word for any orgasm, which would leave men
+       where they were and give up the published crowds for nothing. "Really"
+       sets the bar higher for everybody (as "easily" and "enough" do for the
+       Imagination). What it costs is a vaguer word, each person's bar being
+       their own. To look at first: whether men spread out.
+     - A LINE AND NOT FIVE STEPS (28 December 2026, the day the items were
+       written and before anybody answered them). Never / Rarely / About half
+       the time / Usually / Always had nowhere between rarely and half, which
+       is where women's answers with a partner are thickest (a mean of 44% of
+       the time in Dixon et al., against 65% alone), and put nearly every man
+       on its last two steps (95% of heterosexual men usually or always,
+       against 65% of heterosexual women: Frederick, St. John, Garcia & Lloyd,
+       2018, Archives of Sexual Behavior 47, 273-288), told apart by little
+       more than how literally somebody reads "always". And what is looked for
+       is small (the MAIA-2 with frequency, r = .17 alone and .23 with a
+       partner, on five such percentages averaged), so one item cannot afford
+       to be coarse as well. A share of the times is what the question asks
+       for: it tells 90 from 100, and solo less partnered is a gap in points.
+       Garcia, Lloyd, Wallen & Fisher (2014, Journal of Sexual Medicine 11(11),
+       2645-2652) asked singles for the share of the times with a familiar
+       partner, typed as a percentage, of any orgasm; its Table 1 is the
+       nearest crowd there is. What it
+       gives up: a step named in words means more nearly the same thing to two
+       people than a point on a line, and the answers will heap on the round
+       numbers.
+     - ONE ITEM of satisfaction is a rough measure: in Mark et al. (2014,
+       Journal of Sex Research) a single item agreed with the scales and was
+       the one not shown to be stable over two months. The scales, if it earns
+       more room: the GMSEX (Lawrance & Byers, 1995: five bipolar adjectives,
+       good-bad, pleasant-unpleasant… — each a slider), the best of theirs, or
+       the NSSS-S (Štulhofer et al., 2010, twelve items).
+     - THE ORGASM ITEMS may still tell women apart more than men, most men
+       being near the top of both when any orgasm is asked about; "really
+       satisfying" is there to change that (above).
+     - OVER WHAT TIME. Satisfaction is about a life as it is now, so it keeps
+       Natsal's past year. An orgasm is asked about for how a body usually
+       answers, so it is asked "in general": the MINT's own frame, which it is
+       there to be set against, and a lifetime's, as the partner counts are.
+       Weighed and left: the past year (nobody counts a year, and it loses
+       whoever has had partners and none lately); the past four weeks, the
+       clinical scales' (many people will have had no partnered sex, and it
+       reads a state); the last time (one occasion says little about a
+       person); and the last few times, the runner-up (concrete, but mostly
+       about the partner somebody has now). What it costs: somebody whose sex
+       life has changed picks which stretch of it to answer for.
+     - TO HOLD CONSTANT: antidepressants, which commonly get in the way of an
+       orgasm and are asked about on Mood & Health (`Psychiatric_Treatment`).
+     - STILL TO FIND: Natsal-3's share of people on each step of the
+       satisfaction item, for a British crowd to check the sample against.
 
    THE LIKING CUES, what was tried and taken out (September 2026):
 
@@ -1295,7 +1658,8 @@ defineBlock("sex", [
 
    Why this. The grid is (3)'s one press with (4)'s two scales: three
    columns of appeal by four rows of experience, twelve cells, each a
-   recognisable person and every one an honest answer. "I'm fine with it" is
+   recognisable person and every one an honest answer. "I'm fine with it"
+   ("I'm open to it" since December 2026) is
    the missing row, and the inconsistent cells — turned on and never done,
    not for me and done many times — are the ones worth having, which is the
    opposite of the scenarios' worry that a pair in view is answered
@@ -1304,9 +1668,23 @@ defineBlock("sex", [
    with both words in it. The sided kinks are two items each, so Role comes
    out as two scores rather than one line with the switch and the indifferent
    on the same point. Read back: the count, the crowd, how many of the count
-   have been lived, and never which. In the file for the analysis and nowhere on
-   screen: the accommodating count (fine with it, done), done without wanting
-   (not for me, many times), Role, and a skip told from a no.
+   have been lived, and never which. In the file for the analysis and nowhere on screen: the accommodating count (open
+   to it, done), done without wanting (not for me, many times), Role, and a skip told from a no.
+
+   WHAT THE SCORE COUNTS (December 2026). Turn-ons and nothing else, for now.
+   Weighting the columns was considered after two pilots came out lower than
+   they expected (half a point, say, for being open to a thing) and left for
+   three reasons. Most of the surprise was the norm's doing, which is rebuilt.
+   A half point makes a tolerant person a kinky one: open to all twenty-four
+   and turned on by none, they would come out kinkier than about 90% of
+   people. And nobody knows how often people answer "I'm open to it", the BKS
+   having no such answer, so a weighted score would have no crowd to stand
+   among. The lukewarm answers are said nowhere on screen: a line under the
+   count ("You are open to 12 more") was tried and taken out by the author the
+   same day. The file keeps the words, so any weighting can be tried
+   on the app's own answers once there are enough of them; in the BKS, half a
+   point for a lukewarm rating ranks people nearly as the turn-ons alone do
+   (rho .97).
 
    THE LIST (September 2026) is a ladder: a rung or two in every band of
    prevalence, from rough sex (~75%) to objectification (~8%), so that the

@@ -2,7 +2,7 @@
 for the preview card that sets it beside the level's name (kinks.png for
 sexuality.html, wheel.png for archetypes.html, soma.png for mint.html,
 notes.png for lovecraftian.html, robots.png for bait.html, chameleon.png for
-lies.html, storm.png for emoreg.html).
+lies.html, storm.png for emoreg.html, web.png for character.html).
 
 A card's picture is either restated by hand (the opinions plane, a few dozen
 lines) or, where the figure is too much drawing to copy, taken from the app:
@@ -38,11 +38,11 @@ PAGE = "http://localhost:8123/?project=all"
 # changed or cropped; `wait`, how long the figure takes to settle (4 s if
 # unsaid).
 FIGURES = {
-    # Ten of the twenty-four turn somebody on, six of those lived out: a little
-    # kinkier than most, since "more vanilla than" runs off the card's edge.
+    # Six of the twenty-four turn somebody on, four of those lived out: a little
+    # kinkier than most.
     "kinks": {
         "run": ["kinks"],
-        "scores": {"Kinkiness": 10 / 24},
+        "scores": {"Kinkiness": 6 / 24},
         "answers": "kinks",
         "part": ".kinks__stage",
     },
@@ -124,6 +124,15 @@ FIGURES = {
         "answers": None,
         "part": ".result__chart--joint",
     },
+    # Character's six traits on their web, as somebody with a shape of their
+    # own: two well past the average and two inside it.
+    "web": {
+        "run": ["hexaco18"],
+        "charts": ["hexaco18"],
+        "scores": {"Humility": 4.2, "Emotionality": 2.9, "Sociability": 3.7, "Patience": 2.6, "Diligence": 3.4, "Curiosity": 4.4},
+        "answers": None,
+        "part": ".result__chart",
+    },
 }
 
 JS = r"""
@@ -153,14 +162,14 @@ async (figure) => {
     }
 
     // The kinks read their answers cell by cell: the first `on` items turned on,
-    // the first `lived` of those done, the rest fine but never done.
+    // the first four of those done, the rest not for them and never done.
     const answers = {}
     if (figure.answers === "kinks") {
         const items = dimensions.Kinkiness
         const cells = items[0].options.filter((one) => !one.custom)
-        const cell = (score, done) => cells.find((one) => one.score === score && (done ? one.down > 0 : one.down === 0))
+        const cell = (across, done) => cells.find((one) => one.across === across && (done ? one.down > 0 : one.down === 0))
         const on = Math.round(figure.scores.Kinkiness * items.length)
-        items.forEach((it, at) => (answers[it.key] = (at < on ? cell(1, at < 6) : cell(0, false)).value))
+        items.forEach((it, at) => (answers[it.key] = (at < on ? cell(2, at < 4) : cell(0, false)).value))
     }
 
     // The engine's own percentile: off the norm's distribution where it has one.

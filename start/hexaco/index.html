@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- A way into the test that opens on the Character level, with a preview of its own.
+     A crawler reads the tags below and runs no script, so a link to this page
+     unfurls with the level's card (assets/preview/character.jpg, photographed
+     from character.html by make.py there) rather than the test's; a person is
+     sent straight on to the test with ?start=hexaco, and whatever else the
+     link carried (?source=, ?pid=, ?project=, ?test=) goes with them, and a
+     ?start= of its own is kept behind this level. Nothing
+     of the app is loaded here. Like the root page, no og:url, on purpose; the
+     image's ?v= is raised whenever the picture changes, or the apps that cache
+     a preview by its address go on showing the old one. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Discover your personality profile · The Abyss Test</title>
+        <meta name="description" content="A new ultra-short scientific test of the Big Six character traits." />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="The Abyss Test" />
+        <meta property="og:title" content="Discover your personality profile · The Abyss Test" />
+        <meta property="og:description" content="A new ultra-short scientific test of the Big Six character traits. Research-grade measures, results in 5 minutes, entirely anonymous." />
+        <meta property="og:image" content="https://realitybendinglab.com/TestYourself/assets/preview/character.jpg?v=1" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="The Abyss: discover your personality profile. A web of six personality traits, from Humility to Curiosity" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script>
+            const query = new URLSearchParams(location.search)
+            // This level first, then any the link names after it (`?start=` or its shorthand `?st=`): start/hexaco/?start=a,b is ?start=hexaco,a,b.
+            const after = (query.get("start") || query.get("st") || "").split(",").filter((name) => name && name !== "hexaco")
+            query.delete("st")
+            query.set("start", ["hexaco"].concat(after).join(","))
+            location.replace("../../?" + query.toString())
+        </script>
+        <style>
+            body {
+                margin: 0;
+                min-height: 100vh;
+                display: grid;
+                place-items: center;
+                background: #05070d;
+                color: #d2d8e7;
+                font-family: ui-sans-serif, system-ui, sans-serif;
+            }
+
+            a {
+                color: #f3e3c3;
+            }
+        </style>
+    </head>
+    <body>
+        <p><a href="../../?start=hexaco">Take the Abyss Test</a></p>
+    </body>
+</html>

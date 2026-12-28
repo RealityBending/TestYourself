@@ -145,6 +145,7 @@ the file it will be built in (the BAIT's relationship items into `content/block_
 | Humour                 | Being funny, dark humour                                       |                                                                                                                                                               |                                                                                                                  |
 | Cognition              | Wordsum                                                        | A short vocabulary test, heavily g-loaded ([thread](https://x.com/cremieuxrecueil/status/2098586478443901419?s=20))                                           | ICAR-16 (How You Think)                                                                                          |
 | Cognition              | Imagery across the senses                                      | Short form of the PSIQ                                                                                                                                        |                                                                                                                  |
+| Cognition              | Mind wandering and imagination                                 | How often the mind drifts, where it goes and how real what it makes feels. A level of its own: see below                                                      | MW-S pair (Mind & Heart), HiTOP-BR's Unusual Experiences (Mood & Health), arousal by imagination (Sexuality)     |
 | Cognition              | Sensory sensitivity                                            | Visual especially: it predicts everything                                                                                                                     |                                                                                                                  |
 | Cognition              | Obsessive-compulsive beliefs                                   | Perfectionism, intolerance of uncertainty, control of thoughts                                                                                                |                                                                                                                  |
 | Cognition              | Cross-modal correspondences                                    |                                                                                                                                                               |                                                                                                                  |
@@ -169,8 +170,7 @@ the file it will be built in (the BAIT's relationship items into `content/block_
 | Family and work        | Relationship status and satisfaction                           |                                                                                                                                                               |                                                                                                                  |
 | Family and work        | Dependents                                                     |                                                                                                                                                               |                                                                                                                  |
 | Family and work        | Occupation and job satisfaction                                | Would let `gjs` (in `content/block_UNUSED.js`) be asked, which waits on an employment item                                                                    |                                                                                                                  |
-| Sexuality              | Sex-life satisfaction                                          | The WHO scales cover many life domains, this among them, and are short                                                                                        |                                                                                                                  |
-| Sexuality              | Sexual difficulties                                            | Sexology: desire, arousal, orgasm, pain. In the `sex` block?                                                                                                  | SIS/SES-SF's Inhibition: Performance (Sexuality)                                                                 |
+| Sexuality              | Sexual difficulties                                            | Sexology: desire, arousal, orgasm, pain. In the `sex` block?                                                                                                  | SIS/SES-SF's Inhibition: Performance and the two orgasm items (Sexuality)                                        |
 | Self and others        | Attachment style                                               |                                                                                                                                                               |                                                                                                                  |
 | Self and others        | Empathy                                                        |                                                                                                                                                               |                                                                                                                  |
 | Self and others        | Peripersonal space                                             | We made an avatar task for this a while back                                                                                                                  |                                                                                                                  |
@@ -329,8 +329,9 @@ is from memory: check before citing.
     a song that turns out written by AI. Beside it, how far fiction gets in regardless: transportation (Green & Brock,
     2000) or the IRI's Fantasy scale (Davis, 1983). The two crossed are the paradox of fiction as a profile, moved by
     stories and untroubled by fakes at one corner, moved by nothing unreal at another.
-  - **Its task** is in the test already: FakeGen's paintings (`content/block_fakegen.js`), each shown as an original, a
-    forgery or AI-generated. Asked in the same run, they say whether the penalty somebody reports is the one they show.
+  - **Its task** is in the test already: FakeGen's images (`content/block_fakegen.js`: paintings, faces, scenes and
+    couples), each shown as an original, a copy or an edited or staged image, or AI-generated. Asked in the same run,
+    they say whether the penalty somebody reports is the one they show.
   - **What reality is**: a few custom items on naive realism (the world is as I see it), the simulation hypothesis and
     whether a character, a historical figure or a number is real, which is **Which Philosopher**'s ground too
     (Pop-Culture Hooks).
@@ -361,6 +362,26 @@ is from memory: check before citing.
   standing on a disorder. Denial is nobody's flattering answer, so its items want wording as what it does for somebody
   rather than what it fails to face. And a budget: five strategies of three items, eight on presence and its loss, five
   on the simulation penalty and four on transportation are 32 before anything on imagery, dreams or beliefs.
+
+**Mind wandering and imagination**, probably a level of its own (December 2026): what the mind does when nothing is asked of
+it, and how real what it makes feels. The run has two items on the first and next to nothing on the second. Partly from
+memory: check before citing.
+
+- *How often it drifts*: the MW-S and the MW-D (Carriere et al., 2013; four items each), the mind wandering off by itself
+  against being let go on purpose. Mind & Heart asks two of the MW-S's four: they would move here rather than be asked twice.
+- *Where it goes*: pleasant and inventive, or guilt and failure, as the SIPI has it (Huba et al., 1982; 45 items, so a few of
+  each), and how much of it is about other people (Poerio et al., 2015: daydreams about somebody loved went with more
+  happiness, love and connection).
+- *How real it feels*: how vivid (the PSIQ, above), how easily taken afterwards for something that happened, and how far it
+  moves the body and the feelings as the real thing would. Fantasy proneness (above) is near it; the rest is probably custom.
+- *When it takes over*: maladaptive daydreaming (the MDS-16, or its five-item form; Soffer-Dudek & Oh, 2024). A symptom
+  measure, so never read back as a standing on a disorder.
+- *What it would find out*: whether drifting, vividness and realness are one thing or three; whether an imagination that
+  feels real goes with feeling the body (the MINT); and whether being aroused by one's own imagination (Sexuality) is a
+  matter of desire or of imagination.
+- *Where it stops*: **Sense of reality**, above, already plans "Perceived or imagined" and "Escape into the unreal", so the two
+  want deciding together: this one what the mind makes, that one how it judges what is real. Dreams stay with Sleep.
+- *Before it goes in*: in no ethics application.
 
 **The unknown**, a possible level of its own: what somebody does with not knowing. A gap in what you know is uncomfortable
 (Loewenstein, 1994), and people differ in what they do about it — go after it, enjoy thinking it through, or want it closed
@@ -490,7 +511,7 @@ The literature below is from memory: check before citing.
     dominant, competent (Willis & Todorov, 2006; Oosterhof & Todorov, 2008) — and are mostly wrong (Todorov, 2017, *Face
     Value*). "This is what people assume about you before you speak" is a claim about impressions, which holds, rather
     than about character, which does not, so it needs no disclaimer, and it is the more useful thing to know.
-  - Each claim then set against what the person's other levels measured (Sociability, Patience and Honesty-Humility on
+  - Each claim then set against what the person's other levels measured (Sociability, Patience and Humility on
     Character, Pride if Light & Dark is asked): "your face says…, your answers say…". That comparison is the payoff, and
     what would be shared.
 - *The disclaimer and the vote*: a vote under each prediction is the star sign's Barnum probe again, and a line saying the
@@ -564,19 +585,45 @@ Nothing on screen carries a live trademark, the Hyborian Age's rule about "Conan
 ## General Profile Improvement
 
 Ideas for the whole-run web (the Profile panel and the last screen) and the card it is shared as, out of a pilot's feedback
-(October 2026). Parked, not started.
+(October 2026) and a look at the web and its data (December 2026). Not started: waiting for more data.
 
-- **A one-line summary beside the web.** The web is sixteen axes and says nothing in words; a sentence drawn from its
+**Why it matters.** Three of `mint`'s eleven scored levels put axes on the web (Brain-Body Axis 3, Character 6, The World
+3), so it stands at 3 of 12 at the end of the core, on a screen that never shows it. Of the 129 SONA runs that finished
+the core, 105 stopped there, and 20 of the 24 that went on finished every level.
+
+**What to wait for.** Whether the answers hold profiles (kinds of people) or a few higher dimensions over the twelve axes.
+Either would give the web fewer and clearer things to say, and a name for the whole. Only 20 runs have the whole web, and
+they chose to go on, so they are not everybody; a correlation settles at around 250 people (Schönbrodt & Perugini, 2013),
+and finding kinds of people may take more. `mint2` should bring them faster, with Character and The World planned for
+its core. The structure can be read off the raw scores, but placing somebody in it needs real norms, and nine of the twelve
+axes have invented ones. `data/collected/cleaning.qmd` (**Dimension correlations**) is where to watch it.
+
+**Axes.** The two to add are AI Enthusiasm and AI Apprehension: in the core, not sensitive and with real norms. Mind &
+Heart's overlap with Diligence and Emotionality, and their invented norms put most people at one end. On a phone the
+web's labels come out at about 6px, which wants mending before any axis is added.
+
+Ideas:
+
+- **The web where people choose**: on the screen that ends the core and at each fork, with each card saying what its level
+  would add ("+6 dimensions") and lighting those axes.
+- **A mark for every level**: a ring round the web, a piece a level, so that the levels kept off it (mood, politics) still
+  count, without a score.
+- **A sketch before the measure**: level 1's Extraversion and Emotional Stability drawn as rough points on Sociability and
+  Emotionality, which Character then replaces.
+- **Guess first**: placing yourself on an axis before its level, then seeing the gap. New questions, so it needs ethics.
+- **A one-line summary beside the web.** The web is twelve axes and says nothing in words; a sentence drawn from its
   shape ("Curious and steady, with a sharp eye for your own body") would be what a shared card is read for. It should be
   written from the two or three axes furthest from the average person, in the register of the level readings, and say
-  nothing on ground the web keeps off (mood, politics, sex). Worth doing first, since it costs no picture.
+  nothing on ground the web keeps off (mood, politics, sex). Worth doing first, since it costs no picture. It could grow
+  a clause a level, with a blank for what is still to come.
 - **Which character are you?** A pilot pasted their web into a chatbot and asked which pop-culture character it was,
   which is the identity-quiz hook the test is built round. Done here it would be a fixed set of character archetypes, each
   a profile on the web's axes, the nearest one named (the Hyborian heroes' nearest-corner rule), with a painted card of
   its own — never a live character's name or likeness, the Hyborian Age's rule about trademarks. Generated by a model at
   the end of the run it would want a server, a model call per run and a way of keeping what it says off the ground the web
-  keeps off, so a fixed set is the version that fits the page as it is.
-
+  keeps off, so a fixed set is the version that fits the page as it is. It could be played as a narrowing, silhouettes
+  dropping out level by level and the name coming only at the end. If the data show kinds of people, the set should be
+  built on those.
 - **A mandala for finishing the run.** One picture made from the person's own scores, unique to them and meant to
   be kept and shared, drawn ring by ring as the levels are finished — Jung's own frame, since his line is the creed on
   the landing page. Prototyped (October 2026) and parked in `js/figures/mandala.js`, which is on disk with no tag; its

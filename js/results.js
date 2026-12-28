@@ -940,7 +940,8 @@ function makeResults(engine) {
 
             // The sexuality level's volcano, drawn from the Desire items.
             // Never in the taste of the level (`teaser`, the way on and the
-            // fork cards): see the head of js/figures/volcano.js.
+            // fork cards), and nowhere while it is hidden (`results: false`):
+            // see the head of js/figures/volcano.js.
             if (name === volcano.VOLCANO_OF) {
                 if (teaser || !onLevel(dimensionsOf(name), level)) continue
                 if (!locked && volcano.declined()) {
@@ -1257,7 +1258,34 @@ function makeResults(engine) {
         return !!normOf(dimension)
     }
 
-    const PROFILE = dimensionOrder.filter(onProfile)
+    // The web's axes, clockwise from the top. Read off how the dimensions
+    // correlate in the answers collected, so that neighbours tend to stand high
+    // or low together and a shape has sides to it rather than spikes. Each
+    // questionnaire's stay side by side: an unfinished web joins only
+    // neighbouring axes, and a level's dimensions scattered round it would be
+    // loose points until the last level was done. Fixed, where the order
+    // written followed each run's own draw of levels, so that two people's webs
+    // can be laid side by side. `data/collected/cleaning.qmd` (**Dimension
+    // correlations**) reads this list, works out the best order on the runs so
+    // far and says when it is no longer this one. A dimension not named here
+    // comes after, in the order it is written in.
+    const WEB_ORDER = [
+        "Bodily Clarity",
+        "Bodily Awareness",
+        "Bodily Sensitivity",
+        "Curiosity",
+        "Patience",
+        "Humility",
+        "Diligence",
+        "Sociability",
+        "Emotionality",
+        "Alive",
+        "Safe",
+        "Enticing",
+    ]
+    const placeOnWeb = (dimension) => (WEB_ORDER.indexOf(dimension) === -1 ? WEB_ORDER.length : WEB_ORDER.indexOf(dimension))
+
+    const PROFILE = dimensionOrder.filter(onProfile).sort((one, two) => placeOnWeb(one) - placeOnWeb(two))
 
     // How much of the web is drawn: what the badge at the head of the shelf
     // fills its ring to. It is the same count the note under the web reads, so
@@ -1539,10 +1567,12 @@ function makeResults(engine) {
     //
     // **The link carries the level's scores and nothing else.** Every
     // dimension of the level that has a score goes in it, whether or not it
-    // is drawn, since a figure may read a dimension it does not name; no
-    // answer goes in it but the birth month, and a day standing in for the
-    // birthday on the same side of the cusp (`birthdayStandIn`), which is all
-    // the star sign needs. The visitor's page draws the level from them
+    // is drawn, since a figure may read a dimension it does not name. The
+    // exception is Desire while its volcano is hidden: nobody should pass on
+    // scores about their arousal that they were never shown. No answer goes in
+    // it but the birth month, and a day standing in for the birthday on the
+    // same side of the cusp (`birthdayStandIn`), which is all the star sign
+    // needs. The visitor's page draws the level from them
     // through the ordinary `renderResults`, with the engine told to read the
     // link's scores (`visit`) and with nothing on it that could be pressed:
     // no votes, no stars, no share of its own. The level is named by its
@@ -1563,8 +1593,10 @@ function makeResults(engine) {
     // shared one says where it came from, and is drawn as their results, not
     // somebody else's (`showLevelVisit`).
     function levelLink(level, own) {
+        const unseen = (name) => name === volcano.VOLCANO_OF && !dimensionsOf(name).length
         const pairs = dimensionOrder
             .filter((dimension) => dimensions[dimension][0].level === level && score(dimension) !== undefined)
+            .filter((dimension) => !unseen(dimensions[dimension][0].questionnaire))
             .map((dimension) => dimension + "~" + +score(dimension).toFixed(3))
         let link = location.origin + location.pathname + "?card=1&level=" + encodeURIComponent(ratingKey(level)) + "&s=" + encodeURIComponent(pairs.join(","))
 
@@ -1875,9 +1907,10 @@ function makeResults(engine) {
                 return crop(figureIn(stance.renderStance(false), "svg.stance__plane"), at[0], at[1], 140)
             }
             // The summit of the volcano: the cleft, what pools in it and
-            // whatever spills over its lips.
+            // whatever spills over its lips. Hidden, it leaves the badge to
+            // the kinks.
             if (name === volcano.VOLCANO_OF) {
-                if (!volcano.ready()) continue
+                if (!dimensionsOf(name).length || !volcano.ready()) continue
                 return crop(figureIn(volcano.renderVolcano(false)), volcano.VENT[0], volcano.VENT[1] + 36, 160)
             }
             // The person's band in the crowd, and its neighbours above and
@@ -2001,8 +2034,10 @@ function makeResults(engine) {
                     add(stance.STANCE_KEY, stance.STANCE_KEY)
                     add(stance.BELIEFS_KEY, stance.BELIEFS_KEY)
                 }
-            } else if (name === volcano.VOLCANO_OF) add(volcano.VOLCANO_KEY, volcano.VOLCANO_KEY)
-            else if (name === kinks.KINKS_OF) add(kinks.KINKS_KEY, kinks.KINKS_KEY)
+            } else if (name === volcano.VOLCANO_OF) {
+                // Hidden, it is never voted on.
+                if (dimensionsOf(name).length) add(volcano.VOLCANO_KEY, volcano.VOLCANO_KEY)
+            } else if (name === kinks.KINKS_OF) add(kinks.KINKS_KEY, kinks.KINKS_KEY)
             else if (name === balance.BALANCE_OF) add(balance.BALANCE_KEY, balance.BALANCE_KEY)
             else if (name === chameleon.CHAMELEON_OF) add(chameleon.CHAMELEON_KEY, chameleon.CHAMELEON_KEY)
             else if (name === archetype.ARCHETYPE_OF) add(archetype.ARCHETYPE_KEY, archetype.ARCHETYPE_KEY)

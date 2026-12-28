@@ -69,6 +69,15 @@ The model to hold in your head; the detail is in the code each line names.
   read without norms on purpose (`dimensionsIn`). `percentile()` is the one place a standing is
   worked out.
 
+## Where this is heading: the general profile
+
+The whole-run web (`PROFILE` in `results.js`) should say more about the person and be a reason to
+go on to the next level. Today it does little of either: most levels add nothing to it, and the
+screen where most people stop never shows it. **Wait for more data before redesigning it** (decided
+26 December 2026): the answers may hold profiles (kinds of people) or a few higher dimensions over
+its axes, and either would change what it should draw. The numbers, what to look for and the ideas
+so far are in `README.md`, **General Profile Improvement**.
+
 ## The studies
 
 What each project asks is its timeline in `content/timeline.js`.

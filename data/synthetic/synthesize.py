@@ -271,17 +271,35 @@ def worded(thing, answers):
     return thing.get("text")
 
 
+def listed(value):
+    """One thing or several, as a list."""
+    return value if isinstance(value, list) else [value]
+
+
+def waits_on(item):
+    """The keys of the items this one waits on (`showIf`), if any."""
+    return listed(item["showIf"]["key"]) if item.get("showIf") else []
+
+
 def shown(item, answers):
-    """Whether an item waiting on another (`showIf`) is asked, given the answers so far."""
+    """Whether an item waiting on others (`showIf`) is asked, given the answers
+    so far: `shown()` in js/app.js. `is` opens it on any of these values, `isnt`
+    on any typed answer but these words."""
     if not item.get("showIf"):
         return True
-    given = answers.get(item["showIf"]["key"])
-    if given is None:
-        return False
-    chosen = given if isinstance(given, list) else [given]
-    wanted = item["showIf"]["is"]
-    wanted = wanted if isinstance(wanted, list) else [wanted]
-    return any(one in chosen for one in wanted)
+    unwanted = item["showIf"].get("isnt")
+    for key in waits_on(item):
+        given = answers.get(key)
+        if given is None:
+            continue
+        chosen = listed(given)
+        if unwanted:
+            bare = [re.sub(r"^[\W_]+|[\W_]+$", "", str(one).lower()) for one in chosen]
+            if not any(one in unwanted for one in bare):
+                return True
+        elif any(one in chosen for one in listed(item["showIf"]["is"])):
+            return True
+    return False
 
 
 def asked(book):
@@ -387,7 +405,8 @@ def dealt(book, rng):
 
     def settle(group):
         here = {item["key"] for item in group}
-        follows = lambda item: bool(item.get("showIf")) and item["showIf"]["key"] in here
+        # One waiting on several items keeps its written place, as in the app.
+        follows = lambda item: len(waits_on(item)) == 1 and waits_on(item)[0] in here
         heads = [item for item in group if not follows(item)]
         moving = [item for item in heads if item.get("shuffle")]
         rng.shuffle(moving)
@@ -396,7 +415,7 @@ def dealt(book, rng):
         def place(item):
             out.append(item)
             for after in group:
-                if follows(after) and after["showIf"]["key"] == item["key"]:
+                if follows(after) and waits_on(after) == [item["key"]]:
                     place(after)
 
         for item in heads:
@@ -544,7 +563,7 @@ def for_model(book, persona):
         # discipline, after an education); one waiting on the model's own
         # answer (a country typed under "Other", the psychiatric treatments)
         # is asked, and pruned afterwards if that answer closed it.
-        if item.get("showIf") and item["showIf"]["key"] in persona["answers"] and not shown(item, persona["answers"]):
+        if waits_on(item) and all(key in persona["answers"] for key in waits_on(item)) and not shown(item, persona["answers"]):
             continue
         items.append(item)
     return items
@@ -624,11 +643,13 @@ def render_items(book, persona):
             scale = scale_of(item)
             out.append(f"\nAnswer with {scale}.")
         line = f"- {number[item['key']]}: {plain(worded(item, {}))}"
-        waits = (item.get("showIf") or {}).get("key")
-        if waits in number:
-            opens = item["showIf"]["is"] if isinstance(item["showIf"]["is"], list) else [item["showIf"]["is"]]
-            words = " or ".join(f"'{plain(o.get('text') or str(o['value']))}'" for o in by_key[waits]["options"] if o["value"] in opens)
-            line += f" (only if you answered {words} to {number[waits]}; otherwise null)"
+        waits = [key for key in waits_on(item) if key in number]
+        if waits and item["showIf"].get("isnt"):
+            line += f" (only if your answer to {' or '.join(number[key] for key in waits)} is more than none; otherwise null)"
+        elif waits:
+            opens = listed(item["showIf"]["is"])
+            words = " or ".join(f"'{plain(o.get('text') or str(o['value']))}'" for o in by_key[waits[0]]["options"] if o["value"] in opens)
+            line += f" (only if you answered {words} to {number[waits[0]]}; otherwise null)"
         out.append(line)
     return shown, "\n".join(out)
 

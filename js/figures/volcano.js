@@ -5,6 +5,11 @@
    (September 2026); NOTES, DESIRE, in content/block_sex.js, holds the
    thinking it came out of.
 
+   HIDDEN since 24 December 2026, by `results: false` on `sisses`: the
+   questions are asked and read back by nothing. Taking that line out
+   brings back the section, the badge, the vote and the scores in a shared
+   link. Why it went is in the same NOTES.
+
    An island volcano rising out of the sea at dusk, cut through so that its
    insides show: the magma chamber in the crust under the seabed, the conduit
    up through the cone, and a cleft at the summit it comes out of. Above the
@@ -13,9 +18,12 @@
 
    ONE CHANNEL, ONE THING, and nothing else moves:
 
-     Sexual Excitation                 the colour of the magma, dull red to
-                                       white-hot — in the chamber, the
-                                       conduit and whatever spills
+     Sexual Excitation                 the colour of the lava, dull red to
+                                       white-hot — in the conduit, the cleft
+                                       and whatever spills
+     Sexual Excitation: Imagination    the colour of the chamber deep under
+                                       it, on the same scale: what goes on
+                                       below, with nobody there to see it
      Sexual Inhibition: Performance    the width of the conduit, wide open to
                                        a thread
      Sexual Inhibition: Consequences   how far lava spills down the slopes,
@@ -25,7 +33,8 @@
    cleft included, which is the same for everybody: a shape that grew or
    shrank with the answers would be read as a body, and ranked. Each channel
    is a standing against the SIS/SES-SF's published norms, pooled over the
-   sexes (the block file says whose), rather than a reach along the scale:
+   sexes (the block file says whose; the Imagination's is an estimate, and is
+   called one under the strips), rather than a reach along the scale:
    the Consequences scale sits high for nearly everybody, and as a reach
    nearly every volcano would spill nothing.
 
@@ -43,8 +52,10 @@
    face of the cone, the crust in beds under the seabed, and a thin plume of
    steam leaning off the cleft — a quiet volcano breathes too, so the cool
    end is dormant and not dead. What looks warmer or cooler in the scene (the
-   warmth round the chamber, the light over the cleft) is the magma's colour
-   and nothing else. The loops (steam, the melt rising and turning over, a
+   warmth round the chamber, the light over the cleft) is the colour of what it
+   comes from and nothing else. The two colours meet at the foot of the
+   conduit, over a short stretch, so that a cool chamber under hot lava (or the
+   other way round) is one body of melt and not two. The loops (steam, the melt rising and turning over, a
    few stars, the glitter, the surf, the boat) are held at their first frame
    by a sealed card, as the sea's are.
 
@@ -82,20 +93,33 @@ function makeVolcano(shared) {
     const VOLCANO_OF = "sisses"
     const VOLCANO_KEY = "Desire" // the vote on the figure
 
-    // The three dimensions, each with the channel it drives and the words on
-    // its bar. `key` names the value in a scene; the colour is the bar's own.
+    // The four dimensions, each with the channel it drives and the words on
+    // its bar. `key` names the value in a scene; the colour is the bar's own,
+    // and `magma` marks the two whose crowd shades from cool to white-hot.
     const CHANNELS = [
         {
             key: "heat",
             dimension: "Sexual Excitation",
             name: "Heat",
             colour: "#f08a3c",
-            what: "How readily you are turned on. It is the colour of the magma: dull red for a slow warm-up, white-hot for a quick one.",
+            magma: true,
+            what: "How readily other people turn you on: a look, a touch, a flirtation. It is the colour of the lava as it rises and spills: dull red for a slow warm-up, white-hot for a quick one.",
             // The part of the picture it drives, said on hovering that part.
-            part: "The colour of the magma: your Heat",
+            part: "The colour of the rising lava: your Heat",
             // How the standing is said, above the average and below it.
             above: ["Heats up faster than ", " of people"],
             below: ["Heats up more slowly than ", " of people"],
+        },
+        {
+            key: "deep",
+            dimension: "Sexual Excitation: Imagination",
+            name: "Imagination",
+            colour: "#ee7d92",
+            magma: true,
+            what: "How readily your own mind turns you on, with nobody there: a fantasy, a memory, a thought. It is the colour of the chamber deep below: dull red for a slow warm-up, white-hot for a quick one.",
+            part: "The colour of the chamber deep below: your Imagination",
+            above: ["More aroused by imagination than ", " of people"],
+            below: ["Less aroused by imagination than ", " of people"],
         },
         {
             key: "narrow",
@@ -112,7 +136,7 @@ function makeVolcano(shared) {
             dimension: "Sexual Inhibition: Consequences",
             name: "Caution",
             colour: "#b7a6d8",
-            what: "How much the chance of being seen or caught, or a risk to your health, holds your arousal back. It is how far the lava spills down the slopes.",
+            what: "How much the chance of being seen or walked in on holds your arousal back. It is how far the lava spills down the slopes.",
             part: "How far the lava spills down the slopes: your Caution",
             above: ["More cautious than ", " of people"],
             below: ["Less cautious than ", " of people"],
@@ -120,8 +144,8 @@ function makeVolcano(shared) {
     ]
 
     // The two ends drawn small under the person's own volcano.
-    const COOL = { heat: 0.06, narrow: 0.92, hold: 0.95 }
-    const HOT = { heat: 0.96, narrow: 0.06, hold: 0.04 }
+    const COOL = { heat: 0.06, deep: 0.06, narrow: 0.92, hold: 0.95 }
+    const HOT = { heat: 0.96, deep: 0.96, narrow: 0.06, hold: 0.04 }
 
     // The magma, cool to hot.
     const EMBER = "#5a1712"
@@ -143,12 +167,17 @@ function makeVolcano(shared) {
         "M 60 300 C 180 292, 236 160, 286 110 C 296 100, 308 98, 320 114 C 332 98, 344 100, 354 110 C 404 160, 460 292, 580 300 Z"
     // The conduit, from the top of the chamber to the cleft.
     const CONDUIT = "M 320 326 C 312 262, 330 190, 320 116"
+    // Where along it the chamber's colour gives way to the lava's.
+    const FOOT = [322, 272]
     // The chamber, a body of melt rather than a disc: one shape for everybody,
     // like the cone, with a lobe either side where it has pushed into the
     // crust.
     const CHAMBER =
         "M 206 356 C 196 340, 226 330, 256 332 C 276 322, 300 320, 320 320 C 344 320, 372 324, 390 332 " +
         "C 420 330, 446 340, 436 358 C 428 374, 390 384, 336 384 C 300 386, 262 384, 236 376 C 218 370, 210 364, 206 356 Z"
+    // A ring round the mouth, where the lava shows its colour best: what lights
+    // and what the pointer finds for the Heat.
+    const MOUTH = "M 284 106 A 36 24 0 1 1 356 106 A 36 24 0 1 1 284 106 Z"
     // The right flank, as the two cubics it is drawn with: over the lip of
     // the cleft, then down to the foot. The left is its mirror.
     const LIP = [[320, 114], [332, 98], [344, 100], [354, 110]]
@@ -191,7 +220,7 @@ function makeVolcano(shared) {
     }
 
     // Whether the questions were answered and too many of a channel's
-    // declined to draw it: the volcano wants all three, so one is enough.
+    // declined to draw it: the volcano wants all four, so one is enough.
     function declined() {
         return CHANNELS.some((channel) => known(channel.dimension) && shared.declined(channel.dimension))
     }
@@ -322,7 +351,7 @@ function makeVolcano(shared) {
         return gradient
     }
 
-    function defs(id, colour) {
+    function defs(id, colour, deep) {
         const holder = draw("defs", {})
         const linear = (name, list) => holder.appendChild(stops(draw("linearGradient", { id: id + "-" + name, x1: 0, y1: 0, x2: 0, y2: 1 }), list))
         const radial = (name, list, at) => holder.appendChild(stops(draw("radialGradient", Object.assign({ id: id + "-" + name }, at)), list))
@@ -353,11 +382,19 @@ function makeVolcano(shared) {
         ])
         // The chamber, lit from its middle: the one colour, lighter and
         // darker, so that it reads as a body of melt and not a flat shape.
-        radial("melt", [[0, mix(colour, "#ffffff", 0.35)], [0.55, colour], [1, mix(colour, "#000000", 0.4)]], { cx: 0.5, cy: 0.4, r: 0.62 })
-        // What the melt warms round it, and the light over the cleft. Both
-        // are the magma's colour and nothing else, so they say only what the
-        // colour says.
-        radial("warmth", [[0, colour, 0.45], [0.6, colour, 0.12], [1, colour, 0]], { cx: 0.5, cy: 0.5, r: 0.5 })
+        radial("melt", [[0, mix(deep, "#ffffff", 0.35)], [0.55, deep], [1, mix(deep, "#000000", 0.4)]], { cx: 0.5, cy: 0.4, r: 0.62 })
+        // The conduit's strokes, the chamber's colour at the foot turning into
+        // the lava's a little way up. In the scene's units, since a stroke
+        // this near to upright has next to no box of its own to measure in.
+        const rising = (name, from, to) =>
+            holder.appendChild(stops(draw("linearGradient", { id: id + "-" + name, gradientUnits: "userSpaceOnUse", x1: 0, y1: FOOT[0], x2: 0, y2: FOOT[1] }), [[0, from], [1, to]]))
+        rising("wall", rim(deep), rim(colour))
+        rising("rise", deep, colour)
+        rising("core", mix(deep, "#ffffff", 0.35), mix(colour, "#ffffff", 0.35))
+        // What the melt warms round it, and the light over the cleft. Each
+        // is the colour of what it comes from and nothing else, so they say
+        // only what the colours say.
+        radial("warmth", [[0, deep, 0.45], [0.6, deep, 0.12], [1, deep, 0]], { cx: 0.5, cy: 0.5, r: 0.5 })
         radial("halo", [[0, colour, 0.55], [0.5, colour, 0.16], [1, colour, 0]], { cx: 0.5, cy: 0.5, r: 0.5 })
         radial("vignette", [[0.6, "#000000", 0], [1, "#000000", 0.38]], { cx: 0.5, cy: 0.5, r: 0.72 })
         // The moon, a crescent cut out of a disc.
@@ -519,11 +556,11 @@ function makeVolcano(shared) {
         }
     }
 
-    // The magma: the warmth it gives the crust round it, the chamber, the
-    // conduit as wide as the Performance brake leaves it, running up in a
-    // slow current, the pool in the cleft and the light over it — all the one
-    // colour.
-    function melt(into, id, colour, narrow) {
+    // The magma: the chamber and the warmth it gives the crust round it, in
+    // the Imagination's colour (`deep`); the conduit, as wide as the
+    // Performance brake leaves it, running up in a slow current, the pool in
+    // the cleft and the light over it, in the Heat's.
+    function melt(into, id, colour, deep, narrow) {
         const width = NARROWEST + (1 - narrow) * (WIDEST - NARROWEST)
         into.appendChild(draw("ellipse", { cx: 320, cy: 354, rx: 190, ry: 62, fill: "url(#" + id + "-warmth)" }))
         into.appendChild(draw("ellipse", { cx: VENT[0], cy: VENT[1] - 8, rx: 70, ry: 44, fill: "url(#" + id + "-halo)" }))
@@ -535,14 +572,14 @@ function makeVolcano(shared) {
         into.appendChild(draw("path", { d: CONDUIT, fill: "none", stroke: "#1b100c", "stroke-width": width + 5, "stroke-linecap": "round", opacity: 0.9 }))
 
         const glow = into.appendChild(draw("g", { class: "volcano__glow", filter: "url(#" + id + "-glow)", opacity: 0.7 }))
-        glow.appendChild(draw("path", { d: CHAMBER, fill: colour }))
-        glow.appendChild(draw("path", { d: CONDUIT, fill: "none", stroke: colour, "stroke-width": width + 6, "stroke-linecap": "round" }))
+        glow.appendChild(draw("path", { d: CHAMBER, fill: deep }))
+        glow.appendChild(draw("path", { d: CONDUIT, fill: "none", stroke: "url(#" + id + "-rise)", "stroke-width": width + 6, "stroke-linecap": "round" }))
 
         // Darker at the walls, where it cools against the rock, hottest
         // down the middle.
-        into.appendChild(draw("path", { class: "volcano__conduit", d: CONDUIT, fill: "none", stroke: rim(colour), "stroke-width": width, "stroke-linecap": "round" }))
-        into.appendChild(draw("path", { d: CONDUIT, fill: "none", stroke: colour, "stroke-width": Math.max(1.5, width * 0.62), "stroke-linecap": "round" }))
-        into.appendChild(draw("path", { d: CONDUIT, fill: "none", stroke: mix(colour, "#ffffff", 0.35), "stroke-width": Math.max(0.8, Math.min(3, width * 0.16)), "stroke-linecap": "round", opacity: 0.8 }))
+        into.appendChild(draw("path", { class: "volcano__conduit", d: CONDUIT, fill: "none", stroke: "url(#" + id + "-wall)", "stroke-width": width, "stroke-linecap": "round" }))
+        into.appendChild(draw("path", { d: CONDUIT, fill: "none", stroke: "url(#" + id + "-rise)", "stroke-width": Math.max(1.5, width * 0.62), "stroke-linecap": "round" }))
+        into.appendChild(draw("path", { d: CONDUIT, fill: "none", stroke: "url(#" + id + "-core)", "stroke-width": Math.max(0.8, Math.min(3, width * 0.16)), "stroke-linecap": "round", opacity: 0.8 }))
         into.appendChild(
             draw("path", {
                 class: "volcano__rising",
@@ -556,10 +593,10 @@ function makeVolcano(shared) {
             }),
         )
         // The chamber over the foot of the conduit, which rises out of it.
-        into.appendChild(draw("path", { d: CHAMBER, fill: "url(#" + id + "-melt)", stroke: mix(colour, "#000000", 0.45), "stroke-width": 1.2 }))
+        into.appendChild(draw("path", { d: CHAMBER, fill: "url(#" + id + "-melt)", stroke: mix(deep, "#000000", 0.45), "stroke-width": 1.2 }))
         // Currents turning in the chamber, lighter than the melt.
         for (const d of ["M 236 360 C 262 344, 300 346, 316 358", "M 330 350 C 356 340, 392 342, 414 356", "M 270 372 C 300 366, 344 366, 372 374"]) {
-            into.appendChild(draw("path", { class: "volcano__current", d: d, fill: "none", stroke: mix(colour, "#ffffff", 0.45), "stroke-width": 1.2, "stroke-linecap": "round", "stroke-dasharray": "18 10", opacity: 0.3 }))
+            into.appendChild(draw("path", { class: "volcano__current", d: d, fill: "none", stroke: mix(deep, "#ffffff", 0.45), "stroke-width": 1.2, "stroke-linecap": "round", "stroke-dasharray": "18 10", opacity: 0.3 }))
         }
         into.appendChild(draw("ellipse", { cx: VENT[0], cy: VENT[1] - 1, rx: 12, ry: 3.8, fill: colour }))
         into.appendChild(draw("ellipse", { cx: VENT[0], cy: VENT[1] - 1.8, rx: 6, ry: 1.3, fill: mix(colour, "#ffffff", 0.5), opacity: 0.8 }))
@@ -678,11 +715,13 @@ function makeVolcano(shared) {
     }
 
     // What lights a part when it or its strip is hovered: the chamber's
-    // outline, and the whole course the lava could run down each flank, just
-    // outside it, so that a volcano with nothing spilling still shows what
-    // the channel is. Held at nothing until `data-lit` names it.
+    // outline, a ring round the mouth the lava comes out of, and the whole
+    // course the lava could run down each flank, just outside it, so that a
+    // volcano with nothing spilling still shows what the channel is. Held at
+    // nothing until `data-lit` names it.
     function traces(into) {
-        into.appendChild(draw("path", { class: "volcano__trace volcano__trace--heat", d: CHAMBER, fill: "none", stroke: "#fff3d6", "stroke-width": 1.6, "stroke-dasharray": "5 4" }))
+        into.appendChild(draw("path", { class: "volcano__trace volcano__trace--heat", d: MOUTH, fill: "none", stroke: "#fff3d6", "stroke-width": 1.6, "stroke-dasharray": "5 4" }))
+        into.appendChild(draw("path", { class: "volcano__trace volcano__trace--deep", d: CHAMBER, fill: "none", stroke: "#fff3d6", "stroke-width": 1.6, "stroke-dasharray": "5 4" }))
         const course = outside(COURSE, 12)
         for (const side of [course, mirrored(course)]) {
             into.appendChild(draw("path", { class: "volcano__trace volcano__trace--hold", d: line(side), fill: "none", stroke: "#fff3d6", "stroke-width": 1.6, "stroke-dasharray": "5 4", "stroke-linecap": "round" }))
@@ -691,8 +730,8 @@ function makeVolcano(shared) {
 
     // What the pointer finds: a wide invisible band over each part, since
     // the parts themselves can be a thread (the conduit at its narrowest) or
-    // nothing at all (a spill the brake holds back). The conduit is on top,
-    // where it crosses the chamber.
+    // nothing at all (a spill the brake holds back). The conduit is over the
+    // chamber where it crosses it, and the mouth over both it and the flanks.
     function hits(into) {
         const layer = into.appendChild(draw("g", { class: "volcano__hits" }))
         const band = (key, attributes) => {
@@ -701,24 +740,26 @@ function makeVolcano(shared) {
             return shape
         }
         for (const side of [COURSE, mirrored(COURSE)]) band("hold", { d: line(side), "stroke-width": 34, "stroke-linecap": "round" })
-        band("heat", { d: CHAMBER, fill: "rgba(0, 0, 0, 0)", "stroke-width": 12 })
+        band("deep", { d: CHAMBER, fill: "rgba(0, 0, 0, 0)", "stroke-width": 12 })
         band("narrow", { d: CONDUIT, "stroke-width": 34, "stroke-linecap": "round" })
+        band("heat", { d: MOUTH, fill: "rgba(0, 0, 0, 0)", "stroke-width": 6 })
     }
 
     function drawVolcano(chart, now, interactive) {
         const id = "volcano" + count++
         const colour = magma(now.heat)
+        const deep = magma(now.deep)
 
         chart.setAttribute("viewBox", "0 0 " + W + " " + H)
         chart.classList.add("volcano")
         chart.innerHTML = ""
-        chart.appendChild(defs(id, colour))
+        chart.appendChild(defs(id, colour, deep))
 
         const scene = chart.appendChild(draw("g", { "clip-path": "url(#" + id + "-clip)" }))
         backdrop(scene, id)
         steam(scene, id)
         cone(scene, id)
-        melt(scene, id, colour, now.narrow)
+        melt(scene, id, colour, deep, now.narrow)
         traces(scene)
         spill(scene, id, colour, now.hold)
 
@@ -756,8 +797,24 @@ function makeVolcano(shared) {
     }
 
     // Who the crowd is, said under the strips. The norms are Carpenter et
-    // al.'s (2010) students, pooled over the sexes (the block file says more).
-    const CROWD = "Compared with {n} university students who answered the same questions"
+    // al.'s (2010) students, pooled over the sexes (the block file says more),
+    // but for a channel whose norm has no `n`: nobody has answered its
+    // questions yet, and it is said to be set against an estimate.
+    const listed = (names) => (names.length > 1 ? names.slice(0, -1).join(", ") + " and " : "") + names[names.length - 1]
+
+    function crowdLine() {
+        const from = (channel) => (normOf(channel.dimension) || {}).n
+        const counted = CHANNELS.filter(from)
+        const guessed = CHANNELS.filter((channel) => !from(channel))
+        const said = []
+        if (counted.length) {
+            const n = from(counted[0]).toLocaleString("en-GB")
+            const who = guessed.length ? listed(counted.map((channel) => channel.name)) + (counted.length > 1 ? " are compared" : " is compared") : "Compared"
+            said.push(who + " with " + n + " university students who answered similar questions")
+        }
+        if (guessed.length) said.push(listed(guessed.map((channel) => channel.name)) + (guessed.length > 1 ? " are" : " is") + " compared with an estimate until enough people have answered")
+        return said.join(". ")
+    }
 
     // Where a share of people falls on the standard normal: the curve's
     // cumulative, turned back by halving. Precise enough to place a line.
@@ -781,8 +838,9 @@ function makeVolcano(shared) {
     // The crowd a channel is read against, as the bell of the sample three
     // SDs either side of its mean: shaded as far as the person stands, so
     // the shaded part is the share the words give, the average ticked, and
-    // the person a gold line. The accelerator's crowd shades through the
-    // magma's own colours, cool to white-hot; each brake's is its colour.
+    // the person a gold line. The two crowds that are a colour in the picture
+    // shade through the magma's own, cool to white-hot; each brake's is its
+    // colour.
     const SPAN = 3
     const CW = 300
     const CH = 54
@@ -803,7 +861,7 @@ function makeVolcano(shared) {
         svg.classList.add("volcanoview__bell")
         const defs = svg.appendChild(draw("defs", {}))
         const fill = defs.appendChild(draw("linearGradient", { id: id + "-fill", x1: 0, y1: 0, x2: 1, y2: 0 }))
-        const shades = channel.key === "heat" ? [EMBER, LAVA, WHITE] : [mix(channel.colour, "#0b1020", 0.55), channel.colour]
+        const shades = channel.magma ? [EMBER, LAVA, WHITE] : [mix(channel.colour, "#0b1020", 0.55), channel.colour]
         shades.forEach((colour, i) => fill.appendChild(draw("stop", { offset: i / (shades.length - 1), "stop-color": colour })))
         const upTo = defs.appendChild(draw("clipPath", { id: id + "-upto" }))
         upTo.appendChild(draw("rect", { class: "volcanoview__upto", x: 0, y: 0, width: xOf(z).toFixed(1), height: CH }))
@@ -827,10 +885,7 @@ function makeVolcano(shared) {
         list.className = "volcanoview__crowds"
         const rows = list.appendChild(document.createElement("div"))
         rows.setAttribute("role", "list")
-        let n = 0
         for (const channel of CHANNELS) {
-            const norm = normOf(channel.dimension)
-            if (norm && norm.n) n = norm.n
             const centile = Math.min(99, Math.max(1, Math.round(now[channel.key] * 100)))
             const [lead, tail] = centile < 50 ? channel.below : channel.above
             const share = centile < 50 ? 100 - centile : centile
@@ -870,7 +925,7 @@ function makeVolcano(shared) {
             row.addEventListener("mouseleave", hideTip)
             row.addEventListener("blur", hideTip)
         }
-        if (n) list.appendChild(text("p", "volcanoview__who", CROWD.replace("{n}", n.toLocaleString("en-GB"))))
+        list.appendChild(text("p", "volcanoview__who", crowdLine()))
         return list
     }
 
@@ -927,9 +982,9 @@ function makeVolcano(shared) {
     }
 
     // A title, the person's own volcano at the width of the card, a line
-    // saying what it was drawn from, the three channels against the crowd, the two ends
-    // under a line of their own, and one question. Locked, the title and the
-    // scene alone.
+    // saying what it was drawn from, the four channels against the crowd, the
+    // two ends under a line of their own, and one question. Locked, the title
+    // and the scene alone.
     function renderVolcano(locked) {
         const all = document.createDocumentFragment()
         const now = scene(locked)
@@ -942,7 +997,7 @@ function makeVolcano(shared) {
         const stage = figureHolder(
             locked
                 ? "Blurred preview of the volcano your answers will draw"
-                : "A volcano in cross-section: the colour of its magma, the width of the channel it rises through, and how far lava spills down its slopes",
+                : "A volcano in cross-section: the colour of its lava and of the chamber it comes from, the width of the channel it rises through, and how far lava spills down its slopes",
             "result__chart--wide climbview__stage",
             locked,
         )
@@ -954,7 +1009,7 @@ function makeVolcano(shared) {
             text(
                 "p",
                 "climbview__note",
-                "This volcano is drawn from three dimensions that emerged through your answers: Heat, which is how readily you are turned on, and Focus and Caution, which are what can hold it back. There is no right or wrong profile, only different ones.",
+                "This volcano is drawn from four dimensions that emerged through your answers: Heat and Imagination, which are how readily other people and your own mind turn you on, and Focus and Caution, which are what can hold that back. There is no right or wrong profile, only different ones.",
             ),
         )
         const strips = crowds(now)
@@ -967,8 +1022,8 @@ function makeVolcano(shared) {
         others.appendChild(text("p", "climbview__note", "The same volcano drawn for two people with opposite answers. Most people are somewhere between them."))
         const ends = document.createElement("div")
         ends.className = "climbview__ends"
-        ends.appendChild(end(COOL, "Slow to warm, quick to hold back", "Low Heat, high Focus and Caution", "The same volcano drawn from low Heat and high Focus and Caution"))
-        ends.appendChild(end(HOT, "Quick to heat, slow to hold back", "High Heat, low Focus and Caution", "The same volcano drawn from high Heat and low Focus and Caution"))
+        ends.appendChild(end(COOL, "Slow to warm, quick to hold back", "Low Heat and Imagination, high Focus and Caution", "The same volcano drawn from low Heat and Imagination and high Focus and Caution"))
+        ends.appendChild(end(HOT, "Quick to heat, slow to hold back", "High Heat and Imagination, low Focus and Caution", "The same volcano drawn from high Heat and Imagination and low Focus and Caution"))
         others.appendChild(ends)
         all.appendChild(others)
 
