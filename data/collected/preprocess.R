@@ -34,6 +34,8 @@
 #      `item` records (one entry of `items[]` apiece). Those are put back into a
 #      container here by the rule the app stages them under: **the last frame,
 #      and the last record under each key**, in `order`. See **Where it goes**.
+#      The long answer of a task in a frame (FakeGen's) comes in `part` records,
+#      one per record of its list (`reassemble`).
 #
 # So a finished run and an abandoned one come out of here as the same table,
 # with `completed` saying which it was. That column is worked out from the
@@ -212,8 +214,18 @@ reassemble <- function(records, file) {
   items <- items[!duplicated(keys, fromLast = TRUE)]
   order_of <- vapply(items, function(one) as.numeric(one$order %||% NA_real_), numeric(1))
   items <- items[order(order_of)]
+  # The answer of a task in a frame (FakeGen's) is a list too long to be staged
+  # whole: its records come one by one, each a `part` with its place in the list.
+  # A place of 1 again is the task started again, and only what follows counts.
+  # Partials from before December 2026 have the list in the item itself.
+  parts <- records[kind == "part"]
   run$items <- lapply(items, function(one) {
     one$record <- NULL
+    mine <- parts[vapply(parts, function(part) identical(part$key, one$key), logical(1))]
+    if (length(mine) > 0) {
+      at <- vapply(mine, function(part) as.numeric(part$at), numeric(1))
+      one$response <- lapply(mine[seq_along(mine) >= max(which(at == 1), 1)], function(part) part$value)
+    }
     one
   })
   run

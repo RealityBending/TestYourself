@@ -24,6 +24,12 @@ level (24 December), which no study asks: only a link naming it reaches it.
 - **Honesty-Humility is called Humility** (26 December), two of its three items being about status and money and one
   about sincerity. Its items, their keys and its vote (`Feedback_HonestyHumility`) are unchanged. A link shared before
   carries the old name, and opens without that score.
+- **Runs of FakeGen left partway keep all their records** (28 December). The list of its records was staged whole each
+  time, and DataPipe refuses a staged record over 16,384 characters, so nothing after some 45 images reached the
+  `.partial.json`. Each record is now staged on its own, as a `part`, and `preprocess.R` puts the list back together.
+  Finished runs are unchanged.
+- **FakeGen asks for a webcam** (28 December), to record where people look, and goes on without one. The recordings are
+  saved apart from the runs, one file per block, in a DataPipe experiment and a deposit of their own.
 - **A link of its own for Character** (28 December): `start/hexaco/` opens on it and unfurls with a card of its own.
 - **The minutes a level is said to take are timed** (28 December), a third of the way up the runs so far, where they
   stood on one to five pilots and said too much: General 2 (it said 3), Brain-Body Axis 3 (8), AI Attitudes 2 (3), Mood

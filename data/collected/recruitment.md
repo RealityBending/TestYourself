@@ -246,7 +246,12 @@ Engaging rather than formal. A Reddit link walks `all`, so it should advertise a
 
 A link's `source` (`?s=`, its short form) is `Reddit-<subreddit>`, one for each place it is posted, so that each
 post can be counted on its own; letters, digits and hyphens are what survive into the file name. A short code does
-as well (`r1` for the first post), keeping the link short, as long as the Log below says where it went.
+as well, keeping the link short, as long as the Log below says where it went: `r1` is the r/BigFive post, so the next
+one is `r2`.
+
+**Attach a picture of the results to the post**, rather than posting the link alone (learnt from the first post, 28
+December 2026): Reddit's feed shows an attached image larger than the card a link unfurls into. The link then goes in
+the text.
 
 ### Archetypes: Jungian subreddits
 
@@ -298,7 +303,7 @@ Researchers have developed a new test of the 12 archetypes of Carol Pearson's ne
 
 Takes 5 minutes, and it is completely free and anonymous (and non-commercial), and pretty fun IMO!
 
-https://realitybendinglab.com/TestYourself/start/archetypes/?s=r1
+https://realitybendinglab.com/TestYourself/start/archetypes/?s=r2
 
 My dominant archetype was the Caregiver, followed by the Warrior. An interesting mix!
 ```
@@ -309,19 +314,21 @@ Researchers have developed a new short test (5min) of the 12 archetypes of Carol
 
 My dominant archetype was the Caregiver, followed by the Warrior. An interesting mix!
 
-https://realitybendinglab.com/TestYourself/start/archetypes/?s=r1
+https://realitybendinglab.com/TestYourself/start/archetypes/?s=r2
 ```
 
 ### Character: r/BigFive
 
 The way in is the Character level (`start/hexaco/`), which unfurls into its own card (`assets/preview/character.jpg`,
-"Discover your personality profile"), so a link post works as it is.
+"Discover your personality profile").
 
 ```
-https://realitybendinglab.com/TestYourself/start/hexaco/?s=Reddit-BigFive
+https://realitybendinglab.com/TestYourself/start/hexaco/?s=r1
 ```
 
-**Before it goes out** (28 December 2026):
+**Posted on 28 December 2026**, as `r1` (the Log has the link), under a title of its own rather than the draft below.
+
+**To settle** (listed that day, before it was posted):
 
 - [ ] **Permission from Lee and Ashton.** The HEX-ACO-18's items are the HEXACO-100's, which <https://hexaco.org/hexaco-inventory>
       gives freely for non-profit academic research but not for "an online survey site or an app accessible by the
@@ -361,4 +368,4 @@ Where and when each link went out.
 
 | Date | Channel | `source` | By | Notes |
 | ---- | ------- | -------- | -- | ----- |
-|      |         |          |    |       |
+| 28 December 2026 | [r/BigFive](https://www.reddit.com/r/BigFive/comments/1yvw21l/ultra_short_3min_hexaco_test_created_by_olaru/) | `r1` | Dominique | The Character level (`start/hexaco/`), the first Reddit post |

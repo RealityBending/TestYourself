@@ -2192,6 +2192,7 @@
         // A new frame is a new start, so trials staged from an earlier one (a
         // run carried on after a reload) are no longer what it will send.
         if (responses[question.key] === undefined && log[question.key]) delete log[question.key].response
+        delete stagedParts[question.key]
         const frame = document.createElement("iframe")
         frame.className = "frame"
         frame.dataset.key = question.key
@@ -2201,6 +2202,7 @@
         // A test run tells its frame so, for the task's own shortcuts (FakeGen's
         // button that skips to its next part).
         if (testMode) src.searchParams.set("test", "true")
+        frame.allow = "camera; fullscreen" // for the task's webcam; needed only of a copy on another address, for testing
         frame.src = src.href
         layer.replaceChildren(frame)
     }
@@ -2239,6 +2241,8 @@
             const so = log[question.key].response
             log[question.key].response = (Array.isArray(so) ? so : []).concat([message.trial])
             stageItems([question.key])
+        } else if (message.kind === "webcam" && message.file) {
+            saveWebcam(message.file)
         } else if (message.kind === "end" && Array.isArray(message.trials)) {
             // The layer fades back to the survey screen over the hold an
             // answer gets, and is dropped when the next item is drawn.
@@ -3972,6 +3976,7 @@
 
     function openSession() {
         if (!window.DataPipe) return
+        stagedParts = {}
         DataPipe.setBaseURL(DATAPIPE)
         session = DataPipe.createSession({ experimentID: DATAPIPE_EXPERIMENT, filename: FILENAME })
         stageFrame()
@@ -4049,7 +4054,54 @@
         const walked = walk()
         for (const key of keys) {
             const position = walked.findIndex((one) => one.key === key)
-            if (position !== -1) stage("item", itemEntry(walked[position], position))
+            if (position === -1) continue
+            const entry = itemEntry(walked[position], position)
+            if (walked[position].type === "frame" && Array.isArray(entry.response)) stageParts(entry)
+            else stage("item", entry)
+        }
+    }
+
+    // A task in a frame answers one item with a list, which grows by a record
+    // with each image. DataPipe refuses a staged record of more than 16,384
+    // characters, which the whole list passes after some 45 images: until
+    // December 2026 it was staged whole each time, so that somebody who
+    // stopped later than that left only their first 45. Each record of the
+    // list now goes on its own, once, as a `part` of the item: its place in
+    // the list (`at`, from 1) and what it is (`value`). The item itself is
+    // staged with an empty list, with its first record and again when it is
+    // answered. `preprocess.R` puts the list back together.
+    let stagedParts = {} // how many of each item's records this session has
+
+    function stageParts(entry) {
+        const list = entry.response
+        const from = stagedParts[entry.key] || 0
+        if (!from || entry.timeResponse) stage("item", { ...entry, response: [] })
+        for (let i = from; i < list.length; i++) stage("part", { key: entry.key, at: i + 1, value: list[i] })
+        stagedParts[entry.key] = list.length
+    }
+
+    // The webcam's recording of a task in a frame (FakeGen's), one file per
+    // block, sent as the block ends. They go to a
+    // DataPipe experiment of their own: every file counts towards an
+    // experiment's session limit and goes through its validation, so sharing
+    // the runs' experiment could get the runs themselves refused. DataPipe
+    // takes 32 MB a request; a block is about 1 MB. The file says whose it is
+    // (`participant`, as in the run's).
+    // Its session limit counts files, so it needs room for 5 a person.
+    const DATAPIPE_WEBCAM = "yKcCTXnY6E7G" // FakeGen's webcam files, bound to Zenodo deposit 25730514
+
+    async function saveWebcam(file) {
+        const body = JSON.stringify({ participant, testMode, source, ...file })
+        // The time makes the name one nobody has used, should a run be
+        // carried on and a block done again
+        const name = FILENAME.replace(/\.json$/, "_webcam-" + file.block_index + "-" + file.block + "-" + Date.now().toString(36) + ".json")
+        if (!window.DataPipe) return console.warn("Not saved: " + name + ", " + body.length + " characters")
+        for (const wait of [0, 5000, 30000]) {
+            await new Promise((resolve) => setTimeout(resolve, wait))
+            const sent = await DataPipe.saveData({ experimentID: DATAPIPE_WEBCAM, filename: name, data: body })
+            if (sent.ok) return
+            console.warn("DataPipe refused " + name + ": " + sent.status, sent.body)
+            if (sent.status >= 400 && sent.status < 500) return // refused for good
         }
     }
 

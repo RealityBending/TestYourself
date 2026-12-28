@@ -111,7 +111,9 @@ field becomes.
 
 DataPipe files each run into a Zenodo draft deposit twice: record by record as it is answered,
 which leaves a `.partial.json` if the run stops, and whole at the end, which is the file that counts.
-The saving section of `app.js` has the detail. **Count runs from the deposit, not from the screen**,
+The saving section of `app.js` has the detail.
+A staged record cannot pass 16,384 characters, so FakeGen's list goes one record at a time (`stageParts`).
+FakeGen's webcam files go to a DataPipe experiment and a deposit of their own (`DATAPIPE_WEBCAM`). **Count runs from the deposit, not from the screen**,
 and don't publish the deposit while collection is running.
 
 ### Rules that protect participants
