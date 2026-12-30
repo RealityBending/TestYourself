@@ -121,6 +121,9 @@ and don't publish the deposit while collection is running.
 - `data/collected/raw/`, `preprocessed/`, `ids.csv` and `issues.csv` hold real data. They are
   git-ignored and never committed. A `clean/<project>.csv` is published only through its own line in
   `.gitignore`, once that project's ethics approval covers it.
+- `preprocess.R` backs `ids.csv` and `issues.csv` up to the University's Box (`Box/Data/TestYourself`)
+  each time it writes, and says so when it could not. **When the raw files are deleted, that copy goes
+  too.**
 - **`Demographics_BirthDay` is never released.** It becomes a star sign before any table is made,
   and no share link carries it.
 - The Zenodo token stays in `ZENODO_TOKEN` or `~/.zenodo_token`, never in the repository.

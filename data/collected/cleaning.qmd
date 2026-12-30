@@ -22,7 +22,8 @@ dashboard over the runs it keeps.
 `preprocess.R` decides nothing: every run is a row of `preprocessed/`. This
 page is where it is decided, once, for every project the deposit holds, and
 where the reasons are written beside the rules. **Cleaning** is its first
-half, and **Overview** its second: how the collection is going, over the runs
+half (with **Recruitment** in it, over every participant kept), and
+**Overview** its second: how the collection is going, over the runs
 the first half keeps and no others, so that the two cannot disagree about
 which those are (until December 2026 the dashboard was a page of its own,
 `overview.qmd`, reading the decision back off `screened.csv`). The dashboard
@@ -53,7 +54,8 @@ in one table). It writes:
                              so they cannot fall out of step with it.
 
 Base R, ggplot2 with ggside, ggdist and ggh4x for the plots, gt for the tables of
-levels and of comments, plotly and correlation for the item correlations, and bun for the codebook. The rendered page is git-ignored: it lists
+levels and of comments, parameters, performance and sandwich for the model of failed checks, plotly and correlation for
+the item correlations, and bun for the codebook. The rendered page is git-ignored: it lists
 runs by number, and out of a handful of people an aggregate is close to a
 person.
 -->
@@ -117,18 +119,30 @@ REDO_PACE <- 0.5
 # rule changes the threshold here rather than working one out of its copy.
 # The thresholds were set on the runs of December 2026.
 SPEEDING_MEDIAN <- 1000  # toofast: the level's median answer quicker than this (ms)
-STRAIGHT_SHARE <- 0.9    # straightlined: a scale on the level with this share of its items
-STRAIGHT_ITEMS <- 8      #   (of at least this many answered) given one answer
 # failedcheck: the level's attention check answered wrong, which wants no
 # threshold, a level carrying one at most (General and Where You Stand none).
 # A run is excluded as a whole when the person said they answered at random
 # (saidrandom), and a level for having been answered before in the same attempt
 # (seenbefore); neither wants one either, beyond those above. Each reason is a
 # code of one word, so that the decision can be written without commas.
-# The HiTOP-BR is skewed to its floor: most people say "Not at all" to most of
-# it, honestly (the first of S000098's three runs did, on 41 of 46). One answer
-# throughout is the expected shape there, not a sign of anything.
-STRAIGHT_SKIP <- c("hitopbr")
+# One answer given throughout a scale is no reason (it was one, straightlined,
+# until 28 December 2026): what counts as one is hard to say well, the HiTOP-BR's
+# honest floor looking just like it, and the two levels it had caught were both
+# toofast with their check failed.
+# The reasons from the most critical to the least, which is the order the page
+# gives them in and which of a level's several its point is coloured by. A check
+# failed is the clearest sign, then a pace nobody reads at, then the person's own
+# word, which is of the run and not of the level; a level seen before may have
+# been answered with care. In `exclude` a level's reasons stand in the order the
+# rules are written, which says nothing. The colours are told apart by the
+# colour-blind, any two of them.
+CRITERIA <- c(failedcheck = "#c8321f", toofast = "#e08a00", saidrandom = "#4a3aa7", seenbefore = "#0f7f5f")
+# A level's answers are set against the other participants' (the `profile`
+# chunk) on the items at least this many others answered, and over at least this
+# many such items. It flags nothing: the model under **Failed checks at a normal
+# pace** reads it.
+PROFILE_RUNS <- 10
+PROFILE_ITEMS <- 8
 # Results dwelling is measured against the participants' times on each level's
 # results, and a level's results are a scale once this many have read them.
 DWELL_RUNS <- 5
@@ -249,18 +263,6 @@ fixes[[length(fixes) + 1]] <- list(fix = "A student's link that lost its project
 # One row a run, and one a level of a run: every number the rules below are
 # read off.
 given <- long[!is.na(long$questionnaire) & !is.na(long$response), ]
-checks <- unique(unlist(lapply(books, function(book) unlist(lapply(book$items, function(item) if (!is.null(item$check)) item$key)))))
-
-# The scales on which one answer throughout means something: a questionnaire
-# whose items all share one set of options.
-options_of <- list()
-for (book in books) for (item in book$items) {
-  if (is.null(item$questionnaire) || !identical(item$type, "choice")) next
-  options_of[[item$questionnaire]] <- c(options_of[[item$questionnaire]],
-                                       paste(vapply(item$options, function(one) as.character(one$value), ""), collapse = ","))
-}
-one_scale <- names(options_of)[vapply(options_of, function(x) length(unique(x)) == 1, TRUE)]
-one_scale <- setdiff(one_scale, STRAIGHT_SKIP)
 
 SERIOUS <- c("Interim_SurveyAccuracy", "Demographics_SurveyAccuracy")
 said_random <- unique(unlist(lapply(books, function(book) lapply(Filter(function(item) item$key %in% SERIOUS, book$items),
@@ -313,9 +315,8 @@ measured <- lapply(seq_len(nrow(wide)), function(row) {
   battery <- wide$battery[row]
 
   # Each level the run answered, measured on its own items alone: the level's
-  # median answer, its attention check, and its scales given one answer
-  # throughout. A level never answered (passed by, or stopped before) has no
-  # row, which is what leaves its decision NA in the file.
+  # median answer and its attention check. A level never answered (passed by, or
+  # stopped before) has no row, which is what leaves its decision NA in the file.
   own <- answers[!answers$key %in% interlude_keys & !answers$questionnaire %in% placed, ]
   # The demographics answered at the head of each place, in the order asked,
   # which go where the level asked there goes: excluded with it, by their full
@@ -331,10 +332,6 @@ measured <- lapply(seq_len(nrow(wide)), function(row) {
     pace <- x$rt_ms[!is.na(x$rt_ms)]
     column <- paste0("QC_", level, "_ChecksFailed")
     failed <- if (column %in% names(wide)) suppressWarnings(as.numeric(wide[[column]][row])) else NA
-    mine <- x[!x$key %in% checks & x$questionnaire %in% one_scale, ]
-    straight <- vapply(split(mine$response, mine$questionnaire), function(r) {
-      length(r) >= STRAIGHT_ITEMS && max(table(r)) / length(r) >= STRAIGHT_SHARE
-    }, TRUE)
     data.frame(
       file = one,
       participant = wide$participant[row],
@@ -351,8 +348,6 @@ measured <- lapply(seq_len(nrow(wide)), function(row) {
       median_ms = if (length(pace)) median(pace) else NA,
       check_answered = !is.na(failed),
       check_failed = if (is.na(failed)) NA else failed > 0,
-      straightlined = sum(straight),
-      straight_on = paste(names(straight)[straight], collapse = ", "),
       stringsAsFactors = FALSE
     )
   })
@@ -443,8 +438,7 @@ runs$dropped <- reasons(dropped_by)
 # person's goes below, and again over the runs kept for the decision.
 own_flags <- function(b) list(
   toofast = b$timed >= MIN_TIMED & !is.na(b$median_ms) & b$median_ms < SPEEDING_MEDIAN,
-  failedcheck = b$check_failed %in% TRUE,
-  straightlined = b$straightlined > 0
+  failedcheck = b$check_failed %in% TRUE
 )
 by_level$toofast <- own_flags(by_level)$toofast
 by_level$clean <- !Reduce(`|`, own_flags(by_level))
@@ -469,7 +463,7 @@ by_level$clean <- !Reduce(`|`, own_flags(by_level))
 # the credit they had not claimed, say: the second go has nothing the first did
 # not give, or is rushed, and the first is kept however much longer the second
 # is. The levels' own checks do not catch that second go by themselves: the
-# third of S000098's three answered what it shared with the first in two fifths
+# third of S000099's three answered what it shared with the first in two fifths
 # of the time, finished where the first had stopped, and half of its ten levels
 # still passed.
 #
@@ -586,6 +580,9 @@ by_level$results_dwelling <- dwelt$z[dwelt_at]
 run_flagged_by <- list(
   saidrandom = runs$random
 )
+if (!setequal(names(CRITERIA), c(names(level_flagged_by), names(run_flagged_by)))) {
+  stop("CRITERIA does not rank the reasons the rules give: a reason added or renamed wants its place there.")
+}
 runs$flags <- reasons(run_flagged_by, " ")
 runs$flags[!kept] <- ""
 runs$whole <- kept & runs$flags != ""
@@ -631,6 +628,79 @@ share <- function(part, whole) sprintf("%d (%.0f%%)", part, 100 * part / max(who
 ```
 
 ```{r}
+#| label: profile
+
+# What was on screen, back into the value behind it, as a share of the item's
+# scale: the option's words, else the label written on its circle, else the
+# number itself. An escape option ("Something else") is no place on the scale.
+# Words that match nothing are kept in `unread`, to be said on the page.
+unread <- character()
+reach <- function(item, given, format) {
+  if (identical(item$questionnaire, "mint")) {
+    # Asked in one of three formats a run (`format_mint`), of which the codebook
+    # describes the first: what is saved off the circles numbered -3 to +3 is the
+    # value less three.
+    value <- suppressWarnings(as.numeric(given)) + ifelse(format %in% "symmetric7", 3, 0)
+  } else if (item$type %in% c("slider", "curve")) {
+    value <- suppressWarnings(as.numeric(sub("%$", "", given)))
+  } else {
+    said <- vapply(item$options, function(one) {
+      if (!is.null(one$text)) one$text else if (!is.null(one$label)) one$label else as.character(one$value)
+    }, "")
+    values <- vapply(item$options, function(one) if (isTRUE(one$custom)) NA_real_ else as.numeric(one$value), 0)
+    given <- as.character(given)
+    # A bare number is read as the value, for an option whose words have
+    # changed since it was saved.
+    numbers <- vapply(item$options, function(one) as.character(one$value), "")
+    value <- ifelse(given %in% said, values[match(given, said)], values[match(given, numbers)])
+    stray <- !is.na(given) & !given %in% c(said, numbers)
+    if (any(stray)) unread <<- c(unread, paste0(item$key, ": ", given[stray]))
+  }
+  (value - item$lowest) / (item$highest - item$lowest)
+}
+
+# How a level's answers compare with the other participants' to the same items,
+# as answered (a reversed item is not turned over, being answered lower by
+# everybody). `agreement` is the correlation, over the items, of the person's
+# answers with the others' means: somebody answering without reading goes up and
+# down with nobody. `unusual` is how far the answers are from those means, in the
+# others' SDs, squared and averaged: about 1 for anybody, more for somebody
+# answering as few do. The others are everybody else whose level was not
+# toofast, the person's own answers left out.
+profile_items <- list()
+for (book in books) for (item in book$items) {
+  if (item$type %in% c("choice", "slider", "curve") && is.null(item$check) && !isTRUE(item$between) && !isTRUE(item$placed) &&
+        !is.null(item$lowest) && !is.null(item$highest) && item$highest > item$lowest) profile_items[[item$key]] <- item
+}
+placed_on <- do.call(rbind, Map(function(file, level, asked, toofast) data.frame(file, level, asked, toofast),
+                                by_level$file, by_level$level, strsplit(by_level$questionnaires, ", ", fixed = TRUE), by_level$toofast))
+profile <- given[given$key %in% names(profile_items), c("file", "key", "questionnaire", "response")]
+row_on <- match(paste(profile$file, profile$questionnaire), paste(placed_on$file, placed_on$asked))
+profile$level <- placed_on$level[row_on]
+profile$counts <- as.numeric(!placed_on$toofast[row_on])
+profile$format <- wide$format_mint[match(profile$file, wide$file)]
+profile$value <- NA_real_
+for (key in unique(profile$key)) {
+  on <- profile$key == key
+  profile$value[on] <- reach(profile_items[[key]], profile$response[on], profile$format[on])
+}
+profile <- profile[!is.na(profile$level) & !is.na(profile$value), ]
+others <- function(x) ave(x * profile$counts, profile$key, FUN = sum) - x * profile$counts
+profile$n <- others(rep(1, nrow(profile)))
+profile$mean <- others(profile$value) / profile$n
+profile$sd <- sqrt(pmax(others(profile$value^2) / profile$n - profile$mean^2, 0) * profile$n / (profile$n - 1))
+profile <- profile[profile$n >= PROFILE_RUNS & profile$sd > 0.02, ] # an item everybody answers alike has no scale
+by_profile <- split(profile, paste(profile$file, profile$level))
+by_profile <- by_profile[vapply(by_profile, nrow, 1L) >= PROFILE_ITEMS]
+# One answer throughout goes along with nobody's, and has no correlation to say it.
+agreement <- vapply(by_profile, function(x) if (sd(x$value) > 0) cor(x$value, x$mean) else 0, 0)
+unusual <- vapply(by_profile, function(x) mean(((x$value - x$mean) / x$sd)^2), 0)
+profile_at <- match(paste(by_level$file, by_level$level), names(by_profile))
+by_level$agreement <- unname(agreement[profile_at])
+by_level$unusual <- unname(unusual[profile_at])
+```
+
+```{r}
 #| label: to-check
 #| results: asis
 
@@ -649,7 +719,7 @@ if (file.exists("issues.csv")) {
                 nrow(open_issues), if (nrow(open_issues) == 1) "" else "s"))
     cat(sprintf("- **%s** (%s): %s, %s runs, first seen %s\n", open_issues$participant, open_issues$platform,
                 open_issues$issue, open_issues$runs, open_issues$first_seen), sep = "")
-    cat("\nThe platform's id for each is in `data/collected/issues.csv`. Once dealt with, write what was done in its `resolved` column and the issue is no longer said.\n\n:::\n\n")
+    cat("\nThe platform's ids are in `data/collected/issues.csv`, whose `resolved` column closes an issue.\n\n:::\n\n")
   }
 }
 ```
@@ -658,7 +728,7 @@ if (file.exists("issues.csv")) {
 
 ## Manual Fixes
 
-Values in the data changed before anything below is measured, where what a run saved would mislead an analysis: each a rule for a fault of the test's, never for an answer given as it was meant, with its reason in this page's source (the `fixes` chunk).
+Values corrected before anything below is measured, where a fault of the test's made what a run saved misleading. An answer given as it was meant is never changed.
 
 ```{r}
 #| label: fixes-table
@@ -673,16 +743,16 @@ knitr::kable(data.frame(
 
 ## Test-runs Exclusions
 
-`r nrow(runs)` runs in `preprocessed/` (test-mode runs already left out by `preprocess.R`); `r sum(runs$dropped != "")` of them are not somebody taking the test, or cannot be told to be, and are left out of every project's file. A run is set aside when it is
+Of the `r nrow(runs)` runs in `preprocessed/`, `r sum(runs$dropped != "")` are not somebody taking the test, or cannot be told to be, and are left out of every project's file:
 
-- **not data**: in test mode or synthetic, which `preprocess.R` drops already and this checks again;
-- **empty**: Start pressed, nothing answered;
-- **glance**: stopped before finishing a single level, however much of it was answered;
-- **scripted**: a headless browser (a window 0 pixels wide) or answer times too even for a person (SD under `r STEADY_CV` of the mean);
-- **no source**: the link named none (`?source=` empty, saved as "Unknown"), so nobody can be said to have sent it: a test, a link passed on, somebody guessing the address (one known to be a student's link cut short has its source given back first, under **Manual Fixes**);
-- **test link**: the link says it is a test (`?source=test`) though the run is not in test mode, so `preprocess.R` kept it;
+- **not data**: in test mode or synthetic (`preprocess.R` drops these already);
+- **empty**: nothing answered;
+- **glance**: stopped before finishing a single level;
+- **scripted**: a headless browser, or answer times too even for a person (SD under `r STEADY_CV` of the mean);
+- **no source**: the link named none, so nobody can be said to have sent it;
+- **test link**: the link says it is a test (`?source=test`), though the run was not in test mode;
 - **demo**: a colleague trying the app out from the collaborators' page (`?source=collab`);
-- **unknown project**: a project (`battery`) that `content/timeline.js` does not have, or none. This one is a **precaution**: nothing says the run was not somebody taking the test, but what it was asked, and of whom, cannot be told, so it is set aside for what is not known of it rather than for anything known. `r sum(!runs$known & version_before(runs$version))` of the `r sum(!runs$known)` are from before `r FIRST_RELEASE`, when a project was named otherwise or not at all, and they are not counted with the pilots below, which are runs known to be pilots.
+- **unknown project**: a project that `content/timeline.js` does not have, or none, so what was asked cannot be told. This is a precaution and says nothing against the run: `r sum(!runs$known & version_before(runs$version))` of the `r sum(!runs$known)` are from before `r FIRST_RELEASE`, when projects were named otherwise or not at all.
 
 ```{r}
 #| label: dropped-table
@@ -711,29 +781,13 @@ This removed `r share(sum(runs$dropped != ""), nrow(runs))` of the `r nrow(runs)
 
 ## Invalid-runs Exclusions
 
-Of the `r sum(runs$dropped == "")` runs left, `r sum(runs$invalid != "")` are somebody taking the test in a run that is no data of the study's, and are left out of every project's file.
+Of the `r sum(runs$dropped == "")` runs left, `r sum(runs$invalid != "")` are somebody taking the test in a run that is no data of the study's, and are left out of every project's file:
 
-A **pilot** is a run written by a version before `r FIRST_RELEASE`, or saying none, when the test asked other things in other ways, or a run of any version through a pilot's link (`?source=pilot`), sent to try something out. Somebody a pilot shared their results with (`pilot_shared1`) is a participant. Somebody took a pilot's run all the same, so it is a go of theirs in what follows, never the run kept.
+- **pilot**: a version before `r FIRST_RELEASE`, when the test asked other things in other ways, or a pilot's link (`?source=pilot`);
+- **superseded**: another run of the same attempt is kept instead. Runs each started less than `r REPEAT_DAYS` days after the person's last are one attempt, whatever their project;
+- **duplicate**: the same run twice in the deposit.
 
-A person's goes each started less than `r REPEAT_DAYS` days after the one before, whatever its project, are **one attempt**, and one run of it is kept: the go with the most **usable answers**, the earliest on a tie, being the fresher. A go's usable answers are those on its levels that
-
-- pass their own checks (none of toofast, failedcheck or straightlined, below), and
-- the person had **not answered before** in the attempt: no earlier go of it answered `r sprintf("%.0f%%", 100 * SEEN_SHARE)` or more of what this one did on the level, at a pace that reads it and not, by the person's own word, at random (one item seen is not the level seen, and a level clicked through was never read).
-
-A go has no usable answer at all when the person said they answered at random, or when it is a **rushed redo**: the levels it shares with the attempt's earlier goes took under `r sprintf("%.0f%%", 100 * REDO_PACE)` of the time they first took over them (the median of the levels' ratios, each a level's median answer over its first). The pace is the person's own, since somebody quick is quick both times.
-
-Two people come back within `r REPEAT_DAYS` days, and this is what tells them apart:
-
-- **tried, then took it properly later**: the first go stops after a level or two, or is clicked through. The later go gives more than it did, at the person's own pace or slower, and is the run kept;
-- **took it properly, then went through it again quickly** (to reach the credit they had not claimed, say): the second go has nothing the first did not give, or is rushed, and the first is the run kept, however much longer the second is.
-
-The goes not kept are **superseded**, or a **duplicate** where they share the kept run's start: the same run twice in the deposit, which `preprocess.R` should have merged already.
-
-What the run kept had answered before in the attempt is no longer answered fresh, so those levels are flagged on their own (**seenbefore**, see **Outlier Detection**) and the rest of the run stands.
-
-A go `r REPEAT_DAYS` days or more after the last opens **another attempt**, which keeps a run of its own by the same rule, judged on its own goes alone: a re-test (see **Re-tests**).
-
-A person's runs are compared only with those of theirs left by the section above, so that a glance or a link tried first does not cost them the run they then took properly, nor flag the levels it touched, nor make a re-test of it.
+The run kept of an attempt is the one with the most **usable answers**, the earliest on a tie. Those are the answers on levels that pass their own checks (see **Outlier Detection**) and that the person had not answered before in the attempt (`r sprintf("%.0f%%", 100 * SEEN_SHARE)` of the level or more, at a pace that reads it). A run has none if the person said they answered at random, or if it is a **rushed redo**, going through the levels it repeats in under `r sprintf("%.0f%%", 100 * REDO_PACE)` of the time they first took. So somebody who tried the test and took it properly later keeps the later run, and somebody who took it properly and then went through it again quickly keeps the first.
 
 ```{r}
 #| label: invalid-table
@@ -762,9 +816,132 @@ if (nrow(invalid_runs)) {
 
 This removed `r share(sum(runs$invalid != ""), sum(runs$dropped == ""))` of the `r sum(runs$dropped == "")` runs left, leaving `r sum(kept)` runs from `r length(unique(runs$participant[kept]))` participants.
 
+## Recruitment
+
+The participants kept, by when their first run started and stacked by the channel its link came through.
+
+```{r}
+#| label: recruitment
+#| fig-width: 8
+#| fig-height: 3.8
+
+# What happened to the test along the way, a line each: the day and a few
+# words. Add one whenever the test is put somewhere new.
+MILESTONES <- data.frame(
+  date = c("2026-10-23", "2026-10-26"),
+  label = c("1.0 released", "MINT study live on SONA"),
+  stringsAsFactors = FALSE
+)
+
+# The channel a link came through, read off its `source` by the first pattern it
+# matches (`data/collected/recruitment.md` says which source each channel's links
+# carry). A link shared out of somebody's results is a friend's whichever study
+# it started in (`SONA_shared1`), so that pattern is tried first — after the
+# students' (`emoreg`, recruiting on their own, a source of their initials each:
+# Emily `es`, Rowan `rw`, Rashi `rm`), which are tried before it, so that a run
+# out of a participant's shared results (`es_shared1`) counts towards the
+# student who brought that participant in. Each channel
+# has a colour of its own that stays with it; a new channel is a row here and a
+# place in STACKED, and anything matching none is Other.
+CHANNELS <- data.frame(
+  channel = c("Student ES", "Student RW", "Student RM", "Friends & shared", "Pilots", "README", "SONA", "Prolific", "Reddit"),
+  pattern = c("^es(_|$)", "^rw(_|$)", "^rm(_|$)", "shared|^friends", "^pilot", "^README", "^SONA", "^Prolific", "^Reddit"),
+  colour = c("#7c4dbe", "#12a4b4", "#9c6b30", "#1baf7a", "#eb6834", "#eda100", "#2a78d6", "#e87ba4", "#008300"),
+  stringsAsFactors = FALSE
+)
+channel_of <- function(source) {
+  vapply(source, function(one) {
+    hit <- which(vapply(CHANNELS$pattern, grepl, TRUE, x = one %||% "", ignore.case = TRUE))
+    if (length(hit)) CHANNELS$channel[hit[1]] else "Other"
+  }, "", USE.NAMES = FALSE)
+}
+# The bands from the foot up, roughly in the order the channels opened.
+STACKED <- c("Pilots", "Friends & shared", "README", "SONA", "Prolific", "Reddit", "Student ES", "Student RW", "Student RM", "Other")
+SHADES <- c(setNames(CHANNELS$colour, CHANNELS$channel), Other = "#8c8c8c")
+
+# A participant is counted once, when their first run started, under the channel
+# that run came through: a retake, or a second go on another device, is somebody
+# already here. Over every run kept above, including the few excluded as a whole
+# below for how they were answered: those people were recruited all the same.
+started <- when(runs$started)
+ordered <- order(started)
+ordered <- ordered[kept[ordered] & !is.na(started[ordered])]
+first <- ordered[!duplicated(runs$participant[ordered])]
+joined <- data.frame(time = started[first], source = runs$source[first], channel = channel_of(runs$source[first]))
+
+if (nrow(joined)) {
+  now <- Sys.time()
+  attr(now, "tzone") <- "UTC"
+  # Stepped, so a band rises at the moment somebody arrives and is flat in
+  # between, held to today so the plot also says how long nothing has come in:
+  # every arrival is two points a second apart, the count just before and just
+  # after. The bands are stacked by hand, in the order above, so that each sits
+  # on the ones below it at every point of one shared grid of times.
+  arrivals <- sort(unique(joined$time))
+  grid <- sort(c(arrivals - 1, arrivals, now))
+  present <- STACKED[STACKED %in% joined$channel]
+  counts <- sapply(present, function(one) {
+    colSums(outer(as.numeric(joined$time[joined$channel == one]), as.numeric(grid), "<="))
+  })
+  counts <- matrix(counts, nrow = length(grid), dimnames = list(NULL, present))
+  below <- t(apply(cbind(0, counts), 1, cumsum))[, seq_along(present), drop = FALSE]
+  bands <- do.call(rbind, lapply(seq_along(present), function(k) {
+    data.frame(time = grid, ymin = below[, k], ymax = below[, k] + counts[, k], channel = present[k])
+  }))
+  held <- table(factor(joined$channel, present))
+  named <- sprintf("%s (%d)", present, as.integer(held))
+  bands$channel <- factor(named[match(bands$channel, present)], rev(named))
+  total <- nrow(joined)
+  marks <- MILESTONES
+  marks$time <- as.POSIXct(marks$date, tz = "UTC")
+  marks <- marks[marks$time >= min(joined$time) & marks$time <= now, ]
+  # The labels sit in a band of their own above the data, a row each and the
+  # latest at the top, each written leftwards from its line and each line
+  # rising only to its own row: so no label crosses the data, another label,
+  # or a line it is not about, however many there come to be.
+  top <- total
+  marks <- marks[order(marks$time), ]
+  marks$y <- top * (1 + 0.1 * seq_len(nrow(marks)))
+
+  # A thin white line along the top of each band parts it from the one above.
+  ggplot2::ggplot(bands, ggplot2::aes(time, ymin = ymin, ymax = ymax, fill = channel)) +
+    ggplot2::geom_ribbon(colour = "white", linewidth = 0.5, outline.type = "upper") +
+    ggplot2::geom_segment(data = marks, ggplot2::aes(x = time, xend = time, y = 0, yend = y), inherit.aes = FALSE,
+                          colour = "grey45", linetype = "dashed", linewidth = 0.4) +
+    ggplot2::geom_text(data = marks, ggplot2::aes(time, y, label = label), inherit.aes = FALSE,
+                       hjust = 1.04, size = 3.1, colour = "grey30") +
+    ggplot2::annotate("text", x = now, y = total, label = total, hjust = -0.4, size = 3.4, colour = "grey25") +
+    ggplot2::scale_fill_manual(values = setNames(SHADES[present], named), name = NULL) +
+    ggplot2::scale_x_datetime(date_breaks = "1 week", date_labels = "%e %b", expand = ggplot2::expansion(mult = c(0.02, 0.08))) +
+    ggplot2::scale_y_continuous(breaks = scales::breaks_pretty()(c(0, top)), expand = ggplot2::expansion(mult = c(0, 0.05))) +
+    ggplot2::labs(x = NULL, y = "Participants") +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(panel.grid.minor = ggplot2::element_blank(), legend.position = "right")
+} else {
+  cat("No run kept yet.")
+}
+```
+
+The same participants by the exact source their link carried:
+
+```{r}
+#| label: recruitment-sources
+
+# Each source on its own, where the plot pools a channel's (`es`, `es_fri` and
+# `es_fam` are all Student ES): the biggest channel first, then its sources.
+if (nrow(joined)) {
+  by_source <- as.data.frame(table(Channel = joined$channel, Source = joined$source),
+                             responseName = "Participants", stringsAsFactors = FALSE)
+  by_source <- by_source[by_source$Participants > 0, ]
+  by_source <- by_source[order(-as.integer(held[by_source$Channel]), by_source$Channel,
+                               -by_source$Participants, by_source$Source), ]
+  knitr::kable(by_source, row.names = FALSE, align = "llr")
+}
+```
+
 ## Re-tests
 
-A **re-test** is a participant's second run or later, started `r REPEAT_DAYS` days or more after their last go, whatever the project of either. It is no exclusion: a re-test is a run like any other, put through the same quality checks below, and is only marked, in a column of its own (`retest`, TRUE or FALSE, beside `exclude` in each project's file). So `!retest` keeps each participant's first run alone, and an analysis wanting one run a person filters on both columns.
+A **re-test** is a participant's second run or later, started `r REPEAT_DAYS` days or more after their last, whatever the project of either. It is no exclusion: it goes through the same checks as any other run and is only marked as one (`retest`).
 
 ```{r}
 #| label: retests
@@ -786,13 +963,11 @@ if (nrow(retests)) {
 
 ## Outlier Detection
 
-`r sum(kept)` runs are a participant's. What they answered badly stays in their project's file and is **excluded by default**, decided a level at a time: somebody may start with care and tire halfway, or lapse on one level and not the next, and what they answered well is kept. `r sum(by_level$exclude)` of the `r nrow(by_level)` levels answered are excluded, in `r length(unique(by_level$file[by_level$exclude]))` runs, and `r sum(runs$whole)` run as a whole, for what is said of nothing smaller.
-
-The decision is one column, `exclude`, written by the prefixes of the item keys, which is what an analysis selects its columns by: "No", or each flagged level's prefixes with its reasons, a level to a group (`MINT (failedcheck) | HITOP PHQ4 Psychiatric SQS (toofast)`), and a run excluded as a whole first, as `ALL (saidrandom)`. Every prefix and code is one word, so a space parts them and `" | "` parts the levels, as in the file's other cells of several values (`levels_walked`). So `exclude == "No"` is every run with nothing excluded, and a measure is excluded where its prefix or `ALL` is named: in R, `grepl("\\b(ALL|MINT)\\b", exclude)` for the MINT (`%in%` would compare the whole string). The demographics are no level's own, a level being judged on its own questionnaires, but they go where the level they opened goes: a level excluded on its own takes the demographics answered at its head in that run, named by their full keys after its prefixes (`BAIT Demographics_Education Demographics_Ethnicity (toofast)`), the three sets sharing one prefix. So a demographic is excluded where its key or `ALL` is named: `grepl("\\b(ALL|Demographics_Ethnicity)\\b", exclude)`.
+What a participant answered badly stays in their project's file but is **excluded by default** (`exclude`). This is decided a level at a time, since somebody may tire halfway or lapse on one level and not the next. `r sum(by_level$exclude)` of the `r nrow(by_level)` levels answered are excluded, in `r length(unique(by_level$file[by_level$exclude]))` runs, `r sum(runs$whole)` of which are excluded as a whole. A level is judged on its own questionnaires, and the demographics asked at its head are excluded with it.
 
 ### Features
 
-What every level of a participant's run is measured on, on its own questionnaires' items alone (not the demographics that open it), and how it falls across the `r nrow(by_level)` levels answered: the median, and the lowest and highest. Each level's own values are in `preprocessed/screened_levels.csv` and each run's in `preprocessed/screened.csv`, under the column named, and not in the project's file.
+What each level is measured on, with the median and range across the `r nrow(by_level)` levels answered. The measures are in `preprocessed/screened*.csv` and not in the project's file.
 
 ```{r}
 #| label: features
@@ -809,31 +984,26 @@ mid <- function(x, unit = "", digits = 0) {
 }
 checked <- by_level[by_level$check_answered, ]
 features <- data.frame(
-  Feature = c("Median RT", "Results dwelling", "Failed check", "Straightlined scales", "Said random", "Interim comment"),
-  Of = c("level", "level", "level", "level", "run", "run"),
-  Column = c("`median_ms`", "`results_dwelling`", "`check_failed`", "`straightlined`", "`said_random`", "`commented`"),
+  Feature = c("Median RT", "Results dwelling", "Failed check", "Profile agreement", "Unusual answers", "Said random", "Interim comment"),
+  Of = c("level", "level", "level", "level", "level", "run", "run"),
   `What it is` = c(
-    paste("The median time taken to answer an item of the level, over the `timed` answers it has a time for",
-          "(the demographics opening it, and the interim, on no level, left out)"),
-    sprintf(paste("How long the level's results were read, as a z-score against the participants' times on that",
-                  "level's results (in log seconds, so that one screen left open does not set the scale); none for a",
-                  "level fewer than %d participants have read, or whose results were never left"),
+    "The median time taken to answer one of the level's items",
+    sprintf(paste("How long the level's results were read, as a z-score (of log seconds) against the other participants on that",
+                  "level; none for a level fewer than %d have read"),
             DWELL_RUNS),
-    "Whether the level's attention check was answered wrong, a level carrying one at most (`check_answered` says whether it was answered)",
-    sprintf(paste("How many of the level's scales got one answer to %g%% or more of their items, counting the questionnaires",
-                  "whose items share one scale and have at least %d answered (not the HiTOP-BR, whose floor is honest);",
-                  "`straight_on` names them"),
-            100 * STRAIGHT_SHARE, STRAIGHT_ITEMS),
+    "Whether the level's attention check was answered wrong",
+    "How far the answers go up and down the level's items as the other participants' do on average (a correlation)",
+    "How far the answers are from the other participants' average, in SDs, squared and averaged over the items (about 1 is usual)",
     sprintf("Whether the person answered \"%s\" to having taken it seriously, at the end of the core or of the run",
             said_random[1] %||% "No"),
-    paste("Whether anything was written in the interim's optional comment box (none where it was never reached):",
-          "somebody who does not care may not bother, though most people leave it blank")
+    "Whether anything was written in the interim's optional comment box"
   ),
   `Across participants` = c(
     mid(by_level$median_ms / 1000, " s", 1),
     mid(by_level$results_dwelling, "", 2),
     sprintf("%d of %d levels with a check", sum(checked$check_failed), nrow(checked)),
-    mid(by_level$straightlined),
+    mid(by_level$agreement, "", 2),
+    mid(by_level$unusual, "", 2),
     sprintf("%d of %d runs", sum(them$random), nrow(them)),
     sprintf("%d of %d runs that reached it left it blank", sum(them$commented %in% FALSE), sum(!is.na(them$commented)))
   ),
@@ -842,49 +1012,18 @@ features <- data.frame(
 knitr::kable(features, row.names = FALSE)
 ```
 
-Each participant's run along its levels in the order it met them, by how fast it answered each, with the median of the runs at each place in purple: a run that tired would fall towards the dashed speeding line as it went on. A level flagged on its own answers is red. The closing, a question or two, has too few answers for a median and is left off.
-
-```{r}
-#| label: along-the-run
-#| fig-width: 7
-#| fig-height: 4
-
-# A line a run through its levels by place, so that tiring reads as a line
-# falling to the right, and the purple median says whether runs in general do.
-along <- by_level[by_level$timed >= MIN_TIMED & !is.na(by_level$median_ms), ]
-if (nrow(along)) {
-  along$median_s <- along$median_ms / 1000
-  along$group <- factor(ifelse(nzchar(along$flags), "flagged", "not flagged"), c("not flagged", "flagged"))
-  ggplot2::ggplot(along, ggplot2::aes(place, median_s)) +
-    ggplot2::geom_hline(yintercept = SPEEDING_MEDIAN / 1000, colour = "grey80", linetype = "dashed") +
-    ggplot2::geom_line(ggplot2::aes(group = file), colour = "grey85", linewidth = 0.4) +
-    ggplot2::stat_summary(fun = median, geom = "line", colour = "#5b3fd6", linewidth = 1.1) +
-    ggplot2::geom_point(ggplot2::aes(colour = group), size = 1.8, alpha = 0.8) +
-    ggplot2::scale_x_continuous(breaks = seq_len(max(along$place)), minor_breaks = NULL) +
-    ggplot2::scale_y_log10() +
-    ggplot2::scale_colour_manual(values = c(`not flagged` = "#a6a6a6", flagged = "#d95341"), name = NULL) +
-    ggplot2::labs(x = "Place in the run", y = "Median answer on the level (s)") +
-    ggplot2::theme_minimal(base_size = 11) +
-    ggplot2::theme(panel.grid.minor = ggplot2::element_blank(), legend.position = "bottom")
-}
-```
-
 ### Criteria
 
-A level is flagged by each of these it meets, on its own answers, so it may carry several reasons. The thresholds are set at the head of this page, on the runs of December 2026.
+A level is excluded by any of these, from the most critical to the least. The thresholds were set on the runs of December 2026.
 
-- **toofast**: Median RT < `r SPEEDING_MEDIAN / 1000` s, over at least `r MIN_TIMED` answers;
-- **failedcheck**: Failed check is yes (General and Where You Stand carry none, so only the others can flag them);
-- **straightlined**: Straightlined scales ≥ 1;
-- **seenbefore**: the person had answered this level before (`r sprintf("%.0f%%", 100 * SEEN_SHARE)` of it or more, at a pace that reads it), in an earlier go of the same attempt, which this run superseded (see **Invalid-runs Exclusions**).
+1. **failedcheck**: the attention check failed (General and Where You Stand carry none);
+2. **toofast**: a median RT under `r SPEEDING_MEDIAN / 1000` s, over at least `r MIN_TIMED` answers;
+3. **saidrandom**: the person said they answered at random, which excludes the whole run;
+4. **seenbefore**: the person had already answered the level in an earlier run of the same attempt (see **Invalid-runs Exclusions**).
 
-A run is flagged as a whole, as `ALL`, by the one thing said of nothing smaller:
+Results dwelling, the two features of the answers' profile and the interim comment flag nothing so far. A blank comment box is the common case (`r sum(them$commented %in% FALSE)` of the `r sum(!is.na(them$commented))` runs that reached it): `r sprintf("%.0f%%", 100 * mean(them$levels_flagged[them$commented %in% FALSE] > 0))` of the runs leaving it blank have a level flagged on its own answers, against `r sprintf("%.0f%%", 100 * mean(them$levels_flagged[them$commented %in% TRUE] > 0))` of those writing something.
 
-- **saidrandom**: Said random is yes.
-
-Results dwelling and the interim comment have no criterion yet: each is measured and flags nothing. A blank comment box is the common case, `r sum(them$commented %in% FALSE)` of the `r sum(!is.na(them$commented))` runs that reached it, so as a criterion it would exclude most of the people who finished the core; of the runs leaving it blank `r sprintf("%.0f%%", 100 * mean(them$levels_flagged[them$commented %in% FALSE] > 0))` have a level flagged on its own answers, and of those writing something `r sprintf("%.0f%%", 100 * mean(them$levels_flagged[them$commented %in% TRUE] > 0))`.
-
-Each level of a participant's run by how long its results were read and how fast it was answered, with the speeding threshold dashed: below it is speeding. Left is results read more quickly than the other participants read that level's, right more slowly, and a level with no results dwelling is not on it. Its colour is its attention check and a cross is a level of a run whose person said they answered at random, since either may sit among the honest ones; along the margins, the levels kept and the levels excluded.
+Each level by how long its results were read (left is quicker than the other participants, right slower) and how fast it was answered, with the speeding threshold dashed. The colour is the most critical flag on the level, with the number of levels under each, and the margins compare the levels kept, those excluded and, among these, the failed checks. The `r sum(is.na(by_level$results_dwelling) | is.na(by_level$median_ms))` levels with no results dwelling are not shown, `r sum(by_level$exclude & (is.na(by_level$results_dwelling) | is.na(by_level$median_ms)))` of them excluded.
 
 ```{r}
 #| label: flagged-plot
@@ -896,37 +1035,52 @@ Each level of a participant's run by how long its results were read and how fast
 # both is in the lower left and one whose results were skimmed but whose items
 # were answered with care stands apart from one rushed through. Results
 # dwelling is no criterion, so it has no line; the speeding threshold is the
-# level one. The two other things a level can be excluded for without being
-# fast are on the points: the colour is its check (none on the level a paler
-# grey, having nothing to say either way, passed grey, failed the page's red,
-# which the excluded levels' density shares) and a cross the person saying they
-# answered at random, which excludes every level of the run. The densities of
-# the levels kept and excluded run along the margins (ggside), and a group of
-# one is left off them.
+# level one. A point is coloured by the first of CRITERIA the level is excluded
+# for, its own reasons and its run's alike, so that a level with several is
+# counted once, under the worst; the table below counts it under each. The worst
+# are drawn last, on top. The densities of the levels kept and excluded run
+# along the margins (ggside), in greys since the colours are the criteria's, with
+# that of the failed checks in its points' colour. These are among the excluded
+# too, which are therefore an outline: filled, they would muddy the red. Each is
+# scaled to its own area, and a group of one is left off.
 paced <- by_level[!is.na(by_level$results_dwelling) & !is.na(by_level$median_ms), ]
 if (nrow(paced)) {
-  CHECK_STEPS <- c("none on the level", "passed", "failed")
-  paced$checks <- factor(CHECK_STEPS[ifelse(!paced$check_answered, 1, ifelse(paced$check_failed, 3, 2))], CHECK_STEPS)
-  paced$said <- factor(ifelse(runs$random[match(paced$file, runs$file)], "yes", "no"), c("no", "yes"))
-  paced$group <- factor(ifelse(paced$exclude, "excluded", "kept"), c("kept", "excluded"))
+  worst <- vapply(strsplit(paced$reasons, " ", fixed = TRUE), function(codes) {
+    c(names(CRITERIA)[names(CRITERIA) %in% codes], "not flagged")[1]
+  }, "")
+  steps <- c(names(CRITERIA), "not flagged")
+  # A criterion that is no level's worst stays in the legend, at nought.
+  named <- sprintf("%s (%d)", steps, as.integer(table(factor(worst, steps))))
+  paced$flag <- factor(named[match(worst, steps)], named)
+  MARGINS <- c(kept = "#d4d4d4", excluded = "transparent", CRITERIA["failedcheck"])
+  OUTLINE <- "grey25"
+  paced$group <- factor(ifelse(paced$exclude, "excluded", "kept"), names(MARGINS))
   paced$median_s <- paced$median_ms / 1000
-  dense <- paced[paced$group %in% names(which(table(paced$group) >= 2)), ]
-  margins <- if (nrow(dense)) list(
-    ggside::geom_xsidedensity(ggplot2::aes(fill = group), data = dense, colour = NA, alpha = 0.4),
-    ggside::geom_ysidedensity(ggplot2::aes(fill = group), data = dense, colour = NA, alpha = 0.4)
+  paced <- paced[order(-as.integer(paced$flag)), ]
+  dense <- rbind(paced, transform(paced[paced$check_failed %in% TRUE, ], group = factor("failedcheck", names(MARGINS))))
+  dense <- dense[dense$group %in% names(which(table(dense$group) >= 2)), ]
+  outlined <- dense[dense$group == "excluded", ]
+  margins <- c(
+    if (nrow(dense)) list(
+      ggside::geom_xsidedensity(ggplot2::aes(fill = group), data = dense, colour = NA, alpha = 0.7),
+      ggside::geom_ysidedensity(ggplot2::aes(fill = group), data = dense, colour = NA, alpha = 0.7)
+    ),
+    if (nrow(outlined)) list(
+      ggside::geom_xsidedensity(data = outlined, fill = NA, colour = OUTLINE, linewidth = 0.5, show.legend = FALSE),
+      ggside::geom_ysidedensity(data = outlined, fill = NA, colour = OUTLINE, linewidth = 0.5, show.legend = FALSE)
+    )
   )
+  present <- intersect(names(MARGINS), dense$group)
   ggplot2::ggplot(paced, ggplot2::aes(results_dwelling, median_s)) +
-    ggplot2::geom_hline(yintercept = SPEEDING_MEDIAN / 1000, colour = "grey80", linetype = "dashed") +
-    ggplot2::geom_point(ggplot2::aes(colour = checks, shape = said), size = 2.4, stroke = 1.3, alpha = 0.8) +
+    ggplot2::geom_hline(yintercept = SPEEDING_MEDIAN / 1000, colour = "grey60", linetype = "dashed") +
+    ggplot2::geom_point(ggplot2::aes(colour = flag), size = 2.4, alpha = 0.85, show.legend = c(colour = TRUE, fill = FALSE)) +
     margins +
     ggplot2::scale_y_log10() +
-    ggplot2::scale_colour_manual(values = setNames(c("#dcdcdc", "#a6a6a6", "#d95341"), CHECK_STEPS),
-                                 name = "Attention check", drop = FALSE) +
-    ggplot2::scale_shape_manual(values = c(no = 16, yes = 4), name = "Said random", drop = FALSE) +
-    ggplot2::scale_fill_manual(values = c(kept = "#a6a6a6", excluded = "#d95341"), name = NULL) +
-    ggplot2::guides(colour = ggplot2::guide_legend(order = 1),
-                    shape = ggplot2::guide_legend(order = 2, override.aes = list(colour = "grey30")),
-                    fill = ggplot2::guide_legend(order = 3)) +
+    ggplot2::scale_colour_manual(values = setNames(c(CRITERIA, "#d4d4d4"), named), name = NULL, drop = FALSE) +
+    ggplot2::scale_fill_manual(values = MARGINS, name = NULL) +
+    ggplot2::guides(colour = ggplot2::guide_legend(order = 1, nrow = 2, byrow = TRUE, override.aes = list(size = 3, alpha = 1)),
+                    fill = ggplot2::guide_legend(order = 2, override.aes = list(
+                      colour = ifelse(present == "excluded", OUTLINE, NA), linewidth = 0.5))) +
     ggplot2::labs(x = "Results dwelling (z)", y = "Median answer on the level (s)") +
     ggplot2::theme_minimal(base_size = 11) +
     ggplot2::theme(
@@ -944,7 +1098,7 @@ if (nrow(paced)) {
 }
 ```
 
-By project, the runs excluded as a whole and the levels excluded; then by level, the prefixes it is written under and why its levels were excluded. A level excluded with its run is counted under **its run** (saidrandom), and may carry reasons of its own as well.
+What is excluded by project, then by level and why. A level is counted under each of its reasons, and under **saidrandom** where its run is excluded.
 
 ```{r}
 #| label: flagged-table
@@ -971,14 +1125,104 @@ level_counts <- do.call(rbind, lapply(c(intersect(written, answered_levels), set
   row <- data.frame(Level = level,
                     Prefixes = paste(sort(unique(unlist(strsplit(mine$prefixes, " ", fixed = TRUE)))), collapse = " "),
                     Answered = nrow(mine), Excluded = sum(mine$exclude), check.names = FALSE)
-  for (flag in names(level_flagged_by)) row[[flag]] <- sum(level_flagged_by[[flag]][on])
-  row[["its run"]] <- sum(nzchar(runs$flags[match(mine$file, runs$file)]))
+  for (flag in names(CRITERIA)) {
+    row[[flag]] <- sum(if (flag %in% names(level_flagged_by)) level_flagged_by[[flag]][on] else
+      run_flagged_by[[flag]][match(mine$file, runs$file)])
+  }
   row
 }))
 knitr::kable(level_counts, row.names = FALSE)
 ```
 
-Nothing is removed here: every run stays in the file, and what is flagged is excluded by default through `exclude`. That excludes `r share(sum(runs$whole), sum(kept))` of the `r sum(kept)` runs as a whole, and `r share(sum(by_level$exclude), nrow(by_level))` of the `r nrow(by_level)` levels answered, leaving `r sum(!by_level$exclude)` levels in the default sample; `r share(sum(runs$exclude %in% "No"), sum(kept))` runs have nothing excluded.
+By default this excludes `r share(sum(runs$whole), sum(kept))` of the `r sum(kept)` runs as a whole, and `r share(sum(by_level$exclude), nrow(by_level))` of the `r nrow(by_level)` levels answered, leaving `r sum(!by_level$exclude)` levels; `r share(sum(runs$exclude %in% "No"), sum(kept))` runs have nothing excluded.
+
+### Failed checks at a normal pace
+
+```{r}
+#| label: slow-model
+#| results: asis
+
+# The pace says enough of a check failed on a level flagged toofast. This is
+# about the others: whether what was answered gives them away, where how fast it
+# was does not. A plain binomial GLM, one row a level, both features standardised
+# within their level, since how much people's answers can agree is the level's
+# (its items' means spread more or less). Somebody has several levels in it, so
+# the intervals are clustered by participant, and it is judged on people it has
+# not seen: each participant predicted by the model fitted on all the others.
+MIN_FAILED <- 10 # failed checks, for the model to be fitted
+slow <- by_level[by_level$check_answered & !by_level$toofast & !is.na(by_level$agreement), ]
+slow <- slow[ave(slow$agreement, slow$level, FUN = length) >= PROFILE_RUNS, ]
+standard <- function(x) (x - mean(x)) / sd(x)
+slow$agrees <- ave(slow$agreement, slow$level, FUN = standard)
+slow$odd <- ave(log(slow$unusual), slow$level, FUN = standard) # logged: a few levels are far more unusual than the rest
+slow$failed <- as.integer(slow$check_failed)
+slow_fitted <- sum(slow$failed) >= MIN_FAILED
+
+if (slow_fitted) {
+  slow_model <- glm(failed ~ agrees + odd, data = slow, family = binomial())
+  slow_said <- as.data.frame(parameters::model_parameters(slow_model, exponentiate = TRUE, vcov = "CL",
+                                                          vcov_args = list(cluster = slow$participant)))[-1, ]
+  for (person in unique(slow$participant)) {
+    out <- slow$participant == person
+    slow$unseen[out] <- predict(update(slow_model, data = slow[!out, ]), slow[out, ], type = "response")
+  }
+  # The chance that a level that failed is given a higher probability than one
+  # that passed; its interval is over participants drawn again.
+  auc <- function(p, y) (sum(rank(p)[y == 1]) - sum(y) * (sum(y) + 1) / 2) / (sum(y) * sum(y == 0))
+  slow_rows <- split(seq_len(nrow(slow)), slow$participant)
+  set.seed(1)
+  slow_auc <- replicate(1000, {
+    drawn <- unlist(slow_rows[sample(length(slow_rows), replace = TRUE)])
+    auc(slow$unseen[drawn], slow$failed[drawn])
+  })
+  slow_auc <- c(auc(slow$unseen, slow$failed), stats::quantile(slow_auc, c(0.025, 0.975), na.rm = TRUE))
+  suspicious <- rank(-slow$unseen, ties.method = "first") <= round(nrow(slow) / 10)
+
+  cat(sprintf("Of the %d levels with a check that are not too fast, %s failed it, by %d participants. A binomial GLM asks whether their answers give them away, from the two features that set these against the other participants' (standardised within each level, with intervals clustered by participant):\n\n",
+              nrow(slow), share(sum(slow$failed), nrow(slow)), length(unique(slow$participant[slow$failed == 1]))))
+  print(knitr::kable(data.frame(
+    Feature = c("Profile agreement", "Unusual answers (log)"),
+    `Odds ratio per SD` = sprintf("%.2f", slow_said$Coefficient),
+    `95% CI` = sprintf("%.2f to %.2f", slow_said$CI_low, slow_said$CI_high),
+    p = ifelse(slow_said$p < 0.001, "< .001", sub("^0", "", sprintf("%.3f", slow_said$p))),
+    check.names = FALSE
+  ), align = "lrrr"))
+  cat(sprintf("\n\nTjur's R² is %.2f, and the AUC %.2f (%.2f to %.2f) for participants the model has not seen, 0.5 being chance. Of the tenth of the levels it finds the most suspicious (%d), %d failed their check, against %.0f expected by chance.\n",
+              performance::r2_tjur(slow_model), slow_auc[1], slow_auc[2], slow_auc[3],
+              sum(suspicious), sum(slow$failed[suspicious]), sum(suspicious) * mean(slow$failed)))
+} else {
+  cat(sprintf("Only %d checks have been failed on a level that is not too fast: too few for a model.\n", sum(slow$failed)))
+}
+```
+
+```{r}
+#| label: slow-plot
+#| fig-width: 7
+#| fig-height: 4.5
+
+# The two features against each other, in the criteria figure's colours.
+if (slow_fitted) {
+  SLOW <- c(`passed` = "#d4d4d4", `failed` = CRITERIA[["failedcheck"]])
+  slow$check <- factor(ifelse(slow$failed == 1, "failed", "passed"), names(SLOW))
+  ggplot2::ggplot(slow[order(slow$failed), ], ggplot2::aes(agrees, odd)) +
+    ggplot2::geom_point(ggplot2::aes(colour = check), size = 2.4, alpha = 0.85) +
+    ggside::geom_xsidedensity(ggplot2::aes(fill = check), colour = NA, alpha = 0.7, show.legend = FALSE) +
+    ggside::geom_ysidedensity(ggplot2::aes(fill = check), colour = NA, alpha = 0.7, show.legend = FALSE) +
+    ggplot2::scale_colour_manual(values = SLOW, name = "Attention check") +
+    ggplot2::scale_fill_manual(values = SLOW) +
+    ggplot2::labs(x = "Profile agreement (z)", y = "Unusual answers (z of the log)") +
+    ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(
+      panel.grid.minor = ggplot2::element_blank(),
+      legend.position = "bottom",
+      ggside.panel.scale = 0.18,
+      ggside.axis.text = ggplot2::element_blank(),
+      ggside.axis.ticks = ggplot2::element_blank(),
+      ggside.panel.border = ggplot2::element_blank(),
+      ggside.panel.grid = ggplot2::element_blank()
+    )
+}
+```
 
 ```{r}
 #| label: build
@@ -1096,16 +1340,15 @@ screened <- runs[, c("file", "participant", "battery", "source", "version", "sta
                      "minutes", "median_ms", "results_dwelling", "dwell_screens", "random", "commented", "days_since",
                      "hours_from_kept", "usable", "redo_pace", "run_index", "retest", "retest_days",
                      "invalid", "dropped", "flags", "whole", "levels_flagged", "exclude")]
-# Named as the Features table names it: a column called `random` reads as a
-# random number.
+# Named for what it is: a column called `random` reads as a random number.
 names(screened)[names(screened) == "random"] <- "said_random"
 utils::write.csv(screened, file.path(prep, "screened.csv"), row.names = FALSE)
 # Every level of a participant's run: its measures, its own flags, and its
 # decision, which is its own reasons and its run's (`reasons`).
 utils::write.csv(by_level[, c("file", "participant", "battery", "level", "place", "questionnaires", "prefixes", "opening",
                               "answers", "timed",
-                              "median_ms", "results_dwelling", "check_answered", "check_failed", "straightlined",
-                              "straight_on", "flags", "reasons", "exclude")],
+                              "median_ms", "results_dwelling", "check_answered", "check_failed", "agreement",
+                              "unusual", "flags", "reasons", "exclude")],
                  file.path(prep, "screened_levels.csv"), row.names = FALSE)
 
 # Whether git will see a file is `.gitignore`'s to say, and asked of it rather
@@ -1136,7 +1379,7 @@ knitr::kable(data.frame(
 ))
 ```
 
-A file is public when `.gitignore` lets it through, which is one line a project (`!data/collected/clean/<project>.csv`) and is added only for a project whose ethics approval covers publishing its de-identified data. Every file passed the checks above before anything was written: participants are ledger numbers, no file name or source holds a platform's id, the day of birth is a star sign, no free text, no pilot, test or synthetic run.
+A file is public only where the project's ethics approval covers publishing its de-identified data. All were checked before being written: participants are ledger numbers, the day of birth is a star sign, and there is no platform's id, no free text and no pilot, test or synthetic run.
 
 ```{r}
 #| label: left-out
@@ -1185,7 +1428,7 @@ aside_names <- vapply(codebook$aside, function(one) one$name, "")
 aside_items <- lapply(setNames(codebook$aside, aside_keys), function(one) unlist(one$keys))
 ```
 
-Everything from here on is over the `r sum(counted)` runs that are a participant's and `r if (KEEP_EXCLUDED) "counts the ones excluded as a whole too (<code>KEEP_EXCLUDED</code>)" else "not excluded as a whole by default"`, a level excluded on its own leaving its run counted, and a re-test counted like any other run.
+Everything from here on is over the `r sum(counted)` participants' runs `r if (KEEP_EXCLUDED) "kept above" else "not excluded as a whole"`, re-tests included. A level excluded on its own leaves its run counted.
 
 ```{r}
 #| label: levels
@@ -1338,116 +1581,11 @@ went_on <- vapply(wide$file, function(one) {
 # now; kept so that a page rendered over them (FIRST_RELEASE lowered) still
 # draws them apart.
 pilots <- vapply(wide$version, function(v) is.na(v) || utils::compareVersion(v, "1.0.0") < 0, TRUE)
-by_source <- sort(table(wide$source), decreasing = TRUE)
 ```
 
-`r nrow(wide)` runs counted, by `r length(unique(wide$participant))` participants: `r sum(wide$completed)` finished, `r sum(!wide$completed)` stopped partway. `r if (length(core_keys)) sprintf("%d finished the core, and %d of them went on past it into the optional levels.", sum(core_done), sum(went_on & core_done))` By source: `r paste(sprintf("%s %d", names(by_source), by_source), collapse = ", ")`. `r if (any(pilots)) sprintf("**%d of them are pilots** from before the first release (version %s), pooled with the %d after it for now: the test changed between them, so a level or an item may mean a little less for being read across both.", sum(pilots), paste(unique(ifelse(is.na(wide$version[pilots]), "none", wide$version[pilots])), collapse = ", "), sum(!pilots))`
+`r nrow(wide)` runs by `r length(unique(wide$participant))` participants: `r sum(wide$completed)` finished, `r sum(!wide$completed)` stopped partway. `r if (length(core_keys)) sprintf("%d finished the core, and %d of them went on past it into the optional levels.", sum(core_done), sum(went_on & core_done))` `r if (any(pilots)) sprintf("**%d of them are pilots** from before the first release (version %s), pooled with the %d after it though the test changed between them.", sum(pilots), paste(unique(ifelse(is.na(wide$version[pilots]), "none", wide$version[pilots])), collapse = ", "), sum(!pilots))`
 
-## Recruitment
-
-Every participant kept, by when their first run started, from the first to today, stacked by the channel their first link came through. The dashed lines are what happened to the test along the way.
-
-```{r}
-#| label: recruitment
-#| fig-width: 8
-#| fig-height: 3.8
-
-# What happened to the test along the way, a line each: the day and a few
-# words. Add one whenever the test is put somewhere new.
-MILESTONES <- data.frame(
-  date = c("2026-10-23", "2026-10-26"),
-  label = c("1.0 released", "MINT study live on SONA"),
-  stringsAsFactors = FALSE
-)
-
-# The channel a link came through, read off its `source` by the first pattern it
-# matches (`data/collected/recruitment.md` says which source each channel's links
-# carry). A link shared out of somebody's results is a friend's whichever study
-# it started in (`SONA_shared1`), so that pattern is tried first — after the
-# students' (`emoreg`, recruiting on their own, a source of their initials each:
-# Emily `es`, Rowan `rw`, Rashi `rm`), which are tried before it, so that a run
-# out of a participant's shared results (`es_shared1`) counts towards the
-# student who brought that participant in. Each channel
-# has a colour of its own that stays with it; a new channel is a row here and a
-# place in STACKED, and anything matching none is Other.
-CHANNELS <- data.frame(
-  channel = c("Student ES", "Student RW", "Student RM", "Friends & shared", "Pilots", "README", "SONA", "Prolific", "Reddit"),
-  pattern = c("^es(_|$)", "^rw(_|$)", "^rm(_|$)", "shared|^friends", "^pilot", "^README", "^SONA", "^Prolific", "^Reddit"),
-  colour = c("#7c4dbe", "#12a4b4", "#9c6b30", "#1baf7a", "#eb6834", "#eda100", "#2a78d6", "#e87ba4", "#008300"),
-  stringsAsFactors = FALSE
-)
-channel_of <- function(source) {
-  vapply(source, function(one) {
-    hit <- which(vapply(CHANNELS$pattern, grepl, TRUE, x = one %||% "", ignore.case = TRUE))
-    if (length(hit)) CHANNELS$channel[hit[1]] else "Other"
-  }, "", USE.NAMES = FALSE)
-}
-# The bands from the foot up, roughly in the order the channels opened.
-STACKED <- c("Pilots", "Friends & shared", "README", "SONA", "Prolific", "Reddit", "Student ES", "Student RW", "Student RM", "Other")
-SHADES <- c(setNames(CHANNELS$colour, CHANNELS$channel), Other = "#8c8c8c")
-
-# A participant is counted once, when their first run started, under the channel
-# that run came through: a retake, or a second go on another device, is somebody
-# already here.
-started <- when(wide$time_start)
-ordered <- order(started)
-first <- ordered[!duplicated(wide$participant[ordered]) & !is.na(started[ordered])]
-joined <- data.frame(time = started[first], channel = channel_of(wide$source[first]))
-
-if (nrow(joined)) {
-  now <- Sys.time()
-  attr(now, "tzone") <- "UTC"
-  # Stepped, so a band rises at the moment somebody arrives and is flat in
-  # between, held to today so the plot also says how long nothing has come in:
-  # every arrival is two points a second apart, the count just before and just
-  # after. The bands are stacked by hand, in the order above, so that each sits
-  # on the ones below it at every point of one shared grid of times.
-  arrivals <- sort(unique(joined$time))
-  grid <- sort(c(arrivals - 1, arrivals, now))
-  present <- STACKED[STACKED %in% joined$channel]
-  counts <- sapply(present, function(one) {
-    colSums(outer(as.numeric(joined$time[joined$channel == one]), as.numeric(grid), "<="))
-  })
-  counts <- matrix(counts, nrow = length(grid), dimnames = list(NULL, present))
-  below <- t(apply(cbind(0, counts), 1, cumsum))[, seq_along(present), drop = FALSE]
-  bands <- do.call(rbind, lapply(seq_along(present), function(k) {
-    data.frame(time = grid, ymin = below[, k], ymax = below[, k] + counts[, k], channel = present[k])
-  }))
-  held <- table(factor(joined$channel, present))
-  named <- sprintf("%s (%d)", present, as.integer(held))
-  bands$channel <- factor(named[match(bands$channel, present)], rev(named))
-  total <- nrow(joined)
-  marks <- MILESTONES
-  marks$time <- as.POSIXct(marks$date, tz = "UTC")
-  marks <- marks[marks$time >= min(joined$time) & marks$time <= now, ]
-  # The labels sit in a band of their own above the data, a row each and the
-  # latest at the top, each written leftwards from its line and each line
-  # rising only to its own row: so no label crosses the data, another label,
-  # or a line it is not about, however many there come to be.
-  top <- total
-  marks <- marks[order(marks$time), ]
-  marks$y <- top * (1 + 0.1 * seq_len(nrow(marks)))
-
-  # A thin white line along the top of each band parts it from the one above.
-  ggplot2::ggplot(bands, ggplot2::aes(time, ymin = ymin, ymax = ymax, fill = channel)) +
-    ggplot2::geom_ribbon(colour = "white", linewidth = 0.5, outline.type = "upper") +
-    ggplot2::geom_segment(data = marks, ggplot2::aes(x = time, xend = time, y = 0, yend = y), inherit.aes = FALSE,
-                          colour = "grey45", linetype = "dashed", linewidth = 0.4) +
-    ggplot2::geom_text(data = marks, ggplot2::aes(time, y, label = label), inherit.aes = FALSE,
-                       hjust = 1.04, size = 3.1, colour = "grey30") +
-    ggplot2::annotate("text", x = now, y = total, label = total, hjust = -0.4, size = 3.4, colour = "grey25") +
-    ggplot2::scale_fill_manual(values = setNames(SHADES[present], named), name = NULL) +
-    ggplot2::scale_x_datetime(date_breaks = "1 week", date_labels = "%e %b", expand = ggplot2::expansion(mult = c(0.02, 0.05))) +
-    ggplot2::scale_y_continuous(breaks = scales::breaks_pretty()(c(0, top)), expand = ggplot2::expansion(mult = c(0, 0.05))) +
-    ggplot2::labs(x = NULL, y = "Participants") +
-    ggplot2::theme_minimal(base_size = 11) +
-    ggplot2::theme(panel.grid.minor = ggplot2::element_blank(), legend.position = "right")
-} else {
-  cat("No run kept yet.")
-}
-```
-
-### Retention
+## Retention
 
 ```{r}
 #| label: past-core-counts
@@ -1466,7 +1604,7 @@ went <- do.call(rbind, lapply(wide$file[core_done], function(one) {
 }))
 ```
 
-`r if (!is.null(went) && nrow(went)) sprintf("Of the %d runs that finished the core, the share that went on to finish at least each number of the optional levels after it, which is how fast the test is put down once nothing more is asked of anybody. Nought is everybody who finished the core.%s", nrow(went), if (length(unique(went$group)) > 1) " Pilots are drawn apart: before 1.0 there was no interim to stop at, and nothing said the rest was optional." else "") else "No run has finished the core yet."`
+`r if (!is.null(went) && nrow(went)) sprintf("Of the %d runs that finished the core, the share that went on to finish at least each number of the optional levels after it.%s", nrow(went), if (length(unique(went$group)) > 1) " Pilots are drawn apart: before 1.0 there was no interim to stop at, and nothing said the rest was optional." else "") else "No run has finished the core yet."`
 
 ```{r}
 #| label: past-core
@@ -1503,7 +1641,9 @@ if (!is.null(went) && nrow(went)) {
 
 ## How long a level takes
 
-Answering: first item shown to last answer, finished levels only. Results screen: until the way on was pressed. Anything over `r BREAK` minutes is a break rather than a time and is left out of both (`r breaks` so far). The plot is cut at `r ANSWERING_CUT` minutes answering and `r RESULTS_CUT` on the results screen: the `r sum(timed$minutes > ANSWERING_CUT)` and `r sum(read$minutes > RESULTS_CUT)` times longer than that run off the edge, and still count in the medians and intervals. Total: the levels' medians added up, which is how long the whole test would take somebody typical on every level, over the levels timed so far (a level the test no longer asks, or one asked only through a link of its own and never on `mint`, is shown and not added). Each core: the same over the levels before a project's interim, which is what somebody who stops there has taken: `mint`'s (`r paste(core_of("mint", "name"), collapse = ", ")`) and `emoreg`'s (`r paste(core_of("emoreg", "name"), collapse = ", ")`). The closing and Light & Dark are left out of the plot and the table, the closing still counting in the total.
+**Answering** is from the first item shown to the last answer, over finished levels only, and **results screen** until the way on was pressed. Anything over `r BREAK` minutes is a break and is left out of both (`r breaks` so far). The plot is cut at `r ANSWERING_CUT` minutes answering and `r RESULTS_CUT` on the results screen: the `r sum(timed$minutes > ANSWERING_CUT)` and `r sum(read$minutes > RESULTS_CUT)` longer times still count in the medians and intervals.
+
+The totals under the table add up the levels' medians, for everything `mint` asks and for each project's core, the levels before its interim: `r paste(core_of("mint", "name"), collapse = ", ")` for `mint`, and `r paste(core_of("emoreg", "name"), collapse = ", ")` for `emoreg`. The closing and Light & Dark are not shown, though the closing counts in the total.
 
 ```{r}
 #| label: plot
@@ -1655,10 +1795,9 @@ if (nrow(table)) {
                   gt::cells_body(columns = "Level", rows = shown$kind == "aside")) |>
     gt::tab_style(gt::cell_fill(color = "#ececec"),
                   gt::cells_body(columns = "Level", rows = shown$kind == "gone")) |>
-    gt::tab_source_note(paste0("Click a column's header to sort by it. First shown by the number of runs that finished each level. ",
-                               "Level: blue is core (before the interim), violet optional, ",
+    gt::tab_source_note(paste0("Level: blue is core (before the interim), violet optional, ",
                                "amber asked only through a link of its own (not on mint), grey no longer asked. ",
-                               "Median answering time: green is quick, red slow, across the levels shown.")) |>
+                               "Median answering time: green is quick, red slow.")) |>
     gt::tab_options(table.font.size = gt::px(14), data_row.padding = gt::px(4)) |>
     gt::opt_interactive(use_sorting = TRUE, use_pagination = FALSE, use_highlight = TRUE, use_compact_mode = TRUE)
 }
@@ -1719,18 +1858,15 @@ if (nrow(table)) {
     gt::tab_spanner("Answering", columns = c("median", "spread")) |>
     gt::tab_spanner("Results screen", columns = "median_read") |>
     gt::cols_align("right", columns = -Level) |>
-    gt::tab_source_note(paste0("Sum of medians: the levels' medians added up, over every project's runs and the levels timed so far that the test still asks. ",
-                               "Per run: the time answering the whole part, levels added up, in runs of its own project (",
+    gt::tab_source_note(paste0("Sum of medians: over every project's runs. ",
+                               "Per run: the time answering the whole part, over the runs that finished every level of it with no break (",
                                paste(vapply(c(CORES, list(TOTAL)), function(part) sprintf("%s: `%s` on version %sx", part$label, part$battery, part$version), ""),
-                                     collapse = "; "),
-                               ") that finished every level of it with no break, its ", 100 * QUANTILES[1], "th to ", 100 * QUANTILES[2],
-                               "th percentile across those runs.")) |>
+                                     collapse = "; "), ").")) |>
     gt::tab_options(table.font.size = gt::px(14), data_row.padding = gt::px(4))
 }
 ```
 
 ## Ratings
-
 
 ```{r}
 #| label: liked
@@ -1760,7 +1896,7 @@ if (nrow(liked)) {
 
 ## Comments
 
-What people wrote in the comment boxes, newest first, over the runs counted above. Participants are told that what they write there may be made public; it is still left out of every published file, which the ethics application promises are read first.
+What people wrote in the comment boxes, newest first. Participants are told that it may be made public, but it is left out of every published file, since the ethics application promises it is read first.
 
 ```{r}
 #| label: comments
@@ -1787,7 +1923,7 @@ if (is.null(said)) {
   gt::gt(said[, c("Date", "Version", "Project", "Where", "Comment")]) |>
     gt::cols_align("left", columns = c("Date", "Version", "Project", "Where")) |>
     gt::cols_width(Date ~ gt::px(92), Version ~ gt::px(62), Project ~ gt::px(62), Where ~ gt::px(68)) |>
-    gt::tab_source_note(sprintf("%d comment%s from %d run%s. Search them, or click a column's header to sort by it.",
+    gt::tab_source_note(sprintf("%d comment%s from %d run%s.",
                                 nrow(said), ifelse(nrow(said) == 1, "", "s"),
                                 length(unique(said$file)), ifelse(length(unique(said$file)) == 1, "", "s"))) |>
     gt::tab_options(table.font.size = gt::px(14), data_row.padding = gt::px(4)) |>
@@ -1862,7 +1998,7 @@ n_choices <- length(picks)
 n_known <- sum(vapply(picks, function(one) !is.na(one$recommended), TRUE))
 ```
 
-`r n_choices` choices by `r length(unique(vapply(picks, function(one) one$file, "")))` runs, `r n_known` of them saying where the cards stood and which was recommended. A level offered beside *k* others would be taken 1 in *k* times by chance, so **expected** below is that chance added up over every time the level was offered, and **lift** is the times taken over it: 1 is chance, 2 is twice as often. All of it is blind: nobody has taken a level when it is offered, only seen its name, its length and its blurred results.
+`r n_choices` choices by `r length(unique(vapply(picks, function(one) one$file, "")))` runs, `r n_known` of them saying where the cards stood and which was recommended. **Expected** is how often a level would have been taken by chance, 1 in *k* each time it was one of *k* cards, and **lift** is the times taken over it: 1 is chance, 2 is twice as often. Every choice is blind, on the level's name, its length and its blurred results.
 
 ```{r}
 #| label: choices-pull
@@ -1921,7 +2057,7 @@ if (n_choices) {
 }
 ```
 
-Head to head: the times the row's level was taken while the column's was on offer beside it, out of the times the two were offered together.
+Head to head: the times the row's level was taken, out of the times it was offered together with the column's.
 
 ```{r}
 #| label: choices-pairs
@@ -1998,7 +2134,7 @@ if (!is.null(modelled) && length(unique(modelled$choice)) >= MIN_CHOICES) {
 
 ### Chosen against liked
 
-How often a level is taken blind, against how many stars it gets once it has been taken: above the line, a level people like more than its card promised; below it, one that promised more than it gave. Blind popularity is the model's strength where there is one and the log of the lift where there is not.
+How often a level is taken blind, against the stars it gets once taken: above the line, a level people like more than its card promised, and below it, less. Blind popularity is the model's strength, or the log of the lift where there is no model yet.
 
 ```{r}
 #| label: choices-liked
@@ -2072,32 +2208,7 @@ scale_items <- Filter(function(item) {
     !is.null(item$lowest) && !is.null(item$highest) && item$highest > item$lowest
 }, codebook$items)
 
-# What was on screen, back into the value behind it: the option's words, else
-# the label written on its circle, else the number itself. An escape option
-# ("Something else") is no place on the scale.
 unread <- character()
-reach <- function(item, given) {
-  # (Another level drawn this way wants care with the MINT: it is asked in one
-  # of three formats a run, `format_mint`, the codebook describes only the
-  # first, and on the circles numbered -3 to +3 what is saved is the value less
-  # three.)
-  if (item$type %in% c("slider", "curve")) {
-    value <- suppressWarnings(as.numeric(sub("%$", "", given)))
-  } else {
-    said <- vapply(item$options, function(one) {
-      if (!is.null(one$text)) one$text else if (!is.null(one$label)) one$label else as.character(one$value)
-    }, "")
-    values <- vapply(item$options, function(one) if (isTRUE(one$custom)) NA_real_ else as.numeric(one$value), 0)
-    given <- as.character(given)
-    # A bare number is read as the value, for an option whose words have
-    # changed since it was saved.
-    numbers <- vapply(item$options, function(one) as.character(one$value), "")
-    value <- ifelse(given %in% said, values[match(given, said)], values[match(given, numbers)])
-    stray <- !is.na(given) & !given %in% c(said, numbers)
-    if (any(stray)) unread <<- c(unread, paste0(item$key, ": ", given[stray]))
-  }
-  (value - item$lowest) / (item$highest - item$lowest)
-}
 
 # A scale is the key without its last part (or its first part, of two).
 scale_of <- function(key) {
@@ -2107,7 +2218,7 @@ scale_of <- function(key) {
 
 asked <- Filter(function(item) item$key %in% names(wide), scale_items)
 reaches <- as.data.frame(lapply(setNames(asked, vapply(asked, function(item) item$key, "")),
-                                function(item) reach(item, wide[[item$key]])))
+                                function(item) reach(item, wide[[item$key]], wide$format_mint)))
 runs_on <- if (ncol(reaches)) sum(rowSums(!is.na(reaches)) > 0) else 0
 
 # Answers under keys the codebook no longer has: renamed since they were saved.
@@ -2126,7 +2237,7 @@ off_mint_runs <- vapply(aside_items, function(keys) {
 }, 0L)
 ```
 
-The level every run opens on, as a radar: a box plot along each ray (median, quartiles, whiskers to 1.5 IQR, points beyond), each item as a share of its own scale, as answered (reversed items not flipped). Nothing joins the rays: neighbouring items are not a continuum. Demographics and free text are left out.
+The level every run opens on, with a box plot along each ray (median, quartiles, whiskers to 1.5 IQR, points beyond). Each item is a share of its own scale, as answered (reversed items not flipped). Demographics and free text are left out.
 
 ```{r}
 #| label: radar
@@ -2241,22 +2352,12 @@ corr_items <- Filter(function(item) {
 
 corr_keys <- vapply(corr_items, function(item) item$key, "")
 
-# As a share of each item's scale, through the radar's `reach`, but for the
-# MINT: it is asked in one of three formats a run, and what is saved off the
-# circles numbered -3 to +3 is the value less three.
+# As a share of each item's scale.
 unread <- character()
-mint_shift <- ifelse(!is.na(wide$format_mint) & wide$format_mint == "symmetric7", 3, 0)
-corr_values <- vapply(corr_items, function(item) {
-  given <- wide[[item$key]]
-  if (identical(item$questionnaire, "mint")) {
-    (suppressWarnings(as.numeric(given)) + mint_shift - item$lowest) / (item$highest - item$lowest)
-  } else {
-    reach(item, given)
-  }
-}, numeric(nrow(wide)))
+corr_values <- vapply(corr_items, function(item) reach(item, wide[[item$key]], wide$format_mint), numeric(nrow(wide)))
 corr_values <- matrix(corr_values, nrow = nrow(wide), dimnames = list(wide$file, corr_keys))
 
-# A level excluded on its own (too fast, a check failed, a straight line) takes
+# A level excluded on its own (too fast, a check failed) takes
 # its items out of that run here, as it would out of an analysis: the decision
 # is written by prefix, which is the item key's first part.
 corr_prefix <- sub("_.*$", "", corr_keys)
@@ -2326,7 +2427,7 @@ web_rho[web_pairs < MIN_PAIRS] <- NA
 web_both <- web_pairs[lower.tri(web_pairs)]
 ```
 
-The `r length(web_names)` dimensions fed back on the app's general profile (the spider chart of the whole run) against each other, as Spearman's rho, with the number of runs that have both under it. **That number goes from `r min(web_both)` to `r max(web_both)`**, the MINT being in the core and the other levels optional, so the values are not equally solid (a pair with fewer than `r MIN_PAIRS` runs is left blank). Each dimension is scored as the app scores it: the mean of its items, reversed items turned over, and only where every item is answered. They stand in the order of the chart's axes, clockwise from the top, each questionnaire's together (outlined: the MINT, the HEXACO-18 and the Primals' PI-18), and under the app's names: among the HEXACO's, Humility is Honesty-Humility, Sociability is Extraversion, Patience is Agreeableness, Diligence is Conscientiousness and Curiosity is Openness. A level excluded on its own is taken out of its run here. Dimensions read back on their own level but kept off the general profile (the BAIT's and the HiTOP-BR's, for instance) are not in it.
+The `r length(web_names)` dimensions on the app's general profile (the spider chart of the whole run) against each other, as Spearman's rho. Under each is the number of runs that have both, **from `r min(web_both)` to `r max(web_both)`**, so the values are not equally solid (a pair with fewer than `r MIN_PAIRS` is left blank). Dimensions are scored as the app scores them and stand in the order of the chart's axes, each questionnaire outlined (the MINT, the HEXACO-18 and the Primals' PI-18). The names are the app's: among the HEXACO's, Humility is Honesty-Humility, Sociability is Extraversion, Patience is Agreeableness, Diligence is Conscientiousness and Curiosity is Openness. A level excluded on its own is left out.
 
 ```{r}
 #| label: dimensions-matrix
@@ -2418,7 +2519,7 @@ web_now <- ring_rho(seq_along(web_names))
 web_settled <- ring_rho(web_best) - web_now < 0.005
 ```
 
-**The order of the chart's axes** (`WEB_ORDER` in `js/results.js`) is read off this matrix, so that neighbouring axes go together and a profile has sides to it rather than spikes. In the order the app has, neighbours correlate on average rho = `r sprintf("%.2f", web_now)`. `r if (web_settled) "That is still the best on the runs so far with each questionnaire's axes side by side" else sprintf("The best on the runs so far, with each questionnaire's axes side by side, would be %.2f: %s", ring_rho(web_best), paste(web_names[web_best], collapse = ", "))` (`r sprintf("%.2f", ring_rho(web_free))` if they were let apart). It rests on the small numbers of runs above, so a slightly better order is no reason to move the axes.
+**The order of the chart's axes** (`WEB_ORDER` in `js/results.js`) is read off this matrix, so that neighbouring axes go together. In the order the app has, neighbours correlate on average rho = `r sprintf("%.2f", web_now)`. `r if (web_settled) "That is still the best on the runs so far with each questionnaire's axes side by side" else sprintf("The best on the runs so far, with each questionnaire's axes side by side, would be %.2f: %s", ring_rho(web_best), paste(web_names[web_best], collapse = ", "))` (`r sprintf("%.2f", ring_rho(web_free))` if they were let apart). On so few runs, a slightly better order is no reason to move the axes.
 
 ## Item correlations
 
@@ -2451,7 +2552,7 @@ corr_rho <- corr_rho[corr_sorted, corr_sorted]
 corr_pairs <- corr_pairs[corr_sorted, corr_sorted]
 ```
 
-Every item with a scale against every other: `r ncol(corr_rho)` items, as Spearman's rho over the runs that answered both (at least `r MIN_PAIRS`), as answered, so a reversed item is a blue stripe across its scale's red block rather than being flipped. Items are sorted by hierarchical clustering (`correlation::cor_sort`, average linkage) on the size of each correlation whatever its sign, so that items going together sit together wherever they were asked; an item's key says which questionnaire it is from. A level excluded on its own is taken out of its run here (`r corr_masked` answers). Demographics, attention checks, the questions about the test itself (the interim's and the closing's) and anything typed or ticked are left out. Hover for the two items, rho and how many runs answered both; drag to zoom, double-click to zoom out.
+Every item with a scale against every other: `r ncol(corr_rho)` items, as Spearman's rho over the runs that answered both (at least `r MIN_PAIRS`). Items are as answered, so a reversed item is a blue stripe across its scale's red block, and are sorted by hierarchical clustering on the size of each correlation whatever its sign. A level excluded on its own is left out (`r corr_masked` answers), as are the demographics, the attention checks, the questions about the test itself and anything typed or ticked.
 
 ```{r}
 #| label: correlations-matrix
@@ -2533,7 +2634,7 @@ osai_within <- mean(osai_rho[osai_same & osai_pair], na.rm = TRUE)
 osai_between <- mean(osai_rho[!osai_same & osai_pair], na.rm = TRUE)
 ```
 
-The Open Source Archetype Indicator – Pearson-Marr (OSAI-PM), the archetypes level's twelve archetypes at three items each on a 1 to 7 agreement scale: a measure written for this test and not yet validated. Its `r length(osai_keys)` items against each other, as Spearman's rho over the `r osai_runs` runs that answered them (a pair answered together by fewer than `r MIN_PAIRS` left blank), read and excluded as in the item correlations above. The items stand in the order of the wheel, so each archetype is a block of three on the diagonal (outlined, with the mean of its three correlations beside its name) and its neighbours on the wheel are next to it. Within an archetype its items correlate on average rho = `r sprintf("%.2f", osai_within)`, and with the other archetypes' items rho = `r sprintf("%.2f", osai_between)`. Out of this few runs every value is rough.
+The Open Source Archetype Indicator – Pearson-Marr (OSAI-PM), twelve archetypes at three items each, was written for this test and is not yet validated. Its `r length(osai_keys)` items against each other, as Spearman's rho over the `r osai_runs` runs that answered them (a pair with fewer than `r MIN_PAIRS` left blank), in the order of the wheel: each archetype is a block of three on the diagonal, outlined, with the mean of its correlations beside its name. Items correlate on average rho = `r sprintf("%.2f", osai_within)` within an archetype, and rho = `r sprintf("%.2f", osai_between)` with the other archetypes' items. On so few runs every value is rough.
 
 ```{r}
 #| label: archetypes-matrix

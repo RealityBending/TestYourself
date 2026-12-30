@@ -160,6 +160,7 @@ the file it will be built in (the BAIT's relationship items into `content/block_
 | Unusual experiences    | Altered states of consciousness, psychedelic use               |                                                                                                                                                               |                                                                                                                  |
 | Reality                | Fake news and reality                                          | A level of its own: see below                                                                                                                                 | CMQ's Suspicion (Where You Stand), BAIT (AI Attitudes)                                                           |
 | Reality                | Sense of reality                                               | How real things feel, and bending reality to regulate emotions. A level of its own, on the lab's facets of reality: see below                                 | HiTOP-BR's Unusual Experiences (Mood & Health), BAIT's AI Realism (AI Attitudes), CERQ (Mind & Heart)            |
+| Reality                | Absorption and presence                                        | How readily somebody goes into another world, by headset, film, novel or imagination. A level of its own: see below                                           | BAIT's Presence (AI Attitudes), HiTOP-BR's Unusual Experiences (Mood & Health)                                   |
 | Appearance             | Face shape and features                                        | A level of its own, with BMI and perhaps a photo: see **What does your face say about you?**, below                                                           |                                                                                                                  |
 | Hormones               | Menstrual cycle phase, contraceptive use, last sexual activity | For females. Needs a line saying why it is asked (conscious experience is shaped by hormonal state, which influences cognition and emotion) and a way to skip |                                                                                                                  |
 | Body                   | Intuitive eating                                               | IES-2 (Tylka & Kroon Van Diest, 2013), the second version: 23 items, four subscales. Its Reliance on Hunger and Satiety Cues is the interoceptive part        | MINT's satiety items (Brain-Body Axis)                                                                           |
@@ -258,8 +259,8 @@ real-to-fake slider), the Illusion Game and the COVID fake news study (2021covid
 - *How easily you are moved*:
   - **Suggestibility**: the SSS (Kotov et al., 2004; 21 items, as in IllusionGameSuggestibility). Its physiological items
     (thirst at an imagined drink, a chill at somebody else's shiver) are on the MINT's ground.
-  - **Absorption** and **fantasy proneness** (above). The PCS (Lush et al., 2021) is a recorded procedure of suggestions rather
-    than a questionnaire, and long.
+  - **Absorption** (**Absorption and presence**, below) and **fantasy proneness** (above). The PCS (Lush et al., 2021) is a
+    recorded procedure of suggestions rather than a questionnaire, and long.
   - Fakeness from the other side, fooling rather than being fooled: **bullshitting frequency** (Littrell et al., 2021;
     persuasive and evasive) and the lab's own **Lying Profile Questionnaire** (Makowski et al., 2023; ability, frequency,
     negativity, contextuality).
@@ -313,8 +314,9 @@ is from memory: check before citing.
     and the last of allopresence, so a few items of each would say whether the two do break together. Or the ČEFSA
     (Černis et al., 2021), written for the general population: a felt sense of anomaly in the self, the body, emotion,
     familiarity, connection, agency and reality.
-  - **The other end**, so that the scale is not a count of symptoms: things feeling more real than usual — presence,
-    absorption (the TAS; Tellegen & Atkinson, 1974), awe, a voice on the phone more there than a person across the table.
+  - **The other end**, so that the scale is not a count of symptoms: things feeling more real than usual — presence in the
+    world around you (in any other it is **Absorption and presence**'s, below), awe, a voice on the phone more there than a
+    person across the table.
   - **Dreams**, where the perceptual monitor fails every night: lucid dreaming, false awakenings, a dream taken for a
     memory (with the boundary failures under Sleep, above).
 - *Judging what is real*: doxastic reality, the two facets the fake news level leaves.
@@ -326,9 +328,9 @@ is from memory: check before citing.
   - **Genuine or simulated**: the *simulation penalty* as a trait. How much does learning that a thing is not the genuine
     article spoil it? A custom scale, an item or two for each member of the family (the fictional, the staged, the
     forged, the artificial, the AI-generated): a photograph that turns out staged, a true story that turns out invented,
-    a song that turns out written by AI. Beside it, how far fiction gets in regardless: transportation (Green & Brock,
-    2000) or the IRI's Fantasy scale (Davis, 1983). The two crossed are the paradox of fiction as a profile, moved by
-    stories and untroubled by fakes at one corner, moved by nothing unreal at another.
+    a song that turns out written by AI. How far fiction gets in regardless is **Absorption and presence**'s, below, and
+    the two crossed are the paradox of fiction as a profile: moved by stories and untroubled by fakes at one corner, moved
+    by nothing unreal at another.
   - **Its task** is in the test already: FakeGen's images (`content/block_fakegen.js`: paintings, faces, scenes and
     couples), each shown as an original, a copy or an edited or staged image, or AI-generated. Asked in the same run,
     they say whether the penalty somebody reports is the one they show.
@@ -360,8 +362,8 @@ is from memory: check before citing.
 - *Before it goes in*: in no ethics application. The depersonalisation items are symptoms, mental-health data as the
   HiTOP-BR's are, and want the climb's care: read back as experiences most people have had at some time, never as a
   standing on a disorder. Denial is nobody's flattering answer, so its items want wording as what it does for somebody
-  rather than what it fails to face. And a budget: five strategies of three items, eight on presence and its loss, five
-  on the simulation penalty and four on transportation are 32 before anything on imagery, dreams or beliefs.
+  rather than what it fails to face. And a budget: five strategies of three items, eight on presence and its loss and
+  five on the simulation penalty are 28 before anything on imagery, dreams or beliefs.
 
 **Mind wandering and imagination**, probably a level of its own (December 2026): what the mind does when nothing is asked of
 it, and how real what it makes feels. The run has two items on the first and next to nothing on the second. Partly from
@@ -380,8 +382,60 @@ memory: check before citing.
   feels real goes with feeling the body (the MINT); and whether being aroused by one's own imagination (Sexuality) is a
   matter of desire or of imagination.
 - *Where it stops*: **Sense of reality**, above, already plans "Perceived or imagined" and "Escape into the unreal", so the two
-  want deciding together: this one what the mind makes, that one how it judges what is real. Dreams stay with Sleep.
+  want deciding together, and with **Absorption and presence**, below: this one what the mind makes, that one how it judges
+  what is real, the third how far into it somebody goes. Dreams stay with Sleep.
 - *Before it goes in*: in no ethics application.
+
+**Absorption and presence**, a possible level of its own (December 2026): how readily somebody goes into a world that is not
+the one around them, and how little it takes to get them there. It is the third of a set with the two above: the mind makes a
+world, goes into it, and judges whether it is real. The scales were looked up, mostly in abstracts: read them before citing.
+
+- *Three things, kept apart*:
+  - **Absorption**: attention taken up whole, by a film or by the rain on a window, until the time and the room are gone. It
+    needs no other world.
+  - **Presence**: being there, and what is there being there with you. It is an illusion as the lab means it, held against
+    the sure knowledge that it is not so (Slater, 2009, who parts being in the place from what happens in it really
+    happening).
+  - **Ease of immersion**: how little it takes. The VR literature keeps *immersion* for what the system delivers and
+    *presence* for what that does to somebody, so the trait is how much of the second they get out of a little of the first.
+- *The ladder*: the same two or three questions asked of each medium, from the one that does most of the work to the one that
+  does none of it: a VR headset, a video game, a film at the cinema, an episode on a phone, an audiobook, a novel, your own
+  imagination with your eyes shut. Two numbers come out: how far in somebody goes, and how much that depends on the machine.
+  That a novel can do it at all is the "book problem" (Schubert & Crusius, 2002), and somebody with no slope is somebody for
+  whom a page does what a headset does. I found no scale that asks one question across media, so custom items, asked as
+  how likely it is *when* you do it, since how often would measure who owns a headset, with "I've never tried" as a declined
+  answer.
+- *Scales to draw on*:
+  - **Absorption**: the TAS (Tellegen & Atkinson, 1974; 34 items) is the University of Minnesota Press's copyright and wants
+    its permission. The IPIP's stand-in (its Imagination scale; 10 items, α = .78) does not, but leans on daydreaming, which
+    is the level above's ground.
+  - **Immersion**: the Immersive Tendencies Questionnaire (Witmer & Singer, 1998; 18 items), made to predict presence. Of its
+    ten-item form (Rózsa et al., 2022), the six on Involvement are the ones to take: films, television, books, daydreams and
+    losing track of time. Two of the four on Focus ask how alert and how fit you feel now, which is no trait.
+  - **Stories**: the Transportability Scale (Dal Cin et al., 2004; 20 items), the trait behind transportation (Green & Brock,
+    2000); the Narrative Engageability Scale (Bilandzic et al., 2019; 12 items in four subscales that can be used alone); or
+    the IRI's Fantasy scale (Davis, 1983).
+  - **Music**: the Absorption in Music Scale (Sandstrom & Russo, 2013; 34 items). Music has no place to be in, so as a rung it
+    would show absorption without presence.
+- *A task*: a page of a story to read, then the six items of the Transportation Scale's short form (Appel et al., 2015) on how
+  far in it took you, and how long it seemed to last against how long it did: the state beside the trait.
+- *What it would find out*:
+  - Whether it is one trait or one a medium: whether somebody who vanishes into a novel vanishes into a headset.
+  - Whether absorption is the way into presence. The evidence is mixed: in one virtual world presence went with dissociation
+    (r = .40) and not with absorption (r = −.04; Murray et al., 2007), in another study absorption did add to it (Wirth et
+    al., 2012).
+  - Whether people easily present elsewhere are less so here, which that dissociation hints at and **Sense of reality** would
+    say, asked in the same run.
+  - Whether feeling the body (the MINT) holds somebody here or makes elsewhere more vivid. Either could be argued.
+  - Whether being somewhere goes with being with someone: the BAIT's Presence is the same illusion, about a chatbot.
+- *The figure*: "How deep do you go?" is the descent's own question. A line let down from the surface for each medium, headset
+  to imagination, as deep as somebody goes in it, so that the shape is the reading: a level floor for somebody who needs no
+  machine, a slope for somebody who does.
+- *Where it stops*: presence in the world around you, and its loss, are **Sense of reality**'s, and so is whether it matters
+  that a thing is not genuine. What the mind makes unasked, and how vividly, is **Mind wandering and imagination**'s:
+  imagination here is only the last rung, gone into on purpose.
+- *Before it goes in*: in no ethics application, though the lightest of the three, asking about no symptoms. And a budget:
+  seven rungs of three are 21, and six on absorption outside any medium make 27.
 
 **The unknown**, a possible level of its own: what somebody does with not knowing. A gap in what you know is uncomfortable
 (Loewenstein, 1994), and people differ in what they do about it — go after it, enjoy thinking it through, or want it closed

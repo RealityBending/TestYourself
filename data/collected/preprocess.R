@@ -4,6 +4,7 @@
 #   Rscript data/collected/preprocess.R                 # raw/ -> preprocessed/
 #   Rscript data/collected/preprocess.R --check         # check only, write nothing
 #   Rscript data/collected/preprocess.R --include-test  # keep the test runs in
+#   Rscript data/collected/preprocess.R --renumber      # everybody numbered afresh (see the ledger)
 #   Rscript data/collected/preprocess.R --from data/synthetic/out
 #
 # THE FIRST OF THREE STEPS, and the one that decides nothing:
@@ -156,6 +157,7 @@ SEP <- " | "  # what a multi-answer's choices are joined with in a cell
 args <- commandArgs(trailingOnly = TRUE)
 check_only <- "--check" %in% args
 include_test <- "--include-test" %in% args
+renumber <- "--renumber" %in% args
 if ("--include-pilot" %in% args) cat("  --include-pilot does nothing now: the pilots are always kept here, and set aside by cleaning.qmd\n")
 from_at <- match("--from", args)
 here <- tryCatch(dirname(normalizePath(sys.frame(1)$ofile)), error = function(e) "data/collected")
@@ -578,19 +580,71 @@ if (length(runs) == 0) {
 # `--from` another folder numbers its runs afresh and keeps nothing, and
 # `--check` writes nothing, the ledger included.
 #
+# **The raw files alone would not give the same numbers back**, since somebody
+# whose file came late stands after people who started later. So a ledger that
+# has gone missing stops this script, where tables made from it are still here,
+# rather than being quietly begun again. `--renumber` begins it again on
+# purpose, everybody in the order their first run started, and moves the numbers
+# in `issues.csv` with it. It was done on 30 December 2026 (the first four people
+# had been numbered before the pilots were let in, and one file had come late),
+# and **is only for as long as nothing outside this folder holds a number**.
+#
+# **The backup** is a copy of the ledger and of `issues.csv` in the University's
+# Box, made at the end of every run of this script that writes, and it is
+# deleted when the raw files are. It is never written over by a file holding
+# less than it does: the script stops before writing anything, and says so.
+#
 # The free text (`*_Comments`, the "Other" and "in your own words" fields) is
 # left as it was typed. The application promises it is *read*, and edited where
 # it could identify anybody, before anything is published; no script can do the
 # reading, so `cleaning.qmd`, which writes what is published, leaves those
 # columns out.
 
+# The home folder is asked of Windows, R's own `~` being Documents there. The
+# folder is never made here: made while Box is not running, it would be an
+# ordinary folder that looks like a backup.
+backup_dir <- if (is.na(from_at)) {
+  file.path(gsub("\\", "/", Sys.getenv("USERPROFILE", unset = path.expand("~")), fixed = TRUE), "Box", "Data", "TestYourself")
+} else NA_character_
+no_backup <- if (!is.na(backup_dir) && !dir.exists(backup_dir)) sprintf("there is no %s (is Box running?)", backup_dir) else ""
+
+# The rows of the backup's `name`, none where there is no copy yet. One that
+# cannot be read is left alone, and said at the end.
+backed_up <- function(name, like) {
+  path <- file.path(backup_dir, name)
+  if (is.na(backup_dir) || nzchar(no_backup) || !file.exists(path)) return(like[0, ])
+  copy <- tryCatch(utils::read.csv(path, colClasses = "character", na.strings = character(0), fileEncoding = "UTF-8-BOM"),
+                   error = function(e) NULL)
+  if (is.null(copy) || !all(names(like) %in% names(copy))) {
+    no_backup <<- sprintf("%s could not be read, so it was left as it is", path)
+    return(like[0, ])
+  }
+  copy
+}
+missing_from <- function(table, copy, key) sum(!do.call(paste, copy[key]) %in% do.call(paste, table[key]))
+stop_short <- function(name, short, of) {
+  if (short == 0) return(invisible(NULL))
+  stop(sprintf(paste0("%s lacks %d of the %d row(s) its backup holds, or holds them differently. Nothing was written.\n",
+                      "  Copy %s back over it. If the change was made on purpose, delete the backup and run this again."),
+               file.path(here, name), short, of, file.path(backup_dir, name)), call. = FALSE)
+}
+
 ledger_file <- if (is.na(from_at)) file.path(here, "ids.csv") else NA_character_
-ledger <- if (!is.na(ledger_file) && file.exists(ledger_file)) {
+ledger <- if (!is.na(ledger_file) && file.exists(ledger_file) && !renumber) {
   # Text throughout: a SONA id is all digits, and read as a number it would
   # match nothing read out of a run.
   utils::read.csv(ledger_file, colClasses = "character", na.strings = character(0))
 } else {
   data.frame(participant = character(0), field = character(0), id = character(0), stringsAsFactors = FALSE)
+}
+if (!is.na(ledger_file) && !renumber) {
+  copy <- backed_up("ids.csv", ledger)
+  stop_short("ids.csv", missing_from(ledger, copy, c("participant", "field", "id")), nrow(copy))
+  numbered <- c(file.path(out_dir, "data.csv"), list.files(file.path(here, "clean"), "\\.csv$", full.names = TRUE))
+  if (nrow(ledger) == 0 && any(file.exists(numbered))) {
+    stop(sprintf(paste0("There is no %s, and tables numbered out of it are still here. Nothing was written.\n",
+                        "  Put it back from its backup, or number everybody afresh with --renumber."), ledger_file), call. = FALSE)
+  }
 }
 ledgered <- nrow(ledger)
 highest <- max(0L, suppressWarnings(as.integer(sub("^S", "", ledger$participant))), na.rm = TRUE)
@@ -937,6 +991,18 @@ issues <- if (!is.na(issues_file) && file.exists(issues_file)) {
 }
 for (column in setdiff(ISSUE_COLUMNS, names(issues))) issues[[column]] <- rep("", nrow(issues))
 issues <- issues[, ISSUE_COLUMNS, drop = FALSE]
+# What was written under `resolved` is in no other file, so a row that has lost
+# it is as much a loss as a row gone.
+if (!is.na(issues_file)) {
+  copy <- backed_up("issues.csv", issues)
+  settled <- function(table) table[nzchar(trimws(table$resolved)), , drop = FALSE]
+  seen_as <- c("platform", "id", "issue", "runs")
+  stop_short("issues.csv", max(missing_from(issues, copy, seen_as), missing_from(settled(issues), settled(copy), seen_as)), nrow(copy))
+}
+if (renumber) {
+  now <- ledger$participant[match(paste("participant", issues$id), paste(ledger$field, ledger$id))]
+  issues$participant <- ifelse(is.na(now), issues$participant, now)
+}
 
 came_as$platform <- platform_of(came_as$source)
 platformed <- came_as[!is.na(came_as$platform) & !is.na(came_as$id), ]
@@ -1064,13 +1130,30 @@ if (check_only) {
   # no reason to make one.
   if (!is.na(ledger_file) && nrow(ledger) > ledgered) {
     utils::write.csv(ledger, ledger_file, row.names = FALSE)
-    cat(sprintf("\n%s: %d new id(s), kept with the raw files and never to be committed.\n",
-                ledger_file, nrow(ledger) - ledgered))
+    cat(sprintf("\n%s: %d %s, kept with the raw files and never to be committed.\n",
+                ledger_file, nrow(ledger) - ledgered, if (renumber) "id(s) numbered afresh" else "new id(s)"))
   }
   # The same for the issues: the platform's ids are in it.
-  if (!is.na(issues_file) && nrow(fresh) > 0) {
+  if (!is.na(issues_file) && (nrow(fresh) > 0 || (renumber && nrow(issues) > 0))) {
     utils::write.csv(issues, issues_file, row.names = FALSE)
     cat(sprintf("%s: %d new issue(s), kept with the raw files and never to be committed.\n", issues_file, nrow(fresh)))
+  }
+
+  # The backup, once both files are as they will stay, and whether or not this
+  # run added to them: `resolved` is filled in by hand between two runs.
+  if (!is.na(backup_dir)) {
+    ours <- c(ledger_file, issues_file)
+    ours <- ours[file.exists(ours)]
+    theirs <- file.path(backup_dir, basename(ours))
+    same <- function() unname(tools::md5sum(ours)) == unname(tools::md5sum(theirs))
+    if (!nzchar(no_backup)) {
+      behind <- !(same() %in% TRUE)
+      if (any(behind)) suppressWarnings(file.copy(ours[behind], theirs[behind], overwrite = TRUE, copy.date = TRUE))
+      if (!all(same() %in% TRUE)) no_backup <- sprintf("the copy to %s did not go through", backup_dir)
+      else cat(sprintf("\nBacked up in %s: %s.\n", backup_dir,
+                       paste0(basename(ours), ifelse(behind, "", " (no change)"), collapse = ", ")))
+    }
+    if (nzchar(no_backup)) cat(sprintf("\n  !! NOT BACKED UP: %s.\n", no_backup))
   }
   cat("\nParticipant data: not to be committed. Next: quarto render data/collected/cleaning.qmd\n")
 }
